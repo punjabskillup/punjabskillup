@@ -6405,6 +6405,12 @@ summary:focus-visible,
   width: min(1280px, calc(100vw - 160px));
 }
 
+@media (max-width: 767px) {
+  .explore-page {
+    width: 100%;
+  }
+}
+
 .explore-page > .welcome-banner {
   margin-bottom: 40px;
 }
