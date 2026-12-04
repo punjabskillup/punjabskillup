@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { ChevronDown, X } from "lucide-react";
@@ -39,6 +40,8 @@ function getAvatarUrl(user: User) {
 }
 
 export function Navbar() {
+  const pathname = usePathname();
+  const router = useRouter();
   const hasSupabaseConfig = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
@@ -66,6 +69,10 @@ export function Navbar() {
       setUser(session?.user ?? null);
       setAuthReady(true);
       setAuthError("");
+
+      if (session && pathname === "/") {
+        router.replace("/dashboard");
+      }
     });
 
     void supabase.auth.getUser().then(({ data, error }) => {
@@ -94,7 +101,7 @@ export function Navbar() {
       subscription.unsubscribe();
       window.removeEventListener("open-sign-in", handleOpenSignIn);
     };
-  }, [hasSupabaseConfig]);
+  }, [hasSupabaseConfig, pathname, router]);
 
   function openSignInDialog() {
     if (!dialogRef.current?.open) {
