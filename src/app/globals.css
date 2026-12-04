@@ -927,6 +927,14 @@ summary:focus-visible,
 }
 
 @media (max-width: 767px) {
+  .explore-page {
+    width: min(1280px, calc(100vw - 32px));
+  }
+
+  .explore-page > .welcome-banner {
+    margin-bottom: 24px;
+  }
+
   .navbar-sign-in-dialog {
     position: fixed;
     inset: auto 0 0;
@@ -6391,6 +6399,31 @@ summary:focus-visible,
 .course-page-content {
   width: min(1120px, 100%);
   margin: 0 auto;
+}
+
+.explore-page {
+  width: min(1280px, calc(100vw - 160px));
+}
+
+.explore-page > .welcome-banner {
+  margin-bottom: 40px;
+}
+
+.welcome-arrow {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: welcomeDraw 1.4s cubic-bezier(.2, .7, .2, 1) .2s forwards;
+}
+
+@keyframes welcomeDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-arrow {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }
 
 .catalog-heading {

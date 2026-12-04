@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CatalogCourseCard } from "@/components/catalog-course-card";
 import { CatalogError } from "@/components/catalog-error";
+import WelcomeBanner from "@/components/WelcomeBanner";
 import { createSignedThumbnailUrls } from "@/lib/catalog";
 import { formatCoursePrice } from "@/lib/courses";
 import { createClient } from "@/lib/supabase/server";
@@ -20,7 +21,8 @@ export default async function ExplorePage() {
 
   if (error) {
     return (
-      <section className="catalog-page" aria-labelledby="explore-heading">
+      <section className="catalog-page explore-page" aria-labelledby="explore-heading">
+        <WelcomeBanner />
         <PageHeading
           title="Explore courses"
           description="Pick a course and start learning."
@@ -33,7 +35,8 @@ export default async function ExplorePage() {
 
   if (!courses?.length) {
     return (
-      <section className="catalog-page" aria-labelledby="explore-heading">
+      <section className="catalog-page explore-page" aria-labelledby="explore-heading">
+        <WelcomeBanner />
         <PageHeading
           title="Explore courses"
           description="Pick a course and start learning."
@@ -54,7 +57,8 @@ export default async function ExplorePage() {
 
   if (thumbnailError) {
     return (
-      <section className="catalog-page" aria-labelledby="explore-heading">
+      <section className="catalog-page explore-page" aria-labelledby="explore-heading">
+        <WelcomeBanner />
         <PageHeading
           title="Explore courses"
           description="Pick a course and start learning."
@@ -66,7 +70,8 @@ export default async function ExplorePage() {
   }
 
   return (
-    <section className="catalog-page" aria-labelledby="explore-heading">
+    <section className="catalog-page explore-page" aria-labelledby="explore-heading">
+      <WelcomeBanner />
       <PageHeading
         title="Explore courses"
         description="Pick a course and start learning."
