@@ -6409,6 +6409,16 @@ summary:focus-visible,
   margin-bottom: 40px;
 }
 
+.welcome-banner {
+  background: radial-gradient(ellipse 60% 150% at 90% 120%, rgba(217, 26, 42, .6), transparent 70%), linear-gradient(135deg, #0B0B0F 0%, #150709 100%);
+}
+
+@media (min-width: 768px) {
+  .welcome-banner {
+    background: radial-gradient(ellipse 50% 140% at 88% 120%, rgba(217, 26, 42, .55), transparent 70%), linear-gradient(135deg, #0B0B0F 0%, #150709 100%);
+  }
+}
+
 .welcome-arrow {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
