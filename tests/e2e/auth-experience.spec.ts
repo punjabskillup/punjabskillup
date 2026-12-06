@@ -1,0 +1,85 @@
+import { expect, test } from "@playwright/test";
+
+test("email authentication supports sign-in and account creation", async ({
+  page,
+}) => {
+  await page.goto("/auth");
+
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Continue with Google" }),
+  ).toBeVisible();
+
+  await page.getByRole("tab", { name: "Create account" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Create your account" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Full name")).toBeVisible();
+  await expect(page.getByLabel("I agree to the Terms and Privacy Policy")).toBeVisible();
+});
+
+test("forgot password route offers a safe return to sign-in", async ({
+  page,
+}) => {
+  await page.goto("/auth/forgot-password");
+
+  await expect(
+    page.getByRole("heading", { name: "Forgot password?" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Email")).toBeVisible();
+  await page.getByRole("button", { name: "Back to sign in" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+});
+
+test("landing sign-in dialog links to email authentication", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page
+    .getByRole("link", { name: "Sign in with email or create an account" })
+    .click();
+
+  await expect(page).toHaveURL(/\/auth$/);
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+});
+
+test("signed-in learner can submit an instructor application", async ({
+  page,
+}) => {
+  const email = process.env.ADMIN_SECURITY_TEST_USER_EMAIL;
+  const password = process.env.ADMIN_SECURITY_TEST_USER_PASSWORD;
+  test.skip(!email || !password, "Requires a local authenticated test user.");
+
+  await page.goto("/auth");
+  await page.getByPlaceholder("you@example.com").fill(email!);
+  await page.getByPlaceholder("Your password").fill(password!);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).not.toHaveURL(/\/auth/);
+
+  await page.goto("/teach/apply");
+  await expect(
+    page.getByRole("heading", { name: "Share what you know" }),
+  ).toBeVisible();
+  await page
+    .getByLabel("What subjects would you like to teach?")
+    .fill("Applied mathematics");
+  await page
+    .getByLabel("Relevant teaching or professional experience")
+    .fill("Five years of teaching experience.");
+  await page
+    .getByLabel("Why would you like to teach on PunjabSkillUp?")
+    .fill("I want to help more learners build practical skills.");
+  await page.getByRole("button", { name: "Submit application" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Application submitted" }),
+  ).toBeVisible();
+});

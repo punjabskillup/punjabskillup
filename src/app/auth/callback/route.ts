@@ -1,13 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import { getSafeAuthReturnPath } from "@/lib/auth/safe-return-path";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const requestedNext = request.nextUrl.searchParams.get("next");
-  const nextPath = requestedNext && /^\/notes\/[0-9a-f-]{36}$/i.test(requestedNext)
-    ? requestedNext
-    : "/dashboard";
+  const nextPath = getSafeAuthReturnPath(
+    request.nextUrl.searchParams.get("next"),
+  );
 
   if (!code) {
     return NextResponse.redirect(new URL("/?auth=missing-code", request.url));

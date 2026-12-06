@@ -55,10 +55,6 @@ async function InstructorContent() {
     );
   }
 
-  if (!profile || !["instructor", "admin"].includes(profile.role)) {
-    redirect("/dashboard");
-  }
-
   const { data: isAdmin, error: adminError } = await supabase.rpc("is_admin");
   if (adminError) {
     return (
@@ -66,6 +62,42 @@ async function InstructorContent() {
         <div className="database-notice" role="alert">
           <strong>We couldn&apos;t verify your course access.</strong>
           <p>Check that the admin security migration has been applied, then try again.</p>
+        </div>
+      </section>
+    );
+  }
+
+  const { data: hasInstructorRole, error: roleError } = await supabase.rpc(
+    "has_role",
+    { p_role: "instructor" },
+  );
+  if (roleError) {
+    return (
+      <section className="instructor-content">
+        <div className="database-notice" role="alert">
+          <strong>We couldn&apos;t verify your instructor access.</strong>
+          <p>Check that the identity roles migration has been applied, then try again.</p>
+        </div>
+      </section>
+    );
+  }
+
+  const hasLegacyInstructorAccess =
+    profile !== null && ["instructor", "admin"].includes(profile.role);
+  if (!hasLegacyInstructorAccess && !isAdmin && !hasInstructorRole) {
+    redirect("/dashboard");
+  }
+
+  if (!hasLegacyInstructorAccess && !isAdmin && hasInstructorRole) {
+    return (
+      <section className="instructor-content">
+        <div className="database-notice" role="status">
+          <strong>Your instructor access is approved.</strong>
+          <p>
+            The course editor still uses the existing profile-role permissions.
+            Your approved role is recorded and will be connected in a separately
+            approved rollout.
+          </p>
         </div>
       </section>
     );

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BreadcrumbJsonLd } from "@/components/json-ld";
 import { PublicPageShell } from "@/components/public-page-shell";
-import { SignInTrigger } from "@/components/navbar";
 import Reveal from "@/components/Reveal";
 import { publicMetadata } from "@/lib/seo";
 
@@ -50,7 +49,9 @@ export default function TeachPage() {
         </Reveal>
         <Reveal variant="up" delay={240} className="public-cta">
           <div>
-            <SignInTrigger className="primary-button">Become an instructor</SignInTrigger>
+            <Link className="primary-button" href="/teach/apply">
+              Become an instructor
+            </Link>
           </div>
         </Reveal>
       </article>

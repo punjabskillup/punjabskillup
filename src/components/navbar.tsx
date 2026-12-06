@@ -266,6 +266,9 @@ export function Navbar() {
           <h2 id="navbar-sign-in-title">Welcome to PunjabSkillUp</h2>
           <p>Sign in with Google to continue learning.</p>
           <GoogleSignInButton variant="google" />
+          <Link className="navbar-email-auth-link" href="/auth">
+            Sign in with email or create an account
+          </Link>
           <p className="navbar-dialog-legal">
             By continuing, you agree to our <Link href="/terms">Terms</Link> and{" "}
             <Link href="/privacy">Privacy Policy</Link>.

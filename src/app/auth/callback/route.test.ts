@@ -56,4 +56,40 @@ describe("Google auth callback", () => {
     );
     expect(response.headers.get("cache-control")).toBe("no-store");
   });
+
+  it("allows the password reset callback to return to the reset form", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "local-test-key");
+    exchangeCodeForSession.mockResolvedValue({
+      data: { session: { access_token: "test-token" } },
+      error: null,
+    });
+
+    const response = await GET(
+      new NextRequest(
+        "http://localhost/auth/callback?code=valid-code&next=%2Fauth%2Freset-password",
+      ),
+    );
+
+    expect(response.headers.get("location")).toBe(
+      "http://localhost/auth/reset-password",
+    );
+  });
+
+  it("rejects an untrusted callback destination", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "local-test-key");
+    exchangeCodeForSession.mockResolvedValue({
+      data: { session: { access_token: "test-token" } },
+      error: null,
+    });
+
+    const response = await GET(
+      new NextRequest(
+        "http://localhost/auth/callback?code=valid-code&next=https%3A%2F%2Fexample.com",
+      ),
+    );
+
+    expect(response.headers.get("location")).toBe("http://localhost/dashboard");
+  });
 });
