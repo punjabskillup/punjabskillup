@@ -71,6 +71,8 @@ Committed snapshots are:
 
 The signed-out route and first carousel slide are asserted at each width. For stable capture, the test uses the carousel's normal hover-to-pause behavior when the carousel is visible. It hides only `.shine::before` (the animated shine band) and `.deck-fill` (the carousel timing indicator) for the screenshot. It does **not** emulate reduced motion or globally disable animations. It scrolls each reveal into view and waits for its natural visible state, returns to the top, waits for the professor image's loaded/in-view state, awaits `document.fonts.ready`, and decodes every page image before capture. The rest of the page is compared.
 
+An earlier, superseded capture attempt did emulate `prefers-reduced-motion: reduce` and used Playwright's `animations: "disabled"` option; those controls affected more than the permitted regions. Those screenshots were regenerated and are not the committed baselines. The final test contains neither setting.
+
 `test-results` and `playwright-report` are ignored by both `.gitignore` and ESLint and are not committed. The three baseline PNGs are committed on `lms/phase-00-safety-net`.
 
 To regenerate the baselines from the repository root:
