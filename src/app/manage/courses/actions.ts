@@ -9,6 +9,7 @@ import {
   processThumbnail,
 } from "@/lib/admin/thumbnail";
 import { MAX_THUMBNAIL_BYTES } from "@/lib/admin/thumbnail-constants";
+import { requireCourseAccess } from "@/lib/courses/access";
 import { requireAdmin } from "@/lib/auth/require-admin";
 
 const courseIdSchema = z.string().uuid();
@@ -33,6 +34,7 @@ const uploadSchema = z.object({
 type ThumbnailActionResult = {
   success: boolean;
   message: string;
+  thumbnailPath?: string;
 };
 
 function getString(formData: FormData, key: string) {
@@ -200,11 +202,6 @@ export async function deleteCourseAction(formData: FormData) {
 export async function uploadCourseThumbnailAction(
   formData: FormData,
 ): Promise<ThumbnailActionResult> {
-  const { supabase } = await requireAdmin();
-  if (!(await canPerformAdminAction(supabase))) {
-    return { success: false, message: "Request limit reached. Try again shortly." };
-  }
-
   const parsed = uploadSchema.safeParse({
     courseId: getString(formData, "course_id"),
     file: formData.get("file"),
@@ -217,6 +214,30 @@ export async function uploadCourseThumbnailAction(
   }
 
   const { courseId, file } = parsed.data;
+  const access = await requireCourseAccess(
+    courseId,
+    ["owner", "instructor", "admin"],
+  );
+  if (!access.access) {
+    if (access.response.status === 503) {
+      return { success: false, message: "Unable to verify your course access." };
+    }
+    if (access.response.status === 401) {
+      return { success: false, message: "Sign in to upload this thumbnail." };
+    }
+    return {
+      success: false,
+      message: "Course owner or instructor access is required.",
+    };
+  }
+  const { supabase, role } = access.access;
+  if (
+    role === "admin" &&
+    !(await canPerformAdminAction(supabase))
+  ) {
+    return { success: false, message: "Request limit reached. Try again shortly." };
+  }
+
   const { data: course, error: lookupError } = await supabase
     .from("courses")
     .select("thumbnail_path")
@@ -268,7 +289,7 @@ export async function uploadCourseThumbnailAction(
 
   const { data: updatedCourse, error: updateError } = await supabase
     .from("courses")
-    .update({ thumbnail_path: newPath })
+    .update({ thumbnail_path: newPath, thumbnail_url: null })
     .eq("id", courseId)
     .select("id")
     .maybeSingle();
@@ -295,13 +316,14 @@ export async function uploadCourseThumbnailAction(
       return {
         success: true,
         message: "Thumbnail updated. Previous image cleanup is pending.",
+        thumbnailPath: newPath,
       };
     }
   }
 
   revalidatePath("/explore");
   revalidatePath(`/courses/${courseId}`);
-  return { success: true, message: "Thumbnail updated." };
+  return { success: true, message: "Thumbnail updated.", thumbnailPath: newPath };
 }
 
 export async function removeCourseThumbnailAction(

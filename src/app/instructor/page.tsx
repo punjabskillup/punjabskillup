@@ -2,9 +2,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { InstructorWorkspace } from "@/components/instructor-workspace";
+import { InstructorWorkspace, type InstructorCourse } from "@/components/instructor-workspace";
 import { Navbar } from "@/components/navbar";
-import type { CourseWithLectures } from "@/lib/courses";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -32,100 +31,109 @@ export default function InstructorPage() {
 async function InstructorContent() {
   await connection();
   const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
 
-  if (authError || !user) {
-    redirect("/");
-  }
+  if (authError || !user) redirect("/auth?mode=login");
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [
+    { data: isAdmin, error: adminError },
+    { data: hasInstructorRole, error: roleError },
+    { data: isLegacyCourseEditor, error: editorError },
+    { data: memberships, error: membershipError },
+  ] = await Promise.all([
+    supabase.rpc("is_admin"),
+    supabase.rpc("has_role", { p_role: "instructor" }),
+    supabase.rpc("is_course_editor"),
+    supabase
+      .from("course_members")
+      .select("course_id,role")
+      .eq("user_id", user.id),
+  ]);
 
-  if (profileError) {
-    return (
-      <section className="instructor-content">
-        <div className="database-notice" role="alert">
-          <strong>We couldn&apos;t verify your instructor access.</strong>
-          <p>Check that the profile migration has been applied, then try again.</p>
-        </div>
-      </section>
+  if (adminError || roleError || editorError || membershipError) {
+    console.error(
+      "Instructor workspace access check failed.",
+      adminError?.message,
+      roleError?.message,
+      editorError?.message,
+      membershipError?.message,
     );
-  }
-
-  const { data: isAdmin, error: adminError } = await supabase.rpc("is_admin");
-  if (adminError) {
     return (
       <section className="instructor-content">
         <div className="database-notice" role="alert">
           <strong>We couldn&apos;t verify your course access.</strong>
-          <p>Check that the admin security migration has been applied, then try again.</p>
+          <p>Check that the identity and course migrations have been applied, then try again.</p>
         </div>
       </section>
     );
   }
 
-  const { data: hasInstructorRole, error: roleError } = await supabase.rpc(
-    "has_role",
-    { p_role: "instructor" },
+  const canCreateCourse = Boolean(isAdmin || hasInstructorRole || isLegacyCourseEditor);
+  const courseRoles = new Map(
+    (memberships ?? []).map((membership) => [membership.course_id, membership.role]),
   );
-  if (roleError) {
-    return (
-      <section className="instructor-content">
-        <div className="database-notice" role="alert">
-          <strong>We couldn&apos;t verify your instructor access.</strong>
-          <p>Check that the identity roles migration has been applied, then try again.</p>
-        </div>
-      </section>
-    );
+  const courseIds = [...courseRoles.keys()];
+
+  if (!canCreateCourse && courseIds.length === 0) redirect("/dashboard");
+
+  let courses: InstructorCourse[] = [];
+  if (isAdmin || courseIds.length > 0) {
+    let query = supabase
+      .from("courses")
+      .select("id,title,price_inr,is_published,workflow_status,created_at")
+      .order("created_at", { ascending: false });
+    if (!isAdmin) query = query.in("id", courseIds);
+    const { data, error } = await query;
+    if (error) {
+      console.error("Instructor course list load failed.", error.message);
+      return (
+        <section className="instructor-content">
+          <div className="database-notice" role="alert">
+            <strong>We couldn&apos;t load your courses.</strong>
+            <p>Check that the course migrations have been applied, then try again.</p>
+          </div>
+        </section>
+      );
+    }
+
+    courses = (data ?? []).map((course) => {
+      const membershipRole = courseRoles.get(course.id);
+      const role: InstructorCourse["role"] =
+        isAdmin
+          ? "admin"
+          : membershipRole === "owner" ||
+              membershipRole === "instructor" ||
+              membershipRole === "assistant"
+            ? membershipRole
+            : "assistant";
+      return {
+        id: course.id,
+        title: course.title,
+        price_inr: course.price_inr,
+        is_published: course.is_published,
+        workflow_status: course.workflow_status,
+        role,
+      };
+    });
   }
 
-  const hasLegacyInstructorAccess =
-    profile !== null && ["instructor", "admin"].includes(profile.role);
-  if (!hasLegacyInstructorAccess && !isAdmin && !hasInstructorRole) {
-    redirect("/dashboard");
-  }
-
-  if (!hasLegacyInstructorAccess && !isAdmin && hasInstructorRole) {
-    return (
-      <section className="instructor-content">
-        <div className="database-notice" role="status">
-          <strong>Your instructor access is approved.</strong>
-          <p>
-            The course editor still uses the existing profile-role permissions.
-            Your approved role is recorded and will be connected in a separately
-            approved rollout.
-          </p>
-        </div>
-      </section>
-    );
-  }
-
-  let coursesQuery = supabase
-    .from("courses")
-    .select("id,title,description,thumbnail_url,price_inr,is_published,created_by,created_at,lectures(id,title,position)");
-  if (!isAdmin) {
-    coursesQuery = coursesQuery.eq("created_by", user.id);
-  }
-  const { data, error } = await coursesQuery.order("created_at", { ascending: false });
+  const canUploadNotes = courses.some((course) => course.role !== "assistant");
 
   return (
     <section className="instructor-content">
       <div className="instructor-heading">
         <span className="eyebrow">INSTRUCTOR SPACE</span>
-        <h1>Create a course</h1>
-        <p>Build your course library and add YouTube lectures for learners.</p>
+        <h1>My courses</h1>
+        <p>Build and manage course content with your assigned team permissions.</p>
       </div>
-      {error ? (
-        <div className="database-notice" role="alert">
-          <strong>We couldn&apos;t load your courses.</strong>
-          <p>Check that the course migrations have been applied and try again.</p>
-        </div>
-      ) : (
-        <InstructorWorkspace courses={(data ?? []) as CourseWithLectures[]} />
-      )}
+      <InstructorWorkspace
+        courses={courses}
+        canCreateCourse={canCreateCourse}
+        canUploadNotes={canUploadNotes}
+      />
     </section>
   );
 }

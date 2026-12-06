@@ -1,19 +1,13 @@
 import Link from "next/link";
 import { CatalogThumbnail } from "@/components/catalog-thumbnail";
-
-type CatalogCourse = {
-  id: string;
-  slug: string;
-  title: string;
-  description: string;
-};
+import type { PublishedCourseCatalogEntry } from "@/lib/catalog";
 
 export function CatalogCourseCard({
   course,
   thumbnailUrl,
   priceLabel,
 }: {
-  course: CatalogCourse;
+  course: PublishedCourseCatalogEntry;
   thumbnailUrl: string | null;
   priceLabel: string;
 }) {

@@ -1,6 +1,6 @@
 begin;
 
-select plan(22);
+select plan(23);
 
 insert into auth.users (
   id,
@@ -223,16 +223,43 @@ select is(
   1::bigint,
   'course owners can read their mapped membership'
 );
-select throws_ok(
-  $$insert into public.course_members (course_id, user_id, role)
+insert into public.course_members (course_id, user_id, role)
     values (
       '00000000-0000-4000-8000-000000000011',
       '00000000-0000-4000-8000-000000000001',
       'instructor'
+    );
+select is(
+  (select count(*) from public.course_members
+    where course_id = '00000000-0000-4000-8000-000000000011'
+      and user_id = '00000000-0000-4000-8000-000000000001'
+      and role = 'instructor'),
+  1::bigint,
+  'course owners can assign instructors'
+);
+
+reset role;
+select set_config(
+  'request.jwt.claim.sub',
+  '00000000-0000-4000-8000-000000000001',
+  true
+);
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}',
+  true
+);
+set local role authenticated;
+select throws_ok(
+  $$insert into public.course_members (course_id, user_id, role)
+    values (
+      '00000000-0000-4000-8000-000000000011',
+      '00000000-0000-4000-8000-000000000003',
+      'assistant'
     )$$,
   '42501',
   null,
-  'users cannot grant course memberships'
+  'non-owners cannot grant course memberships'
 );
 
 reset role;

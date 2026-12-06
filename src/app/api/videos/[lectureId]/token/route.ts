@@ -17,32 +17,23 @@ export async function GET(
       return NextResponse.json({ error: "Please sign in to watch this lecture." }, { status: 401 });
     }
 
-    const { data: lecture, error: lectureError } = await supabase
-      .from("lectures")
-      .select("id,course_id,video_provider,video_ref")
-      .eq("id", lectureId)
-      .maybeSingle();
-    if (lectureError) {
-      throw lectureError;
+    const { data: lessons, error: lessonError } = await supabase.rpc(
+      "get_course_lesson_content",
+      { p_lecture_id: lectureId },
+    );
+    if (lessonError?.code === "42501") {
+      return NextResponse.json(
+        { error: "Enrollment or preview access is required to watch this lecture." },
+        { status: 403 },
+      );
     }
+    if (lessonError) throw lessonError;
+    const lecture = lessons?.[0];
     if (!lecture) {
       return NextResponse.json({ error: "Lecture not found." }, { status: 404 });
     }
     if (lecture.video_provider !== "bunny") {
       return NextResponse.json({ error: "This lecture does not use Bunny Stream." }, { status: 400 });
-    }
-
-    const { data: enrollment, error: enrollmentError } = await supabase
-      .from("enrollments")
-      .select("course_id")
-      .eq("user_id", user.id)
-      .eq("course_id", lecture.course_id)
-      .maybeSingle();
-    if (enrollmentError) {
-      throw enrollmentError;
-    }
-    if (!enrollment) {
-      return NextResponse.json({ error: "Enroll in this course to watch the lecture." }, { status: 403 });
     }
 
     const videoId = getBunnyVideoId(lecture.video_ref);

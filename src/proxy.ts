@@ -44,16 +44,10 @@ export async function proxy(request: NextRequest) {
   const isProtectedPath =
     !isPublishedNoteSharePath &&
     (isManagePath ||
-      pathname === "/explore" ||
-      pathname.startsWith("/explore/") ||
       pathname === "/notes" ||
       pathname.startsWith("/notes/") ||
-      pathname === "/free-lectures" ||
-      pathname.startsWith("/free-lectures/") ||
       pathname === "/dashboard" ||
       pathname.startsWith("/dashboard/") ||
-      pathname === "/courses" ||
-      pathname.startsWith("/courses/") ||
       pathname === "/instructor" ||
       pathname.startsWith("/instructor/") ||
       pathname === "/user-info" ||
