@@ -71,7 +71,7 @@ test("normal signed-in user receives a plain 404 on /manage", async ({
     cookies.map(({ name, value, options }) => ({
       name,
       value,
-      url: baseURL!,
+      domain: new URL(baseURL!).hostname,
       path: options?.path ?? "/",
       httpOnly: options?.httpOnly ?? true,
       secure: options?.secure ?? false,
