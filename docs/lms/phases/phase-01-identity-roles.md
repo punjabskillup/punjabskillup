@@ -16,13 +16,29 @@ Phase 0 accepted.
 Adapt Frappe's role separation and course creator/student roles; skip Frappe users and framework permissions.
 
 ## Data model changes
-Additive `user_roles`, instructor applications/approvals, helper functions `has_role()`, `is_admin()`, and no-user-writable role policies. Preserve `admin_users` bootstrap compatibility until migration is verified.
+Additive `user_roles`, instructor applications/approvals, helper functions `has_role()` and role listing, and no-user-writable role policies. Preserve the existing `profiles.role`, `courses.created_by`, `is_course_editor()`, `is_admin()`, `admin_users`, MFA checks, SQL-only admin bootstrap, and audit log behavior unchanged throughout the migration.
+
+### Non-breaking legacy-role migration
+
+1. Inventory existing profile roles, `created_by` owners, `admin_users`, `is_course_editor()` callers, `is_admin()` policies/callers, `aal2` checks, and audit-log triggers/policies. Save row counts and representative security-test results before migrating.
+2. Add `user_roles` and new role helpers additively. Do not rename/drop columns, rewrite `created_by`, replace either legacy helper, change the SQL-only bootstrap, alter MFA enforcement, or change audit logging in this phase.
+3. Backfill `student` and `instructor` from `profiles.role`. Grant the new `admin` role only to users already present in `admin_users`; `profiles.role = 'admin'` by itself must never grant admin access. Preserve unmatched legacy values unchanged and report them for manual review.
+4. Backfill `course_members` owner rows from `courses.created_by` without changing the existing owner column. Compare counts and IDs; do not infer a role grant from course ownership.
+5. Read the new role structure in parallel and compare results against legacy authorization. Keep existing admin routes/policies on `is_admin()`, its `aal2` checks, the `admin_users` SQL bootstrap, and the audit log until parity is demonstrated and separately approved.
+6. Test both before and after migration: existing admin RLS integration tests and `/manage` Playwright checks; `is_admin()` for admin and normal users; denial without `aal2`; SQL bootstrap; audit rows; `is_course_editor()` for student/instructor/admin; `created_by` ownership; and role-escalation denial. The existing admin security tests must pass unchanged.
+7. Only a separately approved follow-up may switch consumers. Retain the compatibility structures until that rollout is verified.
+
+### Rollback
+
+Disable new role-aware routes and reads first. Leave legacy `profiles.role`, `created_by`, `is_course_editor()`, `admin_users`, `is_admin()`, MFA checks, SQL bootstrap, and audit log untouched. Since new tables and mappings are additive, stop reading them and remove only the new role/membership rows and objects after confirming no dependent data; never delete or rewrite legacy grants/ownership as part of rollback.
 
 ## Server/API changes
 Supabase auth server routes; `auth.getUser()` only; Zod validation; auth and reset rate limits; audit role grants; 404 for unauthorized routes.
 
 ## UI changes
 Keep landing sign-in dialog unchanged. Add registration/reset screens and shared student/instructor/admin shell placeholders.
+
+Design references: `docs/lms/design/auth-desktop` and `docs/lms/design/auth-mobile`. Treat these images as visual specifications for auth layouts, using existing project design tokens and fonts rather than the screenshots' fallback font. Sample data is illustrative.
 
 ## Permissions
 Student self-enroll only; instructor application only; administrator grants via trusted SQL and approval workflow.

@@ -43,3 +43,7 @@ The following existing behavior is frozen: hero carousel; professor image load a
 
 This list is descriptive, not permission to edit matching selectors. Shared selectors must not change computed landing styles.
 
+## Approval
+
+No frozen-path exception is approved. Before a later phase changes a frozen path, identify the exact path and reason, obtain explicit user approval, and rerun the landing-page gate at 390, 768, and 1440 px. Shared layout and stylesheet changes must preserve the signed-out landing output.
+

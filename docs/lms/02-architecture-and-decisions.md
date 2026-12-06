@@ -58,7 +58,7 @@ erDiagram
 - **Context:** Frappe Live Class is batch-specific; requirement requires a course-level live/recorded record.
 - **Options:** Separate live and recordings, batch-linked sessions, course-linked sessions.
 - **Decision:** `lecture_sessions(course_id, batch_id nullable, ...)` stores all states. Keyset paging is `(starts_at, id)` with `course_id, starts_at` index.
-- **Consequences:** Attaching a recording updates the same record. UI has Today anchor and directional paging.
+- **Consequences:** Attaching a recording updates the same record. UI renders one reverse-chronological list: farthest upcoming to nearest upcoming, Today, then past from most recent to oldest. Open at Today; page past sessions by cursor while scrolling down.
 - **Cost:** Minimal database compute.
 - **Risks:** DST/rescheduling and timezone boundaries.
 
@@ -122,13 +122,40 @@ erDiagram
 
 ## Cost scenarios
 
+These are planning estimates, not a production quote. Existing research recorded the Supabase and Vercel prices below on 2026-12-05, but official pages could not be re-fetched in this review. All plan behavior, quotas, legal terms, add-on pricing, tax, and regional availability marked UNVERIFIED must be confirmed from the linked official pages before launch.
+
 | Scenario | Infrastructure estimate/month | Notes |
 |---|---|---|
-| Launch/free tier | ₹0–₹900 | Supabase/Vercel/R2 within free tiers; Bunny only when used; Gemini/Razorpay usage may vary |
-| 100 concurrent users | ₹2,150–₹5,000 | Supabase Pro likely plus hosting; Bunny and Gemini usage dominate if used |
+| Free prototype (not production for paying students) | ₹0–₹900 | Supabase/Vercel/R2 within free tiers; Bunny only when used; Gemini/Razorpay usage may vary. Supabase Free project pausing, backup/PITR availability, auth limits, and Vercel Hobby commercial eligibility are UNVERIFIED; do not rely on this tier for paid production. |
+| Launch-ready baseline | About $45/month (about ₹3,870 at ₹86/$), before tax and usage | Supabase Pro ($25/month in existing research) plus Vercel Pro ($20/month in existing research). Intended to avoid Free project pausing, provide managed daily backups, and permit commercial deployment; all plan eligibility, features, quotas, and current prices are UNVERIFIED pending launch-time confirmation. |
+| Launch-ready with point-in-time recovery | About $145/month (about ₹12,470 at ₹86/$), before tax and usage | Launch-ready baseline plus the previously recorded $100/month Supabase PITR add-on estimate. Add-on price, retention, and availability are UNVERIFIED. |
+| 100 concurrent users | ₹2,150–₹5,000 | Earlier planning estimate only; load-test capacity and costs before launch. Supabase/Vercel tiers, Bunny, and Gemini usage need measurement. |
 | 3x growth | ₹6,000–₹15,000 | Model after load test; move only the failed bottleneck to paid capacity |
 
-Current free-tier facts:
+### Reliability and commercial-use checks
+
+| Concern | Free scenario | Launch-ready scenario |
+|---|---|---|
+| Project pausing | Supabase Free projects may pause after inactivity. Exact inactivity window and restart behavior are UNVERIFIED. | Supabase Pro is expected not to auto-pause for inactivity; confirm current plan behavior before launch (UNVERIFIED). |
+| Backups and recovery | Automated backup availability and restore options on Free are UNVERIFIED; assume no production-grade recovery guarantee until verified. | Existing research says Pro includes daily backups with 7-day retention (UNVERIFIED). PITR was estimated at an additional $100/month (UNVERIFIED). Test a restore before accepting payments. |
+| Database size | Existing research: 500 MB included (UNVERIFIED). | Existing research: 8 GB included on Pro (UNVERIFIED); confirm overage pricing and alerting. |
+| Auth limits | Existing research: 50,000 MAUs; email/SMS rate limits and delivery constraints are UNVERIFIED. | Existing research: 100,000 MAUs; email/SMS rate limits and overage behavior are UNVERIFIED. |
+| Hosting terms | Vercel Hobby is for personal/non-commercial use; commercial eligibility is UNVERIFIED until its current terms are checked. Do not serve paying students from Hobby. | Existing research lists Vercel Pro at $20/month. Confirm commercial-use terms, usage caps, and current price (UNVERIFIED). |
+
+### Recommendation
+
+The cheapest currently planned option considered safe for real paying students is Supabase Pro plus Vercel Pro, provisionally about $45/month before tax, payment/video/AI usage, and any PITR add-on. This avoids depending on a pausable Free database and a potentially non-commercial Hobby plan, and provides a managed-backup path subject to verification and a successful restore rehearsal. Enable PITR only if the agreed recovery-point objective requires it; its current cost and retention are UNVERIFIED. Do not launch paid enrollment until current terms, quotas, backup/restore behavior, and prices have been verified.
+
+Official references to re-check at launch approval:
+
+- [Supabase pricing](https://supabase.com/pricing)
+- [Supabase backups](https://supabase.com/docs/guides/platform/backups)
+- [Supabase production checklist and project pausing](https://supabase.com/docs/guides/platform/going-into-prod)
+- [Supabase platform limits](https://supabase.com/docs/guides/platform/limits)
+- [Vercel Hobby plan](https://vercel.com/docs/plans/hobby)
+- [Vercel terms of service](https://vercel.com/legal/terms)
+
+The previously recorded free-tier facts, not independently re-verified in this review:
 
 - Supabase Free: 500 MB database, 5 GB egress, 1 GB file storage, 50k MAUs, 2 projects.
 - Supabase Pro: $25/month, 8 GB disk, 250 GB egress, 100 GB file storage, 100k MAUs.

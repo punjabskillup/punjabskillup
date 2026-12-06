@@ -22,7 +22,9 @@ Create `lecture_sessions` with status/provider/recording JSON/free-preview field
 GET timeline with direction/cursor/limit/todayCount; Zod validation; course access helper; signed recording URLs; join URL exposure restricted.
 
 ## UI changes
-Upcoming/past split anchored at Today, no-classes card, countdown/live/recorded/processing/unavailable/cancelled states, 20-item paging, skeleton/error/empty, accessibility and mobile-first.
+Render ONE continuous list in reverse-chronological order: the farthest upcoming session first, then nearer upcoming sessions, the Today marker, and past sessions from most recent to oldest. The Today marker includes a "No classes today" card when there are no sessions today. Open the page scrolled to Today; upcoming sessions are above it and reachable by scrolling up. Past sessions load in cursor-based pages as the user scrolls down. Include countdown/live/recorded/processing/unavailable/cancelled states, skeleton/error/empty, accessibility, and mobile-first layouts.
+
+Design reference: `docs/lms/design/course-timeline-desktop` and `docs/lms/design/course-timeline-mobile`. Use the project design tokens and fonts; sample content and fallback fonts in screenshots are not literal product copy or font requirements.
 
 ## Permissions
 Enrolled students, course members, and admins see join/recordings; other users see free-preview metadata only.
@@ -32,10 +34,11 @@ Today in Asia/Kolkata, midnight crossings, rescheduling, cursor pagination, acce
 
 ## Acceptance criteria
 1. No duplicate live/recorded row when recording attaches.
-2. Upcoming ascending and past descending around Today.
+2. One list is ordered farthest upcoming to nearest upcoming, Today, then most-recent past to oldest.
 3. TodayCount and "No classes today" are correct.
-4. Cursor paging retrieves about 20 items.
-5. Landing and existing lesson player remain unchanged.
+4. Opening the page positions Today in view; upcoming sessions are reachable by scrolling up.
+5. Past cursor pages load as the user scrolls down, about 20 items at a time.
+6. Landing and existing lesson player remain unchanged.
 
 ## Manual QA checklist
 Schedule, reschedule, cancel, attach recording, play, cross-midnight, mobile, keyboard, and unauthorized preview.
