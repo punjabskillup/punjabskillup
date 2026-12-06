@@ -1,6 +1,6 @@
-# Open Questions Before Phase 0
+# Accepted Defaults and Remaining Verification
 
-Reply "accept defaults" to accept all recommendations, or answer individual items.
+The recommended defaults below are accepted, subject to the timeline, hosting, identity-migration, and design-reference amendments recorded in the architecture and phase documents. Items marked UNVERIFIED remain launch checks, not open product decisions.
 
 | Question | Recommended default |
 |---|---|

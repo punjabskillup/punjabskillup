@@ -24,7 +24,7 @@ GET timeline with direction/cursor/limit/todayCount; Zod validation; course acce
 ## UI changes
 Render ONE continuous list in reverse-chronological order: the farthest upcoming session first, then nearer upcoming sessions, the Today marker, and past sessions from most recent to oldest. The Today marker includes a "No classes today" card when there are no sessions today. Open the page scrolled to Today; upcoming sessions are above it and reachable by scrolling up. Past sessions load in cursor-based pages as the user scrolls down. Include countdown/live/recorded/processing/unavailable/cancelled states, skeleton/error/empty, accessibility, and mobile-first layouts.
 
-Design reference: `docs/lms/design/course-timeline-desktop` and `docs/lms/design/course-timeline-mobile`. Use the project design tokens and fonts; sample content and fallback fonts in screenshots are not literal product copy or font requirements.
+Design reference: `docs/lms/design/course-timeline-desktop` and `docs/lms/design/course-timeline-mobile`. Use the project design tokens and the existing Inter and Space Grotesk fonts; sample content and fallback fonts in screenshots are not literal product copy or font requirements.
 
 ## Permissions
 Enrolled students, course members, and admins see join/recordings; other users see free-preview metadata only.

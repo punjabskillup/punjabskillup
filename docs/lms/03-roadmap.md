@@ -2,7 +2,7 @@
 
 ## Design-reference rule
 
-Use the provided images in `docs/lms/design/` as the visual specification for designed screens; use Frappe Learning only as a structural reference. Screenshots may contain sample data and a fallback font: retain the project's design tokens and fonts. Before implementing any screen not represented by a design, propose a layout and obtain user approval first.
+Use the provided images in `docs/lms/design/` as the visual specification for designed screens; use Frappe Learning only as a structural reference. Screenshots may contain sample data and a fallback font: retain the project's design tokens and the existing Inter and Space Grotesk fonts. Before implementing any screen not represented by a design, propose a layout and obtain user approval first.
 
 ```mermaid
 flowchart TD

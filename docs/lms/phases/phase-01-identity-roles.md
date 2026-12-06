@@ -38,7 +38,7 @@ Supabase auth server routes; `auth.getUser()` only; Zod validation; auth and res
 ## UI changes
 Keep landing sign-in dialog unchanged. Add registration/reset screens and shared student/instructor/admin shell placeholders.
 
-Design references: `docs/lms/design/auth-desktop` and `docs/lms/design/auth-mobile`. Treat these images as visual specifications for auth layouts, using existing project design tokens and fonts rather than the screenshots' fallback font. Sample data is illustrative.
+Design references: `docs/lms/design/auth-desktop` and `docs/lms/design/auth-mobile`. Treat these images as visual specifications for auth layouts, using existing project design tokens and the existing Inter and Space Grotesk fonts rather than the screenshots' fallback font. Sample data is illustrative.
 
 ## Permissions
 Student self-enroll only; instructor application only; administrator grants via trusted SQL and approval workflow.

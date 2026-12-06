@@ -6,7 +6,7 @@
 - Instructor dashboard: `docs/lms/design/instructor-dashboard`
 - Admin dashboard: `docs/lms/design/admin-dashboard`
 
-Treat these images as the visual specifications. Use existing project design tokens and fonts, not the fallback font visible in screenshots. Sample data is illustrative, not required production content.
+Treat these images as the visual specifications. Use existing project design tokens and the existing Inter and Space Grotesk fonts, not the fallback font visible in screenshots. Sample data is illustrative, not required production content.
 
 ## Goal
 Complete role-specific dashboards using shared navigation and LMS widgets.
