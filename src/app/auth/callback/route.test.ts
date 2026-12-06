@@ -1,0 +1,59 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+
+const { exchangeCodeForSession } = vi.hoisted(() => ({
+  exchangeCodeForSession: vi.fn(),
+}));
+
+vi.mock("@supabase/ssr", () => ({
+  createServerClient: vi.fn(() => ({
+    auth: { exchangeCodeForSession },
+  })),
+}));
+
+import { GET } from "./route";
+
+describe("Google auth callback", () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it("redirects a successfully exchanged session to the dashboard", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "local-test-key");
+    exchangeCodeForSession.mockResolvedValue({
+      data: { session: { access_token: "test-token" } },
+      error: null,
+    });
+
+    const response = await GET(
+      new NextRequest("http://localhost/auth/callback?code=valid-code"),
+    );
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("http://localhost/dashboard");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(exchangeCodeForSession).toHaveBeenCalledWith("valid-code");
+  });
+
+  it("redirects an exchange failure to the callback error state", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "local-test-key");
+    exchangeCodeForSession.mockResolvedValue({
+      data: { session: null },
+      error: { code: "invalid_grant", message: "Invalid code" },
+    });
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    const response = await GET(
+      new NextRequest("http://localhost/auth/callback?code=invalid-code"),
+    );
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      "http://localhost/?auth=callback-error&reason=exchange-failed",
+    );
+    expect(response.headers.get("cache-control")).toBe("no-store");
+  });
+});
