@@ -66,22 +66,30 @@ export async function POST(request: NextRequest) {
   }
 
   const [
-    { data: profile, error: profileError },
     { data: isAdmin, error: adminError },
+    { data: membership, error: membershipError },
   ] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .maybeSingle(),
     supabase.rpc("is_admin"),
+    supabase
+      .from("course_members")
+      .select("role")
+      .eq("course_id", courseId.data)
+      .eq("user_id", user.id)
+      .maybeSingle(),
   ]);
-  if (profileError || adminError) {
-    console.error("Note uploader access check failed.", profileError?.message, adminError?.message);
+  if (adminError || membershipError) {
+    console.error(
+      "Note uploader access check failed.",
+      adminError?.message,
+      membershipError?.message,
+    );
     return errorResponse("Unable to verify your upload access.", 503);
   }
-  if (!isAdmin && !["instructor", "admin"].includes(profile?.role ?? "")) {
-    return errorResponse("Instructor access is required to upload notes.", 403);
+  if (
+    !isAdmin &&
+    !["owner", "instructor"].includes(membership?.role ?? "")
+  ) {
+    return errorResponse("Course owner or instructor access is required to upload notes.", 403);
   }
 
   if (isAdmin) {
@@ -93,15 +101,15 @@ export async function POST(request: NextRequest) {
 
   const { data: course, error: courseError } = await supabase
     .from("courses")
-    .select("id,created_by")
+    .select("id")
     .eq("id", courseId.data)
     .maybeSingle();
   if (courseError) {
     console.error("Note upload course lookup failed.", courseError.message);
     return errorResponse("Unable to verify the selected course.", 503);
   }
-  if (!course || (!isAdmin && course.created_by !== user.id)) {
-    return errorResponse("Choose a course you are allowed to manage.", 403);
+  if (!course) {
+    return errorResponse("Choose an existing course.", 404);
   }
 
   const bytes = Buffer.from(await file.arrayBuffer());
