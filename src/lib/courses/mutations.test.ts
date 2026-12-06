@@ -47,6 +47,51 @@ describe("course mutation validation", () => {
     expect(bunnyResult.success).toBe(true);
   });
 
+  it("supports all five v1 lesson types", () => {
+    const lessonVariants = [
+      {
+        lesson_type: "video",
+        video_provider: "youtube",
+        video_ref: "M7lc1UVf-VE",
+      },
+      {
+        lesson_type: "text",
+        text_content: "Read this lesson.",
+      },
+      { lesson_type: "quiz" },
+      { lesson_type: "assignment" },
+      {
+        lesson_type: "material",
+        material_url: "https://example.test/worksheet.pdf",
+      },
+    ];
+
+    for (const lesson of lessonVariants) {
+      expect(
+        courseMutationSchema.safeParse({
+          type: "lesson.create",
+          chapter_id: chapterId,
+          title: "Lesson",
+          position: 1,
+          ...lesson,
+        }).success,
+      ).toBe(true);
+    }
+  });
+
+  it("rejects unsafe material URLs", () => {
+    expect(
+      courseMutationSchema.safeParse({
+        type: "lesson.create",
+        chapter_id: chapterId,
+        title: "Material",
+        position: 1,
+        lesson_type: "material",
+        material_url: "javascript:alert(1)",
+      }).success,
+    ).toBe(false);
+  });
+
   it("rejects video references that do not match their provider", () => {
     expect(
       courseMutationSchema.safeParse({

@@ -34,6 +34,7 @@ const uploadSchema = z.object({
 type ThumbnailActionResult = {
   success: boolean;
   message: string;
+  thumbnailPath?: string;
 };
 
 function getString(formData: FormData, key: string) {
@@ -288,7 +289,7 @@ export async function uploadCourseThumbnailAction(
 
   const { data: updatedCourse, error: updateError } = await supabase
     .from("courses")
-    .update({ thumbnail_path: newPath })
+    .update({ thumbnail_path: newPath, thumbnail_url: null })
     .eq("id", courseId)
     .select("id")
     .maybeSingle();
@@ -315,13 +316,14 @@ export async function uploadCourseThumbnailAction(
       return {
         success: true,
         message: "Thumbnail updated. Previous image cleanup is pending.",
+        thumbnailPath: newPath,
       };
     }
   }
 
   revalidatePath("/explore");
   revalidatePath(`/courses/${courseId}`);
-  return { success: true, message: "Thumbnail updated." };
+  return { success: true, message: "Thumbnail updated.", thumbnailPath: newPath };
 }
 
 export async function removeCourseThumbnailAction(

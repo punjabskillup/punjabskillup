@@ -1,6 +1,6 @@
 begin;
 
-select plan(43);
+select plan(59);
 
 insert into auth.users (
   id,
@@ -156,6 +156,12 @@ values
     'assistant'
   );
 
+insert into public.enrollments (user_id, course_id)
+values (
+  '00000000-0000-4000-8000-000000000107',
+  '00000000-0000-4000-8000-000000000111'
+);
+
 insert into public.chapters (id, course_id, title, position)
 values
   (
@@ -185,7 +191,8 @@ insert into public.lectures (
   position,
   video_provider,
   video_ref,
-  is_published
+  is_published,
+  is_free
 )
 values
   (
@@ -196,7 +203,8 @@ values
     1,
     'bunny',
     '00000000-0000-4000-8000-000000000001',
-    false
+    false,
+    true
   ),
   (
     '00000000-0000-4000-8000-000000000132',
@@ -206,6 +214,7 @@ values
     2,
     'bunny',
     '00000000-0000-4000-8000-000000000002',
+    false,
     false
   );
 
@@ -395,6 +404,52 @@ select throws_ok(
   'chapter reordering rejects cross-course IDs'
 );
 
+select is(
+  (select is_ready from public.get_course_review_readiness(
+    '00000000-0000-4000-8000-000000000111'
+  )),
+  false,
+  'course submission remains blocked while required details are incomplete'
+);
+select throws_ok(
+  $$update public.courses
+    set workflow_status = 'pending_review'
+    where id = '00000000-0000-4000-8000-000000000111'$$,
+  '23514',
+  null,
+  'database rejects review submission until readiness requirements pass'
+);
+select throws_ok(
+  $$update public.courses
+    set is_published = true
+    where id = '00000000-0000-4000-8000-000000000111'$$,
+  '23514',
+  null,
+  'legacy publication updates cannot bypass readiness checks'
+);
+update public.courses
+set description = 'A complete course description',
+    thumbnail_url = 'https://example.test/course.png'
+where id = '00000000-0000-4000-8000-000000000111';
+update public.lectures
+set is_published = true
+where course_id = '00000000-0000-4000-8000-000000000111';
+select is(
+  (select is_ready from public.get_course_review_readiness(
+    '00000000-0000-4000-8000-000000000111'
+  )),
+  true,
+  'readiness becomes true with details, thumbnail, price, and three published lessons'
+);
+update public.courses
+set workflow_status = 'pending_review'
+where id = '00000000-0000-4000-8000-000000000111';
+select is(
+  (select workflow_status from public.courses
+    where id = '00000000-0000-4000-8000-000000000111'),
+  'pending_review',
+  'instructors can submit a ready course for review'
+);
 update public.courses
 set workflow_status = 'published'
 where id = '00000000-0000-4000-8000-000000000111';
@@ -451,6 +506,12 @@ select set_config(
 );
 set local role authenticated;
 
+select is(
+  (select count(*) from public.course_members
+    where course_id = '00000000-0000-4000-8000-000000000111'),
+  3::bigint,
+  'instructors can view the course membership roster'
+);
 select is(
   (select count(*) from public.lectures
     where course_id = '00000000-0000-4000-8000-000000000111'),
@@ -584,6 +645,9 @@ select is(
   false,
   'owners can return a course to draft'
 );
+update public.lectures
+set is_published = true
+where course_id = '00000000-0000-4000-8000-000000000111';
 update public.courses
 set workflow_status = 'pending_review'
 where id = '00000000-0000-4000-8000-000000000111';
@@ -669,10 +733,97 @@ select is(
 select is(
   (select count(*) from public.lectures
     where course_id = '00000000-0000-4000-8000-000000000111'),
-  3::bigint,
-  'published courses expose published lesson links'
+  1::bigint,
+  'not-enrolled users can directly read only published free-preview lessons'
+);
+select is(
+  (select count(*) from public.get_published_course_outline(
+    '00000000-0000-4000-8000-000000000111'
+  )),
+  4::bigint,
+  'guest outline includes all published lesson metadata'
+);
+select ok(
+  not exists (
+    select 1
+    from pg_proc p,
+      unnest(p.proargnames) as arg_name
+    where p.oid = 'public.get_published_course_outline(uuid)'::regprocedure
+      and arg_name in ('video_ref', 'text_content', 'material_url')
+  ),
+  'public outline function does not return locked lesson content fields'
+);
+select throws_ok(
+  $$select * from public.get_course_lesson_content(
+    '00000000-0000-4000-8000-000000000132'
+  )$$,
+  '42501',
+  null,
+  'not-enrolled users cannot read locked lesson content'
+);
+select is(
+  (select video_ref from public.get_course_lesson_content(
+    '00000000-0000-4000-8000-000000000131'
+  )),
+  '00000000-0000-4000-8000-000000000001',
+  'signed-in users can access content of published free-preview lessons'
 );
 
+reset role;
+set local role anon;
+select is(
+  (select count(*) from public.get_published_course_detail('phase2-course-one')),
+  1::bigint,
+  'signed-out guests can read published course detail metadata'
+);
+select is(
+  (select count(*) from public.get_published_course_outline(
+    '00000000-0000-4000-8000-000000000111'
+  )),
+  4::bigint,
+  'signed-out guests can read the complete safe outline'
+);
+select is(
+  (select count(*) from public.get_published_course_catalog()),
+  1::bigint,
+  'signed-out guests can browse published courses'
+);
+select is(
+  (select count(*) from public.get_published_free_lectures()),
+  1::bigint,
+  'signed-out guests can browse published free-preview lesson metadata'
+);
+select ok(
+  not exists (
+    select 1
+    from pg_proc p,
+      unnest(p.proargnames) as arg_name
+    where p.oid in (
+      'public.get_published_course_catalog()'::regprocedure,
+      'public.get_published_free_lectures()'::regprocedure
+    )
+      and arg_name in ('video_ref', 'text_content', 'material_url')
+  ),
+  'public catalog functions do not return locked lesson content fields'
+);
+reset role;
+select set_config(
+  'request.jwt.claim.sub',
+  '00000000-0000-4000-8000-000000000107',
+  true
+);
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-000000000107","role":"authenticated"}',
+  true
+);
+set local role authenticated;
+select is(
+  (select count(*) from public.lectures
+    where course_id = '00000000-0000-4000-8000-000000000111'),
+  3::bigint,
+  'enrolled learners can read all published lesson content'
+);
 reset role;
 select is(
   (select array_agg(title order by position) from public.chapters

@@ -132,6 +132,34 @@ describe("course mutation API", () => {
     );
   });
 
+  it("saves non-video lesson fields without fabricating a video source", async () => {
+    const { insert } = setup("instructor");
+
+    const response = await POST(
+      createRequest({
+        type: "lesson.create",
+        chapter_id: chapterId,
+        title: "Reading lesson",
+        description: "A short introduction.",
+        position: 1,
+        lesson_type: "text",
+        text_content: "A lesson body.",
+      }),
+      { params: Promise.resolve({ courseId }) },
+    );
+
+    expect(response.status).toBe(201);
+    expect(insert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lesson_type: "text",
+        description: "A short introduction.",
+        text_content: "A lesson body.",
+        video_provider: null,
+        video_ref: null,
+      }),
+    );
+  });
+
   it("rejects assistants before running content mutations", async () => {
     const { supabase, insert } = setup("assistant");
 

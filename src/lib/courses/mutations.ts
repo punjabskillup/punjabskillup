@@ -6,7 +6,23 @@ const positionSchema = z.number().int().min(1).max(100_000);
 const courseTitleSchema = z.string().trim().min(1).max(120);
 const chapterTitleSchema = z.string().trim().min(1).max(160);
 const descriptionSchema = z.string().trim().max(2000);
+const lessonTypeSchema = z.enum([
+  "video",
+  "text",
+  "quiz",
+  "assignment",
+  "material",
+]);
 const thumbnailUrlSchema = z
+  .string()
+  .trim()
+  .max(2048)
+  .url()
+  .refine((value) => {
+    const protocol = new URL(value).protocol;
+    return protocol === "https:" || protocol === "http:";
+  });
+const materialUrlSchema = z
   .string()
   .trim()
   .max(2048)
@@ -28,29 +44,70 @@ export const courseCreateSchema = z
 const lessonFields = {
   chapter_id: uuidSchema,
   title: courseTitleSchema,
+  description: descriptionSchema.optional(),
   position: positionSchema,
-  video_provider: z.enum(["youtube", "bunny"]),
-  video_ref: z.string().trim().min(1).max(2048),
+  lesson_type: lessonTypeSchema.default("video"),
+  video_provider: z.enum(["youtube", "bunny"]).nullable().optional(),
+  video_ref: z.string().trim().max(2048).nullable().optional(),
+  text_content: z.string().max(50_000).optional(),
+  material_url: materialUrlSchema.nullable().optional(),
   is_free: z.boolean().optional(),
   is_published: z.boolean().optional(),
 };
 
 function validateLesson(
   lesson: {
-    video_provider: "youtube" | "bunny";
-    video_ref: string;
+    lesson_type?: "video" | "text" | "quiz" | "assignment" | "material";
+    video_provider?: "youtube" | "bunny" | null;
+    video_ref?: string | null;
+    text_content?: string;
+    material_url?: string | null;
   },
   context: z.RefinementCtx,
 ) {
-  const videoId =
-    lesson.video_provider === "bunny"
-      ? getBunnyVideoId(lesson.video_ref)
-      : getYouTubeVideoId(lesson.video_ref);
-  if (!videoId) {
+  const lessonType = lesson.lesson_type ?? "video";
+  if (lessonType === "video") {
+    if (!lesson.video_provider || !lesson.video_ref) {
+      context.addIssue({
+        code: "custom",
+        message: "Add a video provider and reference for this video lesson.",
+        path: ["video_ref"],
+      });
+      return;
+    }
+
+    const videoId =
+      lesson.video_provider === "bunny"
+        ? getBunnyVideoId(lesson.video_ref)
+        : getYouTubeVideoId(lesson.video_ref);
+    if (videoId) return;
     context.addIssue({
       code: "custom",
       message: "Enter a valid video ID or URL for the selected provider.",
       path: ["video_ref"],
+    });
+    return;
+  }
+
+  if (lesson.video_provider != null || lesson.video_ref != null) {
+    context.addIssue({
+      code: "custom",
+      message: "Only video lessons can include a video source.",
+      path: ["video_ref"],
+    });
+  }
+  if (lessonType !== "text" && lesson.text_content !== undefined) {
+    context.addIssue({
+      code: "custom",
+      message: "Only text lessons can include text content.",
+      path: ["text_content"],
+    });
+  }
+  if (lessonType !== "material" && lesson.material_url != null) {
+    context.addIssue({
+      code: "custom",
+      message: "Only material lessons can include a material link.",
+      path: ["material_url"],
     });
   }
 }
@@ -123,8 +180,12 @@ export const courseMutationSchema = z.discriminatedUnion("type", [
       lesson_id: uuidSchema,
       chapter_id: uuidSchema,
       title: courseTitleSchema,
-      video_provider: z.enum(["youtube", "bunny"]),
-      video_ref: z.string().trim().min(1).max(2048),
+      description: descriptionSchema.optional(),
+      lesson_type: lessonTypeSchema,
+      video_provider: z.enum(["youtube", "bunny"]).nullable().optional(),
+      video_ref: z.string().trim().max(2048).nullable().optional(),
+      text_content: z.string().max(50_000).optional(),
+      material_url: materialUrlSchema.nullable().optional(),
       is_free: z.boolean().optional(),
       is_published: z.boolean().optional(),
     })

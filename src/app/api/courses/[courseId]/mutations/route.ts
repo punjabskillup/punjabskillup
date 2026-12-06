@@ -58,6 +58,42 @@ function allowedRolesFor(mutation: CourseMutation): CourseAccessRole[] {
   return ["owner", "instructor", "admin"];
 }
 
+function lessonContentFields(lesson: {
+  lesson_type: "video" | "text" | "quiz" | "assignment" | "material";
+  description?: string;
+  video_provider?: "youtube" | "bunny" | null;
+  video_ref?: string | null;
+  text_content?: string;
+  material_url?: string | null;
+}) {
+  const videoRef =
+    lesson.lesson_type === "video" &&
+    lesson.video_provider &&
+    lesson.video_ref
+      ? lesson.video_provider === "bunny"
+        ? getBunnyVideoId(lesson.video_ref)
+        : getYouTubeVideoId(lesson.video_ref)
+      : null;
+
+  if (lesson.lesson_type === "video" && !videoRef) {
+    return null;
+  }
+
+  return {
+    lesson_type: lesson.lesson_type,
+    description: lesson.description?.trim() ?? "",
+    video_provider:
+      lesson.lesson_type === "video" ? lesson.video_provider ?? null : null,
+    video_ref: lesson.lesson_type === "video" ? videoRef : null,
+    text_content:
+      lesson.lesson_type === "text"
+        ? lesson.text_content?.trim() ?? ""
+        : null,
+    material_url:
+      lesson.lesson_type === "material" ? lesson.material_url ?? null : null,
+  };
+}
+
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ courseId: string }> },
@@ -158,11 +194,8 @@ async function mutateCourse(
   }
 
   if (mutation.type === "lesson.create") {
-    const videoRef =
-      mutation.video_provider === "bunny"
-        ? getBunnyVideoId(mutation.video_ref)
-        : getYouTubeVideoId(mutation.video_ref);
-    if (!videoRef) {
+    const content = lessonContentFields(mutation);
+    if (!content) {
       return errorResponse("Enter a valid video ID or URL.", 400);
     }
 
@@ -173,25 +206,21 @@ async function mutateCourse(
         chapter_id: mutation.chapter_id,
         title: mutation.title,
         position: mutation.position,
-        video_provider: mutation.video_provider,
-        video_ref: videoRef,
+        ...content,
         ...(mutation.is_free === undefined ? {} : { is_free: mutation.is_free }),
         ...(mutation.is_published === undefined
           ? {}
           : { is_published: mutation.is_published }),
       })
-      .select("id,course_id,chapter_id,title,position,video_provider,video_ref,is_free,is_published")
+      .select("id,course_id,chapter_id,title,description,position,lesson_type,video_provider,video_ref,text_content,material_url,is_free,is_published")
       .single();
     if (error) return databaseErrorResponse(error, "lesson creation");
     return NextResponse.json(data, { status: 201 });
   }
 
   if (mutation.type === "lesson.update") {
-    const videoRef =
-      mutation.video_provider === "bunny"
-        ? getBunnyVideoId(mutation.video_ref)
-        : getYouTubeVideoId(mutation.video_ref);
-    if (!videoRef) {
+    const content = lessonContentFields(mutation);
+    if (!content) {
       return errorResponse("Enter a valid video ID or URL.", 400);
     }
 
@@ -200,8 +229,7 @@ async function mutateCourse(
       .update({
         chapter_id: mutation.chapter_id,
         title: mutation.title,
-        video_provider: mutation.video_provider,
-        video_ref: videoRef,
+        ...content,
         ...(mutation.is_free === undefined ? {} : { is_free: mutation.is_free }),
         ...(mutation.is_published === undefined
           ? {}
@@ -209,7 +237,7 @@ async function mutateCourse(
       })
       .eq("course_id", courseId.data)
       .eq("id", mutation.lesson_id)
-      .select("id,course_id,chapter_id,title,position,video_provider,video_ref,is_free,is_published")
+      .select("id,course_id,chapter_id,title,description,position,lesson_type,video_provider,video_ref,text_content,material_url,is_free,is_published")
       .maybeSingle();
     if (error) return databaseErrorResponse(error, "lesson update");
     if (!data) return errorResponse("Lesson not found.", 404);

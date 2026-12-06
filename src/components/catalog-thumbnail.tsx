@@ -19,6 +19,7 @@ export function CatalogThumbnail({
           fill
           sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
           src={src}
+          unoptimized
         />
       ) : (
         <div

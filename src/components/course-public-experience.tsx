@@ -1,0 +1,456 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  ChevronDown,
+  CircleHelp,
+  ClipboardList,
+  FileText,
+  LockKeyhole,
+  Play,
+  UserRound,
+} from "lucide-react";
+import { EnrollButton } from "@/components/enroll-button";
+import { LearningNavigation } from "@/components/learning-navigation";
+import { PaidEnrollButton } from "@/components/paid-enroll-button";
+import { formatCoursePrice } from "@/lib/courses";
+
+type CourseDetails = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  price_inr: number;
+  thumbnail_url: string | null;
+  thumbnail_path: string | null;
+  chapter_count: number;
+  lesson_count: number;
+};
+
+type OutlineRow = {
+  chapter_id: string;
+  chapter_title: string;
+  chapter_position: number;
+  lesson_id: string | null;
+  lesson_title: string | null;
+  lesson_type: string | null;
+  lesson_position: number | null;
+  duration_seconds: number | null;
+  is_free_preview: boolean;
+  is_published: boolean;
+};
+
+type Instructor = {
+  full_name: string;
+  role: string;
+};
+
+type CoursePublicExperienceProps = {
+  course: CourseDetails;
+  outline: OutlineRow[];
+  instructors: Instructor[];
+  thumbnailUrl: string | null;
+  signedIn: boolean;
+  enrolled: boolean;
+  learnerName: string;
+  learnerEmail: string;
+  learnerPhone: string;
+};
+
+export function PublicCourseHeader({
+  activePage,
+  returnTo = "/explore",
+}: {
+  activePage?: "explore" | "free-lectures";
+  returnTo?: string;
+}) {
+  const loginUrl = `/auth?mode=login&next=${encodeURIComponent(returnTo)}`;
+  const signupUrl = `/auth?mode=signup&next=${encodeURIComponent(returnTo)}`;
+
+  return (
+    <header className="course-public-header">
+      <Link className="course-public-brand" href="/" aria-label="PunjabSkillUp home">
+        Punjab<span>Skill</span>Up
+      </Link>
+      <nav aria-label="Course navigation">
+        <Link href="/explore" aria-current={activePage === "explore" ? "page" : undefined}>
+          Explore
+        </Link>
+        <Link
+          href="/free-lectures"
+          aria-current={activePage === "free-lectures" ? "page" : undefined}
+        >
+          Free lectures
+        </Link>
+      </nav>
+      <div className="course-public-header-actions">
+        <Link className="course-public-login" href={loginUrl}>Log in</Link>
+        <Link className="course-public-signup" href={signupUrl}>Sign up</Link>
+      </div>
+    </header>
+  );
+}
+
+function getChapters(outline: OutlineRow[]) {
+  const chapters = new Map<string, { id: string; title: string; lessons: OutlineRow[] }>();
+  for (const row of outline) {
+    let chapter = chapters.get(row.chapter_id);
+    if (!chapter) {
+      chapter = {
+        id: row.chapter_id,
+        title: row.chapter_title,
+        lessons: [],
+      };
+      chapters.set(row.chapter_id, chapter);
+    }
+    if (row.lesson_id) {
+      chapter.lessons.push(row);
+    }
+  }
+  return [...chapters.values()];
+}
+
+function getLessonTypeLabel(type: string | null) {
+  switch (type) {
+    case "video":
+      return "Video";
+    case "text":
+      return "Text";
+    case "quiz":
+      return "Quiz";
+    case "assignment":
+      return "Assignment";
+    case "material":
+      return "Material";
+    default:
+      return "Lesson";
+  }
+}
+
+function getLessonIcon(type: string | null) {
+  switch (type) {
+    case "video":
+      return Play;
+    case "quiz":
+      return CircleHelp;
+    case "assignment":
+      return ClipboardList;
+    case "material":
+      return FileText;
+    default:
+      return BookOpen;
+  }
+}
+
+function getDurationLabel(seconds: number | null) {
+  if (!seconds) return null;
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  return `${minutes} min`;
+}
+
+function getLessonHref(courseId: string, lessonId: string, signedIn: boolean) {
+  const lessonPath = `/courses/${courseId}/lectures/${lessonId}`;
+  return signedIn
+    ? lessonPath
+    : `/auth?mode=login&next=${encodeURIComponent(lessonPath)}`;
+}
+
+export function CoursePublicExperience({
+  course,
+  outline,
+  instructors,
+  thumbnailUrl,
+  signedIn,
+  enrolled,
+  learnerName,
+  learnerEmail,
+  learnerPhone,
+}: CoursePublicExperienceProps) {
+  const [activeTab, setActiveTab] = useState<"overview" | "curriculum" | "instructors">(
+    "curriculum",
+  );
+  const chapters = getChapters(outline);
+  const nextLesson = outline.find(
+    (lesson) => lesson.lesson_id && (enrolled || lesson.is_free_preview),
+  );
+  const nextHref =
+    nextLesson?.lesson_id && signedIn
+      ? `/courses/${course.id}/lectures/${nextLesson.lesson_id}`
+      : `/auth?mode=login&next=${encodeURIComponent(`/courses/${course.id}`)}`;
+
+  function enrollmentAction() {
+    if (enrolled) {
+      return (
+        <Link className="course-public-primary" href={nextHref}>
+          Continue learning <ArrowRight aria-hidden="true" />
+        </Link>
+      );
+    }
+    if (!signedIn) {
+      return (
+        <Link className="course-public-primary" href={`/auth?mode=signup&next=${encodeURIComponent(`/courses/${course.id}`)}`}>
+          {course.price_inr === 0 ? "Enroll free" : "Enroll now"}
+        </Link>
+      );
+    }
+    if (course.price_inr === 0) {
+      return <EnrollButton courseId={course.id} />;
+    }
+    return (
+      <PaidEnrollButton
+        courseId={course.id}
+        courseTitle={course.title}
+        priceInr={course.price_inr}
+        initialEmail={learnerEmail}
+        initialName={learnerName}
+        initialPhone={learnerPhone}
+      />
+    );
+  }
+
+  return (
+    <div className="course-public-route">
+      {signedIn ? (
+        <LearningNavigation name={learnerName || learnerEmail || "Learner"} />
+      ) : (
+        <PublicCourseHeader returnTo={`/courses/${course.id}`} />
+      )}
+
+      <main className="course-public-main">
+        <div className="course-public-mobile-hero">
+          {thumbnailUrl ? (
+            <Image src={thumbnailUrl} alt="" fill sizes="100vw" priority unoptimized />
+          ) : (
+            <BookOpen aria-hidden="true" />
+          )}
+          <span>{formatCoursePrice(course.price_inr)}</span>
+        </div>
+        <div className="course-public-breadcrumbs">
+          <Link href="/explore">Explore</Link>
+          <span aria-hidden="true">›</span>
+          <span>{course.title}</span>
+        </div>
+
+        <section className="course-public-heading" aria-labelledby="course-public-title">
+          <div className="course-public-title-row">
+            <div>
+              <span className="course-public-price-mobile">{formatCoursePrice(course.price_inr)}</span>
+              <h1 id="course-public-title">{course.title}</h1>
+              <p>{course.description}</p>
+            </div>
+            <span className="course-public-price-desktop">{formatCoursePrice(course.price_inr)}</span>
+          </div>
+          <div className="course-public-tabs" role="tablist" aria-label="Course information">
+            {([
+              ["overview", "Overview"],
+              ["curriculum", "Curriculum"],
+              ["instructors", "Instructors"],
+            ] as const).map(([tab, label]) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab}
+                aria-controls={`course-tab-${tab}`}
+                id={`course-tab-button-${tab}`}
+                className={activeTab === tab ? "is-active" : ""}
+                onClick={() => setActiveTab(tab)}
+                key={tab}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {activeTab === "overview" && (
+          <section
+            className="course-public-overview"
+            id="course-tab-overview"
+            role="tabpanel"
+            aria-labelledby="course-tab-button-overview"
+          >
+            <div className="course-public-overview-image">
+              {thumbnailUrl ? (
+                <Image
+                  src={thumbnailUrl}
+                  alt=""
+                  fill
+                  sizes="(max-width: 760px) 100vw, 56vw"
+                  unoptimized
+                />
+              ) : (
+                <BookOpen aria-hidden="true" />
+              )}
+            </div>
+            <div className="course-public-overview-copy">
+              <span className="eyebrow">ABOUT THIS COURSE</span>
+              <h2>What you&apos;ll learn</h2>
+              <p>{course.description}</p>
+              <ul>
+                <li><Check aria-hidden="true" /> {course.lesson_count} lessons across {course.chapter_count} chapters</li>
+                <li><Check aria-hidden="true" /> Learn at your own pace</li>
+                <li><Check aria-hidden="true" /> Progress and notes saved to your account</li>
+              </ul>
+            </div>
+          </section>
+        )}
+
+        {activeTab === "curriculum" && (
+          <div
+            className="course-public-layout"
+            id="course-tab-curriculum"
+            role="tabpanel"
+            aria-labelledby="course-tab-button-curriculum"
+          >
+            <section className="course-public-curriculum" aria-label="Course content">
+              <h2 className="course-public-section-heading">Course content</h2>
+              {chapters.length ? (
+                chapters.map((chapter, chapterIndex) => (
+                  <details className="course-public-chapter" key={chapter.id} open={chapterIndex === 0}>
+                    <summary>
+                      <ChevronDown aria-hidden="true" />
+                      <span>
+                        <small>CHAPTER {chapterIndex + 1}</small>
+                        <strong>{chapter.title}</strong>
+                      </span>
+                      <span className="course-public-chapter-count">
+                        {chapter.lessons.length} {chapter.lessons.length === 1 ? "lesson" : "lessons"}
+                      </span>
+                    </summary>
+                    <ol>
+                      {chapter.lessons.map((lesson) => {
+                        if (!lesson.lesson_id || !lesson.lesson_title) return null;
+                        const LessonIcon = getLessonIcon(lesson.lesson_type);
+                        const canPlay = signedIn && (enrolled || lesson.is_free_preview);
+                        const href = getLessonHref(course.id, lesson.lesson_id, signedIn);
+                        const duration = getDurationLabel(lesson.duration_seconds);
+                        const lessonType = getLessonTypeLabel(lesson.lesson_type);
+                        const lessonRow = (
+                          <>
+                            <span className="course-public-lesson-icon" aria-hidden="true">
+                              {canPlay ? <LessonIcon /> : <LockKeyhole />}
+                            </span>
+                            <span className="course-public-lesson-copy">
+                              <strong>{lesson.lesson_title}</strong>
+                              <small>
+                                <LessonIcon aria-hidden="true" />
+                                {lessonType}{duration ? ` · ${duration}` : ""}
+                              </small>
+                            </span>
+                            {lesson.is_free_preview && (
+                              <span className="course-public-preview-badge">Free preview</span>
+                            )}
+                            {!canPlay && (
+                              <span className="course-public-locked-label">
+                                {!signedIn && lesson.is_free_preview
+                                  ? "Sign in to preview"
+                                  : "Enroll to unlock"}
+                              </span>
+                            )}
+                          </>
+                        );
+
+                        return (
+                          <li
+                            className={!canPlay ? "is-locked" : ""}
+                            key={lesson.lesson_id}
+                          >
+                            {canPlay || lesson.is_free_preview ? (
+                              <Link href={href}>{lessonRow}</Link>
+                            ) : (
+                              <div aria-label={`${lesson.lesson_title}, locked`}>
+                                {lessonRow}
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                      {chapter.lessons.length === 0 && (
+                        <li className="course-public-empty-chapter">Lessons coming soon.</li>
+                      )}
+                    </ol>
+                  </details>
+                ))
+              ) : (
+                <div className="course-public-empty">
+                  <h2>Course content coming soon</h2>
+                  <p>The instructor is preparing the first lessons.</p>
+                </div>
+              )}
+            </section>
+
+            <aside className="course-public-sidebar">
+              <section className="course-public-enrollment-card">
+                <span className="eyebrow">PRICE</span>
+                <h2>{formatCoursePrice(course.price_inr)}</h2>
+                <p>{course.chapter_count} chapters · {course.lesson_count} lessons</p>
+                {enrollmentAction()}
+                {!signedIn && (
+                  <p className="course-public-login-hint">
+                    Already have an account?{" "}
+                    <Link href={`/auth?mode=login&next=${encodeURIComponent(`/courses/${course.id}`)}`}>
+                      Log in
+                    </Link>
+                  </p>
+                )}
+                <hr />
+                <h3>This course includes</h3>
+                <ul>
+                  <li><Check aria-hidden="true" /> Video, text and quiz lessons</li>
+                  <li><Check aria-hidden="true" /> Learn at your own pace</li>
+                  <li><Check aria-hidden="true" /> Progress and notes saved to your account</li>
+                </ul>
+              </section>
+              {instructors.length > 0 && (
+                <section className="course-public-instructors-card">
+                  <h2>Instructors</h2>
+                  {instructors.map((instructor, index) => (
+                    <div className="course-public-instructor" key={`${instructor.full_name}-${index}`}>
+                      <span className="course-public-instructor-avatar" aria-hidden="true">
+                        {instructor.full_name.trim().charAt(0).toUpperCase() || <UserRound />}
+                      </span>
+                      <strong>{instructor.full_name}</strong>
+                      <span>{instructor.role === "owner" ? "Owner" : "Instructor"}</span>
+                    </div>
+                  ))}
+                </section>
+              )}
+            </aside>
+          </div>
+        )}
+
+        {activeTab === "instructors" && (
+          <section
+            className="course-public-instructors-panel"
+            id="course-tab-instructors"
+            role="tabpanel"
+            aria-labelledby="course-tab-button-instructors"
+          >
+            {instructors.map((instructor, index) => (
+              <div className="course-public-instructor" key={`${instructor.full_name}-${index}`}>
+                <span className="course-public-instructor-avatar" aria-hidden="true">
+                  {instructor.full_name.trim().charAt(0).toUpperCase() || <UserRound />}
+                </span>
+                <strong>{instructor.full_name}</strong>
+                <span>{instructor.role === "owner" ? "Owner" : "Instructor"}</span>
+              </div>
+            ))}
+          </section>
+        )}
+
+        <div className="course-public-mobile-enroll">
+          <span>
+            <small>Price</small>
+            <strong>{formatCoursePrice(course.price_inr)}</strong>
+          </span>
+          <div>{enrollmentAction()}</div>
+        </div>
+      </main>
+    </div>
+  );
+}

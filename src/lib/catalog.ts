@@ -2,6 +2,29 @@ import type { createClient } from "@/lib/supabase/server";
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
+export type PublishedCourseCatalogEntry = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  price_inr: number;
+  thumbnail_url: string | null;
+  thumbnail_path: string | null;
+  created_at: string;
+};
+
+export type PublishedFreeLectureEntry = {
+  id: string;
+  title: string;
+  duration_seconds: number | null;
+  created_at: string;
+  course_id: string;
+  course_slug: string;
+  course_title: string;
+  thumbnail_url: string | null;
+  thumbnail_path: string | null;
+};
+
 export async function createSignedThumbnailUrls(
   supabase: ServerClient,
   paths: readonly (string | null)[],
