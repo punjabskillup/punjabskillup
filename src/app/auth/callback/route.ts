@@ -1,15 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
+import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getSafeAuthReturnPath } from "@/lib/auth/safe-return-path";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
+  const tokenHash = request.nextUrl.searchParams.get("token_hash");
+  const otpType = request.nextUrl.searchParams.get("type");
   const nextPath = getSafeAuthReturnPath(
     request.nextUrl.searchParams.get("next"),
   );
 
-  if (!code) {
+  if (!code && !tokenHash) {
     return NextResponse.redirect(new URL("/?auth=missing-code", request.url));
   }
 
@@ -33,7 +36,12 @@ export async function GET(request: NextRequest) {
     },
   });
 
-  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+  const { data, error } = code
+    ? await supabase.auth.exchangeCodeForSession(code)
+    : await supabase.auth.verifyOtp({
+        token_hash: tokenHash!,
+        type: (otpType || "email") as EmailOtpType,
+      });
 
   if (error || !data.session) {
     console.error("OAuth callback code exchange failed.", {

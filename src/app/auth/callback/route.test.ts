@@ -1,13 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-const { exchangeCodeForSession } = vi.hoisted(() => ({
+const { exchangeCodeForSession, verifyOtp } = vi.hoisted(() => ({
   exchangeCodeForSession: vi.fn(),
+  verifyOtp: vi.fn(),
 }));
 
 vi.mock("@supabase/ssr", () => ({
   createServerClient: vi.fn(() => ({
-    auth: { exchangeCodeForSession },
+    auth: { exchangeCodeForSession, verifyOtp },
   })),
 }));
 
@@ -35,6 +36,28 @@ describe("Google auth callback", () => {
     expect(response.headers.get("location")).toBe("http://localhost/dashboard");
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(exchangeCodeForSession).toHaveBeenCalledWith("valid-code");
+  });
+
+  it("verifies email confirmation links that use a token hash", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "local-test-key");
+    verifyOtp.mockResolvedValue({
+      data: { session: { access_token: "test-token" } },
+      error: null,
+    });
+
+    const response = await GET(
+      new NextRequest(
+        "http://localhost/auth/callback?token_hash=valid-token&type=email&next=%2Fdashboard",
+      ),
+    );
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("http://localhost/dashboard");
+    expect(verifyOtp).toHaveBeenCalledWith({
+      token_hash: "valid-token",
+      type: "email",
+    });
   });
 
   it("redirects an exchange failure to the callback error state", async () => {
