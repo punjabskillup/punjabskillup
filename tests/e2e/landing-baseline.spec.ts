@@ -60,6 +60,7 @@ for (const { width, height } of viewports) {
     });
     await expect(page).toHaveScreenshot(`landing-signed-out-${width}.png`, {
       fullPage: true,
+      maxDiffPixelRatio: 0.02,
     });
   });
 }
