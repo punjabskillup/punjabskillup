@@ -73,6 +73,37 @@ test("landing join-free action opens account creation", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("signup resends verification for an existing unverified address", async ({
+  page,
+}) => {
+  let resendRequested = false;
+  await page.route("**/auth/v1/signup**", (route) =>
+    route.fulfill({
+      json: {
+        user: { id: "existing-user", identities: [] },
+        session: null,
+      },
+    }),
+  );
+  await page.route("**/auth/v1/resend**", (route) => {
+    resendRequested = true;
+    return route.fulfill({ json: {} });
+  });
+
+  await page.goto("/auth?mode=signup");
+  await page.getByLabel("Full name").fill("Test Learner");
+  await page.getByLabel("Email").fill("existing@example.com");
+  await page.getByPlaceholder("At least 8 characters").fill("valid-test-password");
+  await page.getByLabel("I agree to the Terms and Privacy Policy").check();
+  await page.locator(".lms-auth-submit").click();
+
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText(
+    "new confirmation email is on its way",
+  );
+  expect(resendRequested).toBe(true);
+});
+
 test("signed-in learner can submit an instructor application", async ({
   page,
 }) => {

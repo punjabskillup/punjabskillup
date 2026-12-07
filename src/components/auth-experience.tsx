@@ -99,6 +99,12 @@ export function AuthExperience({
         }
         setVerificationEmail(normalizedEmail);
         setMode("verify");
+        if (data.user?.identities?.length === 0) {
+          await requestVerificationEmail(normalizedEmail);
+          setStatusMessage(
+            "If this account needs verification, a new confirmation email is on its way.",
+          );
+        }
         return;
       }
 
@@ -133,19 +139,23 @@ export function AuthExperience({
     }
   }
 
+  async function requestVerificationEmail(emailAddress: string) {
+    const supabase = createClient();
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: emailAddress,
+      options: { emailRedirectTo: callbackUrl(returnTo) },
+    });
+    if (error) throw error;
+  }
+
   async function resendVerificationEmail() {
     setErrorMessage("");
     setStatusMessage("");
     setIsLoading(true);
 
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.resend({
-        type: "signup",
-        email: verificationEmail,
-        options: { emailRedirectTo: callbackUrl(returnTo) },
-      });
-      if (error) throw error;
+      await requestVerificationEmail(verificationEmail);
       setStatusMessage(
         "If the account needs verification, a new link will arrive shortly.",
       );
@@ -169,9 +179,19 @@ export function AuthExperience({
             <section className="lms-auth-verification" aria-live="polite">
               <h1>Check your email</h1>
               <p>
-                We sent a verification link to <strong>{verificationEmail}</strong>.
-                Follow that link to finish creating your account.
+                If this address needs verification, a confirmation link is on its way
+                to <strong>{verificationEmail}</strong>.
               </p>
+              {errorMessage && (
+                <p className="lms-auth-message is-error" role="alert">
+                  {errorMessage}
+                </p>
+              )}
+              {statusMessage && (
+                <p className="lms-auth-message is-status" role="status">
+                  {statusMessage}
+                </p>
+              )}
               <button
                 className="lms-auth-secondary-action"
                 type="button"
