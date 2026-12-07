@@ -36,19 +36,40 @@ test("forgot password route offers a safe return to sign-in", async ({
   ).toBeVisible();
 });
 
-test("landing sign-in dialog links to email authentication", async ({
+test("landing sign-in opens the current authentication experience", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page
-    .getByRole("link", { name: "Sign in with email or create an account" })
-    .click();
+  await page.getByRole("link", { name: "Sign in", exact: true }).click();
 
-  await expect(page).toHaveURL(/\/auth$/);
+  await expect(page).toHaveURL(/\/auth\?mode=login$/);
   await expect(
     page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Continue with Google" }),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("landing join-free action opens account creation", async ({ page }) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("link", { name: "Sign in", exact: true }),
+  ).toBeVisible();
+  const joinLink = page.locator(
+    'header.navbar a.navbar-join-button[href="/auth?mode=signup"]',
+  );
+  await expect(joinLink).toBeVisible();
+  await expect(joinLink).toHaveAttribute("href", "/auth?mode=signup");
+  await joinLink.click();
+
+  await expect(page).toHaveURL(/\/auth\?mode=signup$/);
+  await expect(
+    page.getByRole("heading", { name: "Create your account" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Continue with Google" }),
   ).toBeVisible();
 });
 

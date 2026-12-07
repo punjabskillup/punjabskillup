@@ -17,6 +17,7 @@ type Slide = {
   accent: string;
   text: string;
   cta: string;
+  authMode: "login" | "signup";
 };
 
 const SLIDES: Slide[] = [
@@ -26,6 +27,7 @@ const SLIDES: Slide[] = [
     accent: "matter",
     text: "Practical video courses from experienced instructors, at your own pace.",
     cta: "Explore courses",
+    authMode: "login",
   },
   {
     label: "AI STUDY HELPER",
@@ -33,6 +35,7 @@ const SLIDES: Slide[] = [
     accent: "anything",
     text: "Get summaries, answers and quizzes from your instructor's own lectures.",
     cta: "Explore courses",
+    authMode: "login",
   },
   {
     label: "START FREE",
@@ -40,6 +43,7 @@ const SLIDES: Slide[] = [
     accent: "level up",
     text: "Begin with free lectures and notes, then move to paid courses when you are ready.",
     cta: "Join free",
+    authMode: "signup",
   },
 ];
 
@@ -362,7 +366,7 @@ export default function HeroCarousel() {
                 <span>{slide.accent}</span>
               </Heading>
               <p className="deck-text deck-in">{slide.text}</p>
-              <SignInTrigger className="deck-cta deck-in">
+              <SignInTrigger className="deck-cta deck-in" mode={slide.authMode}>
                 {slide.cta}
               </SignInTrigger>
             </article>

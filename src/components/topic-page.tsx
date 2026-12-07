@@ -61,7 +61,9 @@ export function TopicPage({ content }: { content: TopicPageContent }) {
         </Reveal>
         <Reveal variant="up" delay={320}>
           <div className="public-cta">
-            <SignInTrigger className="primary-button">Join free to view courses</SignInTrigger>
+            <SignInTrigger className="primary-button" mode="signup">
+              Join free to view courses
+            </SignInTrigger>
           </div>
         </Reveal>
       </article>
