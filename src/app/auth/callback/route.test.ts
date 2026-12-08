@@ -99,6 +99,25 @@ describe("Google auth callback", () => {
     );
   });
 
+  it("returns authenticated learners to the lesson they requested", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "local-test-key");
+    exchangeCodeForSession.mockResolvedValue({
+      data: { session: { access_token: "test-token" } },
+      error: null,
+    });
+
+    const response = await GET(
+      new NextRequest(
+        "http://localhost/auth/callback?code=valid-code&next=%2Fcourses%2Fintro-to-python-1234abcd%2Flectures%2F123e4567-e89b-12d3-a456-426614174000",
+      ),
+    );
+
+    expect(response.headers.get("location")).toBe(
+      "http://localhost/courses/intro-to-python-1234abcd/lectures/123e4567-e89b-12d3-a456-426614174000",
+    );
+  });
+
   it("rejects an untrusted callback destination", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "local-test-key");

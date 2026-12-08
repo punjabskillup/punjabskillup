@@ -182,6 +182,10 @@ export function CoursePublicExperience({
     nextLesson?.lesson_id && signedIn
       ? `/courses/${course.id}/lectures/${nextLesson.lesson_id}`
       : `/auth?mode=login&next=${encodeURIComponent(`/courses/${course.id}`)}`;
+  const firstLesson = outline.find((lesson) => lesson.lesson_id);
+  const firstLessonHref = firstLesson?.lesson_id
+    ? `/courses/${course.id}/lectures/${firstLesson.lesson_id}`
+    : undefined;
 
   function enrollmentAction() {
     if (enrolled) {
@@ -199,13 +203,14 @@ export function CoursePublicExperience({
       );
     }
     if (course.price_inr === 0) {
-      return <EnrollButton courseId={course.id} />;
+      return <EnrollButton courseId={course.id} firstLessonHref={firstLessonHref} />;
     }
     return (
       <PaidEnrollButton
         courseId={course.id}
         courseTitle={course.title}
         priceInr={course.price_inr}
+        firstLessonHref={firstLessonHref}
         initialEmail={learnerEmail}
         initialName={learnerName}
         initialPhone={learnerPhone}

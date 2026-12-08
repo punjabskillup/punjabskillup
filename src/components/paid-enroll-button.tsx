@@ -33,6 +33,7 @@ type PaidEnrollButtonProps = {
   courseId: string;
   courseTitle: string;
   priceInr: number;
+  firstLessonHref?: string;
   initialEmail: string;
   initialName: string;
   initialPhone: string;
@@ -57,6 +58,7 @@ export function PaidEnrollButton({
   courseId,
   courseTitle,
   priceInr,
+  firstLessonHref,
   initialEmail,
   initialName,
   initialPhone,
@@ -144,7 +146,11 @@ export function PaidEnrollButton({
         throw new Error(result.error ?? "Payment is processing. Please refresh in a moment.");
       }
       setMessage("Payment successful. You are enrolled.");
-      router.refresh();
+      if (firstLessonHref) {
+        router.push(firstLessonHref);
+      } else {
+        router.refresh();
+      }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Payment verification failed.");
     } finally {

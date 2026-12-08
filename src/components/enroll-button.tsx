@@ -6,9 +6,10 @@ import { createClient } from "@/lib/supabase/client";
 
 type EnrollButtonProps = {
   courseId: string;
+  firstLessonHref?: string;
 };
 
-export function EnrollButton({ courseId }: EnrollButtonProps) {
+export function EnrollButton({ courseId, firstLessonHref }: EnrollButtonProps) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -34,7 +35,11 @@ export function EnrollButton({ courseId }: EnrollButtonProps) {
         throw error;
       }
 
-      router.refresh();
+      if (firstLessonHref) {
+        router.push(firstLessonHref);
+      } else {
+        router.refresh();
+      }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to enroll right now.");
     } finally {
