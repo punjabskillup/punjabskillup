@@ -2,13 +2,13 @@ import {
   BrainCircuit,
   Check,
   Gift,
-  LockKeyhole,
   MonitorSmartphone,
   Video,
 } from "lucide-react";
 import Link from "next/link";
-import { SignInTrigger } from "@/components/navbar";
 import Reveal from "@/components/Reveal";
+import { CatalogCourseCard } from "@/components/catalog-course-card";
+import type { PublishedCourseCatalogEntry } from "@/lib/catalog";
 
 const benefits = [
   {
@@ -33,8 +33,6 @@ const benefits = [
   },
 ] as const;
 
-const skeletonCards = ["rose", "grey", "grey", "rose"] as const;
-
 export function BenefitsSection() {
   return (
     <section className="home-section benefits-section" aria-label="Learning benefits">
@@ -55,34 +53,44 @@ export function BenefitsSection() {
   );
 }
 
-export function PopularCoursesSection() {
+export function PopularCoursesSection({
+  courses,
+}: {
+  courses: {
+    course: PublishedCourseCatalogEntry;
+    thumbnailUrl: string | null;
+    priceLabel: string;
+  }[];
+}) {
   return (
     <section className="home-section courses-section" aria-labelledby="popular-courses-heading">
       <div className="home-content">
         <Reveal>
           <h2 className="popular-courses-heading" id="popular-courses-heading">
-            Popular courses
+            Explore courses
           </h2>
         </Reveal>
-        <Reveal className="popular-course-lock">
-          <div className="course-skeleton-grid" aria-hidden="true">
-            {skeletonCards.map((tone, index) => (
-              <div className="course-skeleton-card" key={`${tone}-${index}`}>
-                <span className={`course-skeleton-thumbnail course-skeleton-${tone}`} />
-                <span className="course-skeleton-lines">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="popular-lock-overlay">
-            <LockKeyhole className="popular-lock-icon" aria-hidden="true" strokeWidth={1.8} />
-            <h3>Sign in to view courses</h3>
-            <SignInTrigger className="popular-sign-in-button">
-              Sign in or join free
-            </SignInTrigger>
+        <Reveal>
+          {courses.length ? (
+            <div className="catalog-course-grid home-course-grid">
+              {courses.map(({ course, thumbnailUrl, priceLabel }) => (
+                <CatalogCourseCard
+                  key={course.id}
+                  course={course}
+                  thumbnailUrl={thumbnailUrl}
+                  priceLabel={priceLabel}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="home-courses-empty">
+              <p>New courses are on the way. Visit the catalog for the latest updates.</p>
+            </div>
+          )}
+          <div className="home-courses-more">
+            <Link className="popular-sign-in-button" href="/explore">
+              Browse all courses
+            </Link>
           </div>
         </Reveal>
       </div>

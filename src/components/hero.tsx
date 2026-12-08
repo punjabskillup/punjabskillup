@@ -1,6 +1,6 @@
 import { ProfessorImage } from "@/components/professor-image";
 import HeroCarousel from "@/components/HeroCarousel";
-import { SignInTrigger } from "@/components/navbar";
+import Link from "next/link";
 
 export function Hero() {
   return (
@@ -15,7 +15,7 @@ export function Hero() {
             Practical video courses from experienced instructors.
           </p>
           <div className="hero-actions">
-            <SignInTrigger className="hero-cta">Explore courses</SignInTrigger>
+            <Link className="hero-cta" href="/explore">Explore courses</Link>
             <span>Free to join</span>
           </div>
         </div>

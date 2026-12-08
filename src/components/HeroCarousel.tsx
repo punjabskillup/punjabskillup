@@ -9,7 +9,8 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { SignInTrigger } from "@/components/navbar";
+import Link from "next/link";
+import { Pause, Play } from "lucide-react";
 
 type Slide = {
   label: string;
@@ -17,7 +18,7 @@ type Slide = {
   accent: string;
   text: string;
   cta: string;
-  authMode: "login" | "signup";
+  href: string;
 };
 
 const SLIDES: Slide[] = [
@@ -27,7 +28,7 @@ const SLIDES: Slide[] = [
     accent: "matter",
     text: "Practical video courses from experienced instructors, at your own pace.",
     cta: "Explore courses",
-    authMode: "login",
+    href: "/explore",
   },
   {
     label: "AI STUDY HELPER",
@@ -35,7 +36,7 @@ const SLIDES: Slide[] = [
     accent: "anything",
     text: "Get summaries, answers and quizzes from your instructor's own lectures.",
     cta: "Explore courses",
-    authMode: "login",
+    href: "/explore",
   },
   {
     label: "START FREE",
@@ -43,7 +44,7 @@ const SLIDES: Slide[] = [
     accent: "level up",
     text: "Begin with free lectures and notes, then move to paid courses when you are ready.",
     cta: "Join free",
-    authMode: "signup",
+    href: "/auth?mode=signup",
   },
 ];
 
@@ -94,6 +95,7 @@ export default function HeroCarousel() {
   const [cycle, setCycle] = useState(0);
   const [started, setStarted] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [autoPaused, setAutoPaused] = useState(false);
   const [hold, setHold] = useState({
     hover: false,
     focus: false,
@@ -115,6 +117,7 @@ export default function HeroCarousel() {
 
   const paused =
     reducedMotion ||
+    autoPaused ||
     hold.hover ||
     hold.focus ||
     hold.touch ||
@@ -366,9 +369,9 @@ export default function HeroCarousel() {
                 <span>{slide.accent}</span>
               </Heading>
               <p className="deck-text deck-in">{slide.text}</p>
-              <SignInTrigger className="deck-cta deck-in" mode={slide.authMode}>
+              <Link className="deck-cta deck-in" href={slide.href}>
                 {slide.cta}
-              </SignInTrigger>
+              </Link>
             </article>
           );
         })}
@@ -408,6 +411,16 @@ export default function HeroCarousel() {
           </button>
         ))}
       </div>
+
+      <button
+        className="deck-rotation-toggle"
+        type="button"
+        aria-label={autoPaused ? "Resume slide rotation" : "Pause slide rotation"}
+        aria-pressed={autoPaused}
+        onClick={() => setAutoPaused((paused) => !paused)}
+      >
+        {autoPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+      </button>
     </section>
   );
 }

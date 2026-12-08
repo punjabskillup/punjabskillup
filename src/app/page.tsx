@@ -13,7 +13,12 @@ import {
 } from "@/components/home-sections";
 import { PublicFooter } from "@/components/public-footer";
 import { createClient } from "@/lib/supabase/server";
+import {
+  createSignedThumbnailUrls,
+  type PublishedCourseCatalogEntry,
+} from "@/lib/catalog";
 import { absoluteUrl, publicMetadata } from "@/lib/seo";
+import { formatCoursePrice } from "@/lib/courses";
 
 const homeTitle = "PunjabSkillUp: Learn Skills Online with AI Study Help";
 const homeDescription =
@@ -54,6 +59,18 @@ export default async function Home() {
     redirect("/explore");
   }
 
+  const { data: courseData, error: catalogError } = await supabase.rpc(
+    "get_published_course_catalog",
+  );
+  if (catalogError) {
+    console.error("Homepage course catalog load failed.", catalogError.message);
+  }
+  const courses = ((courseData ?? []) as PublishedCourseCatalogEntry[]).slice(0, 3);
+  const { urls: thumbnailUrls } = await createSignedThumbnailUrls(
+    supabase,
+    courses.map((course) => course.thumbnail_path),
+  );
+
   return (
     <main>
       <Suspense fallback={null}>
@@ -67,7 +84,13 @@ export default async function Home() {
         <Hero />
       </div>
       <BenefitsSection />
-      <PopularCoursesSection />
+      <PopularCoursesSection
+        courses={courses.map((course, index) => ({
+          course,
+          thumbnailUrl: course.thumbnail_url || thumbnailUrls[index] || null,
+          priceLabel: formatCoursePrice(course.price_inr),
+        }))}
+      />
       <StudySmarterSection />
       <TeachBand />
       <PublicFooter />
