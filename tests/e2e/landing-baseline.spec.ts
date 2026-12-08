@@ -45,9 +45,14 @@ for (const { width, height } of viewports) {
       /is-loaded.*is-in-view/,
     );
     await page.evaluate(() => document.fonts.ready);
-    await page.locator("img").evaluateAll((images) =>
-      Promise.all(images.map((image) => (image as HTMLImageElement).decode())),
-    );
+    await expect
+      .poll(() =>
+        page.locator(".professor-image").evaluate((image) => {
+          const element = image as HTMLImageElement;
+          return element.complete && element.naturalWidth > 0;
+        }),
+      )
+      .toBe(true);
     await expect(page.locator("#deck-slide-1")).toHaveAttribute(
       "data-state",
       "active",

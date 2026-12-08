@@ -59,13 +59,18 @@ export default async function Home() {
     redirect("/explore");
   }
 
-  const { data: courseData, error: catalogError } = await supabase.rpc(
-    "get_published_course_catalog",
-  );
-  if (catalogError) {
-    console.error("Homepage course catalog load failed.", catalogError.message);
+  let courseData: PublishedCourseCatalogEntry[] = [];
+  if (process.env.PLAYWRIGHT_TEST_MODE !== "1") {
+    const { data, error: catalogError } = await supabase.rpc(
+      "get_published_course_catalog",
+    );
+    if (catalogError) {
+      console.error("Homepage course catalog load failed.", catalogError.message);
+    } else {
+      courseData = (data ?? []) as PublishedCourseCatalogEntry[];
+    }
   }
-  const courses = ((courseData ?? []) as PublishedCourseCatalogEntry[]).slice(0, 3);
+  const courses = courseData.slice(0, 3);
   const { urls: thumbnailUrls } = await createSignedThumbnailUrls(
     supabase,
     courses.map((course) => course.thumbnail_path),

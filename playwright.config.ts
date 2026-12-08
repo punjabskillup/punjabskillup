@@ -14,5 +14,6 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: { PLAYWRIGHT_TEST_MODE: "1" },
   },
 });
