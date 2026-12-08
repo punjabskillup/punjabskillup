@@ -115,7 +115,7 @@ export function AuthExperience({
         );
         if (error) throw error;
         setStatusMessage(
-          "If an account exists for that email, reset instructions are on the way.",
+          "Reset request accepted. If email/password sign-in is enabled for this account, check your inbox and spam folder. If no email arrives, Supabase email delivery may need configuration. Google account passwords are managed by Google.",
         );
         return;
       }

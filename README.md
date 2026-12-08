@@ -52,13 +52,17 @@ catalog migration. The SQL Editor bootstrap above is the only supported way to
 grant administrator identity. Admin pages and actions require a
 Google-authenticated user whose ID is in `public.admin_users`.
 
-Google is the only sign-in method used by the application. Set
-`NEXT_PUBLIC_SITE_URL` to the exact HTTPS origin used by the site (for example
-`https://example.com`); local development can use `http://localhost:3000`.
-In Supabase Authentication settings, enable Google and disable unused phone,
-email/password, and MFA/TOTP methods. Existing users who only used phone or
-email/password sign-in need their accounts migrated before those providers are
-disabled.
+Google and email/password sign-in are supported. Set `NEXT_PUBLIC_SITE_URL` to
+the exact HTTPS origin used by the site (for example `https://example.com`);
+local development can use `http://localhost:3000`. In Supabase Authentication
+settings, enable Google and Email, and add
+`<site-origin>/auth/callback` to the allowed redirect URLs.
+
+Password resets sent by PunjabSkillUp require email/password authentication and
+working email delivery. Configure a custom SMTP sender under Authentication >
+SMTP; Supabase's default sender is restricted to project team addresses and is
+rate-limited. Users who sign in only with Google must change their Google
+password through Google Account security or account recovery.
 
 After Google sign-in, learners land on `/dashboard`, which opens the course
 library. The optional Profile page shows their Google email, pre-fills an

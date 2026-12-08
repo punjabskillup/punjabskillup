@@ -60,6 +60,30 @@ describe("Google auth callback", () => {
     });
   });
 
+  it("verifies password recovery links and returns to the reset form", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "local-test-key");
+    verifyOtp.mockResolvedValue({
+      data: { session: { access_token: "test-token" } },
+      error: null,
+    });
+
+    const response = await GET(
+      new NextRequest(
+        "http://localhost/auth/callback?token_hash=recovery-token&type=recovery&next=%2Fauth%2Freset-password",
+      ),
+    );
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      "http://localhost/auth/reset-password",
+    );
+    expect(verifyOtp).toHaveBeenCalledWith({
+      token_hash: "recovery-token",
+      type: "recovery",
+    });
+  });
+
   it("redirects an exchange failure to the callback error state", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "local-test-key");

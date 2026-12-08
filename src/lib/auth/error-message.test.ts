@@ -12,6 +12,18 @@ describe("authentication error messages", () => {
     expect(getAuthErrorMessage({ status: 429 })).toContain("Too many attempts");
   });
 
+  it("explains when Supabase blocks email delivery", () => {
+    expect(getAuthErrorMessage({ code: "email_not_authorized" })).toContain(
+      "Configure custom SMTP",
+    );
+  });
+
+  it("explains when email/password auth is disabled", () => {
+    expect(getAuthErrorMessage({ code: "provider_disabled" })).toContain(
+      "Email/password sign-in is disabled",
+    );
+  });
+
   it("uses a safe fallback for unknown provider errors", () => {
     expect(getAuthErrorMessage({ message: "private backend detail" })).toBe(
       "We couldn’t complete that request. Please try again.",

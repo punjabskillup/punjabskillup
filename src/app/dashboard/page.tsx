@@ -46,14 +46,17 @@ export default async function DashboardPage() {
     );
   }
 
-  const { data: profile, error } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("full_name,contact_phone")
+    .select("full_name")
     .eq("id", user.id)
     .maybeSingle();
 
-  if (error || !profile?.contact_phone?.trim()) {
-    redirect("/user-info");
+  if (profileError) {
+    console.error(
+      "Could not load learner profile for the dashboard greeting.",
+      profileError.message,
+    );
   }
 
   const { data: enrollments, error: enrollmentError } = await supabase
@@ -111,7 +114,7 @@ export default async function DashboardPage() {
     },
   );
   const profileName =
-    typeof profile.full_name === "string" ? profile.full_name.trim() : "";
+    typeof profile?.full_name === "string" ? profile.full_name.trim() : "";
   const metadataName =
     user.user_metadata.full_name ?? user.user_metadata.name;
   const name =
