@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ManagePage } from "@/components/manage-page";
+import { CourseThumbnailUrlField } from "@/components/course-thumbnail-url-field";
 import { createCourseAction } from "@/app/manage/courses/actions";
 import { requireAdmin } from "@/lib/auth/require-admin";
 
@@ -57,18 +58,7 @@ async function NewCourseContent({
           Description
           <textarea name="description" rows={5} maxLength={2000} />
         </label>
-        <label className="manage-field">
-          Thumbnail image URL
-          <input
-            name="thumbnail_url"
-            type="url"
-            maxLength={2048}
-            placeholder="https://example.com/course-image.jpg"
-          />
-          <span className="manage-field-hint">
-            Optional. Use a direct link to a publicly accessible image. You can also upload an image after creating the course.
-          </span>
-        </label>
+        <CourseThumbnailUrlField value="" />
         <label className="manage-field manage-price-field">
           Price (INR)
           <input name="price_inr" type="number" min={0} step={1} defaultValue={0} required />

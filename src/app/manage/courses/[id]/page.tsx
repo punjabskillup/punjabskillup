@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ThumbnailUploader } from "@/components/thumbnail-uploader";
+import { CourseThumbnailUrlField } from "@/components/course-thumbnail-url-field";
 import { ManagePage } from "@/components/manage-page";
 import { updateCourseAction, deleteCourseAction } from "@/app/manage/courses/actions";
 import { createSignedThumbnailUrls } from "@/lib/catalog";
@@ -89,24 +89,21 @@ async function EditCourseContent({
         </p>
       )}
 
-      {thumbnailError && !course.thumbnail_url ? (
-        <p className="manage-message" role="alert">
-          Thumbnail preview is unavailable.
-        </p>
-      ) : (
-        <ThumbnailUploader
-          courseId={course.id}
-          imageUrl={course.thumbnail_url || urls[0] || null}
-          hasThumbnail={Boolean(course.thumbnail_path)}
-        />
-      )}
-
       <form
         action={updateCourseAction}
         className="manage-form"
         key={`${course.thumbnail_path ?? ""}:${course.thumbnail_url ?? ""}`}
       >
         <input name="course_id" type="hidden" value={course.id} />
+        <CourseThumbnailUrlField
+          value={course.thumbnail_url ?? ""}
+          fallbackImageUrl={urls[0] ?? null}
+        />
+        {thumbnailError && !course.thumbnail_url && (
+          <p className="manage-message" role="status">
+            The current uploaded thumbnail could not be previewed. You can still replace it with an image URL.
+          </p>
+        )}
         <label className="manage-field">
           Title
           <input
@@ -125,19 +122,6 @@ async function EditCourseContent({
             maxLength={2000}
             defaultValue={course.description}
           />
-        </label>
-        <label className="manage-field">
-          Thumbnail image URL
-          <input
-            name="thumbnail_url"
-            type="url"
-            maxLength={2048}
-            defaultValue={course.thumbnail_url ?? ""}
-            placeholder="https://example.com/course-image.jpg"
-          />
-          <span className="manage-field-hint">
-            Optional. Use a direct link to a publicly accessible image. Saving a URL replaces an uploaded thumbnail.
-          </span>
         </label>
         <label className="manage-field manage-price-field">
           Price (INR)
