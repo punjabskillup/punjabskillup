@@ -1,96 +1,12 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { LearningNavigation } from "@/components/learning-navigation";
+import {
+  LearnerDashboardTimeline,
+  type LearnerTimelineCourse,
+} from "@/components/learner-dashboard-timeline";
 import { createClient } from "@/lib/supabase/server";
 import { getHighestRole } from "@/lib/auth/role-priority";
-
-type DashboardCourse = {
-  id: string;
-  slug: string;
-  title: string;
-  lessons: {
-    chapter_title: string;
-    lesson_id: string | null;
-    lesson_title: string | null;
-    lesson_type: string | null;
-  }[];
-  liveClasses: {
-    id: string;
-    title: string;
-    description: string;
-    starts_at: string;
-    ends_at: string;
-    time_zone: string;
-    status: "scheduled" | "cancelled";
-    meet_url: string | null;
-    is_upcoming: boolean;
-  }[];
-};
-
-type TimelineClass = DashboardCourse["liveClasses"][number] & {
-  courseTitle: string;
-};
-
-function formatClassTime(value: string, timeZone: string) {
-  return new Intl.DateTimeFormat("en-IN", {
-    timeStyle: "short",
-    timeZone,
-  }).format(new Date(value));
-}
-
-function formatClassDate(value: string, timeZone: string, options: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat("en-IN", { ...options, timeZone }).format(
-    new Date(value),
-  );
-}
-
-function ClassTimelineCard({
-  liveClass,
-  isHistory,
-}: {
-  liveClass: TimelineClass;
-  isHistory: boolean;
-}) {
-  return (
-    <li className={`learner-class-event${isHistory ? " is-history" : ""}`}>
-      <div className="learner-class-date" aria-hidden="true">
-        <span>{formatClassDate(liveClass.starts_at, liveClass.time_zone, { weekday: "short" })}</span>
-        <strong>{formatClassDate(liveClass.starts_at, liveClass.time_zone, { day: "numeric" })}</strong>
-        <span>{formatClassDate(liveClass.starts_at, liveClass.time_zone, { month: "short" })}</span>
-      </div>
-      <span className="learner-class-marker" aria-hidden="true" />
-      <article className="learner-class-card">
-        <header>
-          <span className="learner-class-course">{liveClass.courseTitle}</span>
-          <span className={`learner-class-badge${isHistory ? " is-history" : ""}`}>
-            {liveClass.status === "cancelled"
-              ? "Cancelled"
-              : isHistory
-                ? "Past class"
-                : "Live class"}
-          </span>
-        </header>
-        <h3>{liveClass.title}</h3>
-        <time dateTime={liveClass.starts_at}>
-          {formatClassTime(liveClass.starts_at, liveClass.time_zone)}
-          {" – "}
-          {formatClassTime(liveClass.ends_at, liveClass.time_zone)}
-        </time>
-        {liveClass.description && <p>{liveClass.description}</p>}
-        {!isHistory && liveClass.meet_url && (
-          <a
-            className="learner-class-join"
-            href={liveClass.meet_url}
-            rel="noreferrer"
-            target="_blank"
-          >
-            Join class
-          </a>
-        )}
-      </article>
-    </li>
-  );
-}
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -190,7 +106,7 @@ export default async function DashboardPage() {
     );
   }
 
-  const courses: DashboardCourse[] = courseResults.flatMap(
+  const courses: LearnerTimelineCourse[] = courseResults.flatMap(
     ({ courseResult, outlineResult, liveClassesResult }) => {
       const course = courseResult.data?.[0];
       if (!course) return [];
@@ -211,20 +127,6 @@ export default async function DashboardPage() {
     profileName ||
     (typeof metadataName === "string" ? metadataName.trim() : "") ||
     "Learner";
-  const upcomingClasses: TimelineClass[] = courses
-    .flatMap((course) =>
-      course.liveClasses
-        .filter((liveClass) => liveClass.is_upcoming)
-        .map((liveClass) => ({ ...liveClass, courseTitle: course.title })),
-    )
-    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
-  const classHistory: TimelineClass[] = courses
-    .flatMap((course) =>
-      course.liveClasses
-        .filter((liveClass) => !liveClass.is_upcoming)
-        .map((liveClass) => ({ ...liveClass, courseTitle: course.title })),
-    )
-    .sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
 
   return (
     <>
@@ -249,7 +151,9 @@ export default async function DashboardPage() {
             </p>
           )}
 
-          {courses.length === 0 ? (
+          <LearnerDashboardTimeline courses={courses} />
+
+          {courses.length === 0 && (
             <section className="dashboard-empty">
               <h2>Your timeline starts here</h2>
               <p>
@@ -259,84 +163,6 @@ export default async function DashboardPage() {
               <Link className="primary-action" href="/explore">
                 Browse courses
               </Link>
-            </section>
-          ) : (
-            <section className="dashboard-library learner-dashboard-feed" aria-labelledby="timeline-heading">
-              <span className="eyebrow">ALL YOUR COURSES</span>
-              <h2 id="timeline-heading">Your timeline</h2>
-
-              <section className="learner-feed-section" aria-labelledby="upcoming-heading">
-                <h3 id="upcoming-heading">Upcoming classes</h3>
-                {upcomingClasses.length > 0 ? (
-                  <ol className="learner-class-timeline">
-                    {upcomingClasses.map((liveClass) => (
-                      <ClassTimelineCard
-                        isHistory={false}
-                        key={liveClass.id}
-                        liveClass={liveClass}
-                      />
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="learner-feed-empty">No upcoming classes scheduled.</p>
-                )}
-              </section>
-
-              <section className="learner-feed-section" aria-labelledby="lessons-heading">
-                <h3 id="lessons-heading">Course lessons</h3>
-                <div className="learner-course-paths">
-                  {courses.map((course) => {
-                    const lessons = course.lessons.filter(
-                      (lesson) => lesson.lesson_id && lesson.lesson_title,
-                    );
-                    return (
-                      <article className="learner-course-path" key={course.id}>
-                        <header>
-                          <Link href={`/courses/${course.slug}`}>{course.title}</Link>
-                          <span>
-                            {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"}
-                          </span>
-                        </header>
-                        {lessons.length > 0 ? (
-                          <ol>
-                            {lessons.map((lesson) => (
-                              <li key={lesson.lesson_id}>
-                                <span>{lesson.chapter_title}</span>
-                                <Link
-                                  href={`/courses/${course.id}/lectures/${lesson.lesson_id}`}
-                                >
-                                  {lesson.lesson_title}
-                                </Link>
-                              </li>
-                            ))}
-                          </ol>
-                        ) : (
-                          <p className="learner-feed-empty">
-                            Published lessons will appear here.
-                          </p>
-                        )}
-                      </article>
-                    );
-                  })}
-                </div>
-              </section>
-
-              <section className="learner-feed-section" aria-labelledby="history-heading">
-                <h3 id="history-heading">Past class history</h3>
-                {classHistory.length > 0 ? (
-                  <ol className="learner-class-timeline">
-                    {classHistory.map((liveClass) => (
-                      <ClassTimelineCard
-                        isHistory
-                        key={liveClass.id}
-                        liveClass={liveClass}
-                      />
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="learner-feed-empty">Past scheduled classes will appear here.</p>
-                )}
-              </section>
             </section>
           )}
         </div>
