@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CourseWithLectures } from "@/lib/courses";
 import { formatCoursePrice } from "@/lib/courses";
-import { isCloudinaryImageUrl } from "@/lib/images";
 
 type CourseCardProps = {
   course: CourseWithLectures;
@@ -27,7 +26,7 @@ export function CourseCard({ course, href, compact = false }: CourseCardProps) {
                 alt=""
                 fill
                 sizes="(max-width: 680px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                unoptimized={!isCloudinaryImageUrl(course.thumbnail_url)}
+                unoptimized
               />
             ) : (
               <span className="thumbnail-mark">

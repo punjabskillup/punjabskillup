@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { BookOpen } from "lucide-react";
-import { isCloudinaryImageUrl } from "@/lib/images";
 
 export function CatalogThumbnail({
   src,
@@ -20,7 +19,7 @@ export function CatalogThumbnail({
           fill
           sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
           src={src}
-          unoptimized={!isCloudinaryImageUrl(src)}
+          unoptimized
         />
       ) : (
         <div

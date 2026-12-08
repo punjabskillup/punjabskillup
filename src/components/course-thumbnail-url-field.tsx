@@ -1,8 +1,6 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
-import { isCloudinaryImageUrl } from "@/lib/images";
 
 function isHttpImageUrl(value: string) {
   try {
@@ -34,13 +32,13 @@ export function CourseThumbnailUrlField({
       <h2 id="thumbnail-heading">Course thumbnail</h2>
       <div className="manage-thumbnail-preview">
         {previewUrl && !imageFailed ? (
-          <Image
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
             key={previewUrl}
-            src={previewUrl}
             alt="Course thumbnail preview"
-            fill
-            sizes="(max-width: 720px) 100vw, 560px"
-            unoptimized={!isCloudinaryImageUrl(previewUrl)}
+            src={previewUrl}
+            loading="eager"
+            decoding="async"
             onError={() => setImageFailed(true)}
           />
         ) : (

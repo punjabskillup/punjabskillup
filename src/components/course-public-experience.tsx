@@ -19,7 +19,6 @@ import { EnrollButton } from "@/components/enroll-button";
 import { LearningNavigation } from "@/components/learning-navigation";
 import { PaidEnrollButton } from "@/components/paid-enroll-button";
 import { formatCoursePrice } from "@/lib/courses";
-import { isCloudinaryImageUrl } from "@/lib/images";
 
 type CourseDetails = {
   id: string;
@@ -306,7 +305,7 @@ export function CoursePublicExperience({
               fill
               sizes="100vw"
               priority
-              unoptimized={!isCloudinaryImageUrl(thumbnailUrl)}
+              unoptimized
             />
           ) : (
             <BookOpen aria-hidden="true" />
@@ -364,7 +363,7 @@ export function CoursePublicExperience({
                   alt=""
                   fill
                   sizes="(max-width: 760px) 100vw, 56vw"
-                  unoptimized={!isCloudinaryImageUrl(thumbnailUrl)}
+                  unoptimized
                 />
               ) : (
                 <BookOpen aria-hidden="true" />
