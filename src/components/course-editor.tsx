@@ -774,6 +774,14 @@ export function CourseEditor({
               <span className="course-editor-role">You: {role === "admin" ? "Admin" : role}</span>
             </div>
             <div className="course-editor-actions">
+              {canEdit && (
+                <Link
+                  className="course-editor-secondary"
+                  href={`/instructor/courses/${course.id}/live-classes`}
+                >
+                  Live classes
+                </Link>
+              )}
               {course.is_published ? (
                 <Link className="course-editor-secondary" href={`/courses/${course.id}`}>
                   Preview

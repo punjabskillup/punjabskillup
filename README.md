@@ -209,6 +209,49 @@ them with `NEXT_PUBLIC_` or expose them in browser code.
    `https://<project-ref>.supabase.co/auth/v1/callback`.
 6. Copy the Google client ID and client secret.
 
+## Scheduling Google Meet classes
+
+Apply `supabase/migrations/20261208110000_live_classes.sql` and
+`supabase/migrations/20261208120000_public_course_timeline.sql`. Instructors can
+open **Live classes** from a course editor, connect their own Google account,
+and schedule a Calendar event with a Google Meet link. Published course pages
+show lesson outlines and live-class schedules before enrollment; Meet links and
+class descriptions are limited to enrolled learners and course members. The
+learner dashboard shows enrolled course lessons and scheduled-class history.
+Recording import is not part of this initial workflow.
+
+Configure a separate Google OAuth web client for Calendar access. Enable the
+Google Calendar API in its Cloud project and add this authorized redirect URI:
+
+```text
+https://<your-domain>/api/google/calendar/callback
+```
+
+For local development, also add:
+
+```text
+http://localhost:3000/api/google/calendar/callback
+```
+
+Set `GOOGLE_CALENDAR_CLIENT_ID` and `GOOGLE_CALENDAR_CLIENT_SECRET` in the
+server environment. Generate a 32-byte encryption key and set its 64-character
+hex value as `GOOGLE_CALENDAR_TOKEN_ENCRYPTION_KEY` (for example, generate it
+with `openssl rand -hex 32`). Never use a `NEXT_PUBLIC_` prefix for these
+values. Refresh tokens are encrypted before being stored in
+`google_calendar_connections`; that table is accessible only to the server's
+service role.
+
+The OAuth flow requests the `calendar.events` scope to create and cancel
+Calendar events. Google classifies Calendar event access as a sensitive OAuth
+scope; before opening the integration to external users, configure the OAuth
+consent screen and complete Google's required verification. While the consent
+screen remains in testing mode, only its configured test users can connect.
+
+Each instructor connects the Google account that should own their meetings.
+This first scheduling release does not record meetings or import recording
+files. Students are not sent Calendar invitations; enrolled learners join from
+the course page or learner dashboard.
+
 ### Supabase Dashboard
 
 1. Open **Authentication → Providers → Google** and enable Google.

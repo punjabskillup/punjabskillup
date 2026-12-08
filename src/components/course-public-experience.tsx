@@ -50,6 +50,18 @@ type Instructor = {
   role: string;
 };
 
+type LiveClass = {
+  id: string;
+  title: string;
+  description: string;
+  starts_at: string;
+  ends_at: string;
+  time_zone: string;
+  meet_url: string | null;
+  status: "scheduled" | "cancelled";
+  is_upcoming: boolean;
+};
+
 type CoursePublicExperienceProps = {
   course: CourseDetails;
   outline: OutlineRow[];
@@ -60,7 +72,16 @@ type CoursePublicExperienceProps = {
   learnerName: string;
   learnerEmail: string;
   learnerPhone: string;
+  liveClasses: LiveClass[];
 };
+
+function liveClassTime(value: string, timeZone: string) {
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone,
+  }).format(new Date(value));
+}
 
 export function PublicCourseHeader({
   activePage,
@@ -170,6 +191,7 @@ export function CoursePublicExperience({
   learnerName,
   learnerEmail,
   learnerPhone,
+  liveClasses,
 }: CoursePublicExperienceProps) {
   const [activeTab, setActiveTab] = useState<"overview" | "curriculum" | "instructors">(
     "curriculum",
@@ -186,6 +208,52 @@ export function CoursePublicExperience({
   const firstLessonHref = firstLesson?.lesson_id
     ? `/courses/${course.id}/lectures/${firstLesson.lesson_id}`
     : undefined;
+  const upcomingClasses = liveClasses
+    .filter((liveClass) => liveClass.is_upcoming)
+    .sort(
+      (a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at),
+    );
+  const classHistory = liveClasses
+    .filter((liveClass) => !liveClass.is_upcoming)
+    .sort(
+      (a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at),
+    );
+
+  function renderLiveClass(liveClass: LiveClass, isHistory: boolean) {
+    const canJoin =
+      !isHistory &&
+      liveClass.status === "scheduled" &&
+      Boolean(liveClass.meet_url);
+    return (
+      <li
+        className={`course-public-live-class${isHistory ? " is-history" : ""}`}
+        key={liveClass.id}
+      >
+        <div>
+          <strong>{liveClass.title}</strong>
+          <time dateTime={liveClass.starts_at}>
+            {liveClassTime(liveClass.starts_at, liveClass.time_zone)}
+            {" – "}
+            {liveClassTime(liveClass.ends_at, liveClass.time_zone)}
+          </time>
+          {liveClass.description && <p>{liveClass.description}</p>}
+        </div>
+        {canJoin && liveClass.meet_url ? (
+          <a href={liveClass.meet_url} target="_blank" rel="noreferrer">
+            Join Meet <ArrowRight aria-hidden="true" />
+          </a>
+        ) : (
+          <span className="course-public-live-class-status">
+            {liveClass.status === "cancelled"
+              ? "Cancelled"
+              : isHistory
+                ? "Past class"
+                : "Enroll to join"}
+          </span>
+        )}
+      </li>
+    );
+  }
 
   function enrollmentAction() {
     if (enrolled) {
@@ -314,6 +382,23 @@ export function CoursePublicExperience({
           >
             <section className="course-public-curriculum" aria-label="Course content">
               <h2 className="course-public-section-heading">Course content</h2>
+              {liveClasses.length > 0 && (
+                <section className="course-public-live-classes" aria-labelledby="course-live-classes-heading">
+                  <h3 id="course-live-classes-heading">Live class timeline</h3>
+                  {upcomingClasses.length > 0 && (
+                    <>
+                      <h4>Upcoming</h4>
+                      <ul>{upcomingClasses.map((liveClass) => renderLiveClass(liveClass, false))}</ul>
+                    </>
+                  )}
+                  {classHistory.length > 0 && (
+                    <div className="course-public-class-history">
+                      <h4>Past class history ({classHistory.length})</h4>
+                      <ul>{classHistory.map((liveClass) => renderLiveClass(liveClass, true))}</ul>
+                    </div>
+                  )}
+                </section>
+              )}
               {chapters.length ? (
                 chapters.map((chapter, chapterIndex) => (
                   <details className="course-public-chapter" key={chapter.id} open={chapterIndex === 0}>

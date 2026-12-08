@@ -1,6 +1,6 @@
 begin;
 
-select plan(59);
+select plan(70);
 
 insert into auth.users (
   id,
@@ -227,6 +227,42 @@ values (
   false
 );
 
+insert into public.google_calendar_connections (
+  user_id,
+  google_email,
+  encrypted_refresh_token
+)
+values (
+  '00000000-0000-4000-8000-000000000102',
+  'course-instructor@example.test',
+  'encrypted-test-token'
+);
+
+insert into public.live_classes (
+  id,
+  course_id,
+  created_by,
+  google_calendar_email,
+  calendar_event_id,
+  title,
+  starts_at,
+  ends_at,
+  time_zone,
+  meet_url
+)
+values (
+  '00000000-0000-4000-8000-000000000151',
+  '00000000-0000-4000-8000-000000000111',
+  '00000000-0000-4000-8000-000000000102',
+  'course-instructor@example.test',
+  'test-calendar-event-1',
+  'Course live class',
+  now() + interval '1 day',
+  now() + interval '1 day 1 hour',
+  'Asia/Kolkata',
+  'https://meet.google.com/abc-defg-hij'
+);
+
 select is(
   (select count(*) from public.course_members
     where course_id = '00000000-0000-4000-8000-000000000111'
@@ -266,6 +302,18 @@ select is(
   0::bigint,
   'outsiders cannot inspect another course membership roster'
 );
+select is(
+  (select count(*) from public.live_classes
+    where course_id = '00000000-0000-4000-8000-000000000111'),
+  0::bigint,
+  'outsiders cannot read live classes for draft courses'
+);
+select throws_ok(
+  $$select * from public.google_calendar_connections$$,
+  '42501',
+  null,
+  'instructors cannot read stored Google refresh tokens directly'
+);
 
 reset role;
 select set_config(
@@ -303,6 +351,12 @@ select is(
     where course_id = '00000000-0000-4000-8000-000000000111'),
   2::bigint,
   'instructors can read all lessons in their assigned course'
+);
+select is(
+  (select count(*) from public.live_classes
+    where course_id = '00000000-0000-4000-8000-000000000111'),
+  1::bigint,
+  'instructors can read scheduled course classes'
 );
 with updated as (
   update public.courses
@@ -731,6 +785,33 @@ select is(
   'published courses remain readable by signed-in users'
 );
 select is(
+  (select count(*) from public.live_classes
+    where course_id = '00000000-0000-4000-8000-000000000111'),
+  0::bigint,
+  'non-enrolled users cannot read live class meeting links'
+);
+select is(
+  (select meet_url from public.get_published_course_live_classes(
+    '00000000-0000-4000-8000-000000000111'
+  )),
+  null::text,
+  'non-enrolled users can see the timeline without its Meet link'
+);
+select is(
+  (select description from public.get_published_course_live_classes(
+    '00000000-0000-4000-8000-000000000111'
+  )),
+  ''::text,
+  'non-enrolled users cannot see private class descriptions'
+);
+select is(
+  (select is_upcoming from public.get_published_course_live_classes(
+    '00000000-0000-4000-8000-000000000111'
+  )),
+  true,
+  'class timeline marks future scheduled classes as upcoming'
+);
+select is(
   (select count(*) from public.lectures
     where course_id = '00000000-0000-4000-8000-000000000111'),
   1::bigint,
@@ -770,6 +851,8 @@ select is(
 );
 
 reset role;
+select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
 select is(
   (select count(*) from public.get_published_course_detail('phase2-course-one')),
@@ -782,6 +865,20 @@ select is(
   )),
   4::bigint,
   'signed-out guests can read the complete safe outline'
+);
+select is(
+  (select count(*) from public.get_published_course_live_classes(
+    '00000000-0000-4000-8000-000000000111'
+  )),
+  1::bigint,
+  'signed-out guests can browse published course class timelines'
+);
+select is(
+  (select meet_url from public.get_published_course_live_classes(
+    '00000000-0000-4000-8000-000000000111'
+  )),
+  null::text,
+  'signed-out guests cannot read a class Meet link'
 );
 select is(
   (select count(*) from public.get_published_course_catalog()),
@@ -823,6 +920,19 @@ select is(
     where course_id = '00000000-0000-4000-8000-000000000111'),
   3::bigint,
   'enrolled learners can read all published lesson content'
+);
+select is(
+  (select count(*) from public.live_classes
+    where course_id = '00000000-0000-4000-8000-000000000111'),
+  1::bigint,
+  'enrolled learners can read live classes for published courses'
+);
+select is(
+  (select meet_url from public.get_published_course_live_classes(
+    '00000000-0000-4000-8000-000000000111'
+  )),
+  'https://meet.google.com/abc-defg-hij',
+  'enrolled learners receive Meet links from the course timeline'
 );
 reset role;
 select is(

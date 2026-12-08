@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { ChevronDown, Compass, FileText, PlayCircle } from "lucide-react";
+import { BookOpen, ChevronDown, Compass, FileText, PlayCircle } from "lucide-react";
 import { SignOutButton } from "@/components/sign-out-button";
 
 const tabs = [
+  { href: "/dashboard", label: "My learning", Icon: BookOpen },
   { href: "/explore", label: "Explore courses", Icon: Compass },
   { href: "/notes", label: "Notes", Icon: FileText },
   { href: "/free-lectures", label: "Free lectures", Icon: PlayCircle },
@@ -18,7 +19,8 @@ export function LearningNavigation({ name }: { name: string }) {
   const isProfileSetup = pathname === "/user-info";
   const initial = name.trim().charAt(0).toUpperCase() || "L";
   const isActive = (href: string) =>
-    pathname === href || (href === "/explore" && pathname.startsWith("/courses/"));
+    pathname === href ||
+    (href === "/explore" && pathname.startsWith("/courses/"));
 
   useEffect(() => {
     if (accountMenuRef.current) {

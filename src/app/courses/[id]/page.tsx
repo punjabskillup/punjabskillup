@@ -61,6 +61,7 @@ async function CourseContent({ params }: { params: Promise<{ id: string }> }) {
     { urls, error: thumbnailError },
     enrollmentResult,
     profileResult,
+    liveClassesResult,
   ] = await Promise.all([
     supabase.rpc("get_published_course_outline", { p_course_id: course.id }),
     supabase.rpc("get_published_course_instructors", { p_course_id: course.id }),
@@ -80,6 +81,9 @@ async function CourseContent({ params }: { params: Promise<{ id: string }> }) {
           .eq("id", user.id)
           .maybeSingle()
       : Promise.resolve({ data: null, error: null }),
+    supabase.rpc("get_published_course_live_classes", {
+      p_course_id: course.id,
+    }),
   ]);
 
   if (
@@ -87,7 +91,8 @@ async function CourseContent({ params }: { params: Promise<{ id: string }> }) {
     instructorsError ||
     thumbnailError ||
     enrollmentResult.error ||
-    profileResult.error
+    profileResult.error ||
+    liveClassesResult.error
   ) {
     console.error(
       "Could not load course page data.",
@@ -96,6 +101,7 @@ async function CourseContent({ params }: { params: Promise<{ id: string }> }) {
       thumbnailError,
       enrollmentResult.error?.message,
       profileResult.error?.message,
+      liveClassesResult.error?.message,
     );
     return <CourseError message="We couldn't load this course. Please refresh the page and try again." />;
   }
@@ -122,6 +128,7 @@ async function CourseContent({ params }: { params: Promise<{ id: string }> }) {
       learnerName={learnerName}
       learnerEmail={user?.email ?? ""}
       learnerPhone={profileResult.data?.contact_phone ?? ""}
+      liveClasses={liveClassesResult.data ?? []}
     />
   );
 }
