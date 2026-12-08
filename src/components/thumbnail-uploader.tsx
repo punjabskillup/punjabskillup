@@ -99,6 +99,7 @@ export function ThumbnailUploader({
             alt="Current course thumbnail"
             fill
             sizes="(max-width: 720px) 100vw, 560px"
+            unoptimized
           />
         ) : (
           <span>No thumbnail selected</span>

@@ -43,7 +43,7 @@ async function EditCourseContent({
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const { data: course, error } = await supabase
     .from("courses")
-    .select("id,slug,title,description,price_inr,is_published,thumbnail_path")
+    .select("id,slug,title,description,price_inr,is_published,thumbnail_path,thumbnail_url")
     .eq("id", id)
     .maybeSingle();
 
@@ -89,19 +89,23 @@ async function EditCourseContent({
         </p>
       )}
 
-      {thumbnailError ? (
+      {thumbnailError && !course.thumbnail_url ? (
         <p className="manage-message" role="alert">
           Thumbnail preview is unavailable.
         </p>
       ) : (
         <ThumbnailUploader
           courseId={course.id}
-          imageUrl={urls[0] ?? null}
+          imageUrl={course.thumbnail_url || urls[0] || null}
           hasThumbnail={Boolean(course.thumbnail_path)}
         />
       )}
 
-      <form action={updateCourseAction} className="manage-form">
+      <form
+        action={updateCourseAction}
+        className="manage-form"
+        key={`${course.thumbnail_path ?? ""}:${course.thumbnail_url ?? ""}`}
+      >
         <input name="course_id" type="hidden" value={course.id} />
         <label className="manage-field">
           Title
@@ -121,6 +125,19 @@ async function EditCourseContent({
             maxLength={2000}
             defaultValue={course.description}
           />
+        </label>
+        <label className="manage-field">
+          Thumbnail image URL
+          <input
+            name="thumbnail_url"
+            type="url"
+            maxLength={2048}
+            defaultValue={course.thumbnail_url ?? ""}
+            placeholder="https://example.com/course-image.jpg"
+          />
+          <span className="manage-field-hint">
+            Optional. Use a direct link to a publicly accessible image. Saving a URL replaces an uploaded thumbnail.
+          </span>
         </label>
         <label className="manage-field manage-price-field">
           Price (INR)

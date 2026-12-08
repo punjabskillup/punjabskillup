@@ -2281,6 +2281,13 @@ summary:focus-visible,
   resize: vertical;
 }
 
+.manage-field-hint {
+  color: #686873;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
 .manage-field input:focus,
 .manage-field textarea:focus {
   border-color: #d91a2a;
