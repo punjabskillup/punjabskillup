@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 type LiveClass = {
   id: string;
@@ -17,14 +16,7 @@ type LiveClass = {
 
 export type LearnerTimelineCourse = {
   id: string;
-  slug: string;
   title: string;
-  lessons: {
-    chapter_title: string;
-    lesson_id: string | null;
-    lesson_title: string | null;
-    lesson_type: string | null;
-  }[];
   liveClasses: LiveClass[];
 };
 
@@ -35,6 +27,16 @@ function getLocalDateKey(value: Date) {
   const month = String(value.getMonth() + 1).padStart(2, "0");
   const day = String(value.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+function getWeekDateKeys(todayKey: string) {
+  const firstDay = new Date(`${todayKey}T12:00:00`);
+  firstDay.setDate(firstDay.getDate() - 6);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(firstDay);
+    date.setDate(firstDay.getDate() + index);
+    return getLocalDateKey(date);
+  });
 }
 
 function subscribeToTodayChange(notify: () => void) {
@@ -57,17 +59,13 @@ function formatLocalTime(value: string) {
   }).format(new Date(value));
 }
 
-function formatLocalDate(value: string, options: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat("en-IN", options).format(new Date(value));
+function formatDate(value: Date, options: Intl.DateTimeFormatOptions) {
+  return new Intl.DateTimeFormat("en-IN", options).format(value);
 }
 
 function formatHour(hour: number) {
   const displayHour = hour % 12 || 12;
   return `${displayHour} ${hour < 12 ? "AM" : "PM"}`;
-}
-
-function getEventDateKey(liveClass: LiveClass) {
-  return getLocalDateKey(new Date(liveClass.starts_at));
 }
 
 function ClassCard({
@@ -110,207 +108,128 @@ function ClassCard({
   );
 }
 
-function ClassTimelineRow({
-  liveClass,
-  isHistory,
-}: {
-  liveClass: TimelineClass;
-  isHistory: boolean;
-}) {
-  return (
-    <li className={`learner-class-event${isHistory ? " is-history" : ""}`}>
-      <div className="learner-class-date" aria-hidden="true">
-        <span>{formatLocalDate(liveClass.starts_at, { weekday: "short" })}</span>
-        <strong>{formatLocalDate(liveClass.starts_at, { day: "numeric" })}</strong>
-        <span>{formatLocalDate(liveClass.starts_at, { month: "short" })}</span>
-      </div>
-      <span className="learner-class-marker" aria-hidden="true" />
-      <ClassCard isHistory={isHistory} liveClass={liveClass} />
-    </li>
-  );
-}
-
 export function LearnerDashboardTimeline({
   courses,
+  scheduleUnavailable = false,
 }: {
   courses: LearnerTimelineCourse[];
+  scheduleUnavailable?: boolean;
 }) {
   const todayKey = useSyncExternalStore(
     subscribeToTodayChange,
     getTodaySnapshot,
     getServerTodaySnapshot,
   );
-  const today = todayKey ? new Date(`${todayKey}T12:00:00`) : null;
+  const todaySectionRef = useRef<HTMLElement | null>(null);
   const allClasses: TimelineClass[] = courses.flatMap((course) =>
     course.liveClasses.map((liveClass) => ({
       ...liveClass,
       courseTitle: course.title,
     })),
   );
-  const todaysClasses = todayKey
-    ? allClasses.filter((liveClass) => getEventDateKey(liveClass) === todayKey)
-    : [];
-  const isToday = (liveClass: TimelineClass) =>
-    todayKey !== null && getEventDateKey(liveClass) === todayKey;
-  const upcomingClasses = allClasses
-    .filter((liveClass) => liveClass.is_upcoming && !isToday(liveClass))
-    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
-  const classHistory = allClasses
-    .filter((liveClass) => !liveClass.is_upcoming && !isToday(liveClass))
-    .sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
-  const nextClass = allClasses
-    .filter((liveClass) => liveClass.is_upcoming)
-    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
-  const hours = [
-    ...new Set([
-      ...Array.from({ length: 15 }, (_, index) => index + 6),
-      ...todaysClasses.map((liveClass) => new Date(liveClass.starts_at).getHours()),
-    ]),
-  ].sort((a, b) => a - b);
+  const dayKeys: (string | null)[] = todayKey
+    ? getWeekDateKeys(todayKey)
+    : [null];
+
+  useEffect(() => {
+    if (todayKey) {
+      todaySectionRef.current?.scrollIntoView({
+        behavior: "auto",
+        block: "start",
+      });
+    }
+  }, [todayKey]);
 
   return (
-    <section
-      className="dashboard-library learner-dashboard-feed"
-      aria-labelledby="timeline-heading"
-    >
-      <span className="eyebrow">ALL YOUR COURSES</span>
-      <h2 id="timeline-heading">Your timeline</h2>
+    <section className="learner-weekly-timeline" aria-label="Weekly class timeline">
+      {scheduleUnavailable && (
+        <p className="dashboard-timeline-warning" role="alert">
+          Class schedules could not be loaded. The timeline is still available.
+        </p>
+      )}
+      {dayKeys.map((dayKey) => {
+        const isCurrentDay = dayKey !== null && dayKey === todayKey;
+        const day = dayKey ? new Date(`${dayKey}T12:00:00`) : null;
+        const dayClasses = dayKey
+          ? allClasses
+              .filter(
+                (liveClass) =>
+                  getLocalDateKey(new Date(liveClass.starts_at)) === dayKey,
+              )
+              .sort(
+                (a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at),
+              )
+          : [];
+        const hours = [
+          ...new Set([
+            ...Array.from({ length: 15 }, (_, index) => index + 6),
+            ...dayClasses.map((liveClass) =>
+              new Date(liveClass.starts_at).getHours(),
+            ),
+          ]),
+        ].sort((a, b) => a - b);
+        const dayId = dayKey ?? "loading";
 
-      <section className="learner-feed-section" aria-labelledby="today-heading">
-        <header className="learner-day-heading">
-          <div>
-            <span className="eyebrow">DAILY TIMELINE</span>
-            <h3 id="today-heading">Today</h3>
-          </div>
-          <time dateTime={today ? getLocalDateKey(today) : undefined}>
-            {today
-              ? formatLocalDate(today.toISOString(), {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })
-              : "Loading date"}
-          </time>
-        </header>
-
-        {todayKey && todaysClasses.length === 0 && (
-          <div className="learner-day-empty">
-            <strong>No classes today</strong>
-            <span>
-              {nextClass
-                ? `Next class: ${nextClass.title}, ${formatLocalDate(nextClass.starts_at, {
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short",
-                  })} at ${formatLocalTime(nextClass.starts_at)}`
-                : "Your schedule is clear."}
-            </span>
-          </div>
-        )}
-
-        <div className="learner-day-timeline">
-          {hours.map((hour) => {
-            const hourClasses = todaysClasses.filter(
-              (liveClass) => new Date(liveClass.starts_at).getHours() === hour,
-            );
-            return (
-              <div className="learner-day-time-slot" key={hour}>
-                <time>{formatHour(hour)}</time>
-                <span className="learner-day-marker" aria-hidden="true" />
-                <div>
-                  {hourClasses.map((liveClass) => (
-                    <ClassCard
-                      isHistory={!liveClass.is_upcoming}
-                      key={liveClass.id}
-                      liveClass={liveClass}
-                    />
-                  ))}
-                </div>
+        return (
+          <section
+            aria-labelledby={`timeline-day-${dayId}`}
+            className={`learner-weekly-day${isCurrentDay ? " is-current-day" : ""}`}
+            key={dayId}
+            ref={isCurrentDay ? todaySectionRef : undefined}
+          >
+            <header className="learner-day-heading">
+              <div>
+                <span className="eyebrow">
+                  {isCurrentDay ? "TODAY" : "CLASS TIMELINE"}
+                </span>
+                <h2 id={`timeline-day-${dayId}`}>
+                  {day
+                    ? formatDate(day, { weekday: "long" })
+                    : "Today"}
+                </h2>
               </div>
-            );
-          })}
-        </div>
-      </section>
+              <time dateTime={dayKey ?? undefined}>
+                {day
+                  ? formatDate(day, {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : "Loading date"}
+              </time>
+            </header>
 
-      <section className="learner-feed-section" aria-labelledby="upcoming-heading">
-        <h3 id="upcoming-heading">Upcoming classes</h3>
-        {upcomingClasses.length > 0 ? (
-          <ol className="learner-class-timeline">
-            {upcomingClasses.map((liveClass) => (
-              <ClassTimelineRow
-                isHistory={false}
-                key={liveClass.id}
-                liveClass={liveClass}
-              />
-            ))}
-          </ol>
-        ) : (
-          <p className="learner-feed-empty">No other upcoming classes scheduled.</p>
-        )}
-      </section>
+            {isCurrentDay && dayClasses.length === 0 && (
+              <div className="learner-day-empty">
+                <strong>No classes scheduled today</strong>
+              </div>
+            )}
 
-      <section className="learner-feed-section" aria-labelledby="lessons-heading">
-        <h3 id="lessons-heading">Course lessons</h3>
-        {courses.length > 0 ? (
-          <div className="learner-course-paths">
-            {courses.map((course) => {
-              const lessons = course.lessons.filter(
-                (lesson) => lesson.lesson_id && lesson.lesson_title,
-              );
-              return (
-                <article className="learner-course-path" key={course.id}>
-                  <header>
-                    <Link href={`/courses/${course.slug}`}>{course.title}</Link>
-                    <span>
-                      {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"}
-                    </span>
-                  </header>
-                  {lessons.length > 0 ? (
-                    <ol>
-                      {lessons.map((lesson) => (
-                        <li key={lesson.lesson_id}>
-                          <span>{lesson.chapter_title}</span>
-                          <Link
-                            href={`/courses/${course.id}/lectures/${lesson.lesson_id}`}
-                          >
-                            {lesson.lesson_title}
-                          </Link>
-                        </li>
+            <div className="learner-day-timeline">
+              {hours.map((hour) => {
+                const hourClasses = dayClasses.filter(
+                  (liveClass) => new Date(liveClass.starts_at).getHours() === hour,
+                );
+                return (
+                  <div className="learner-day-time-slot" key={hour}>
+                    <time>{formatHour(hour)}</time>
+                    <span className="learner-day-marker" aria-hidden="true" />
+                    <div>
+                      {hourClasses.map((liveClass) => (
+                        <ClassCard
+                          isHistory={!liveClass.is_upcoming}
+                          key={liveClass.id}
+                          liveClass={liveClass}
+                        />
                       ))}
-                    </ol>
-                  ) : (
-                    <p className="learner-feed-empty">
-                      Published lessons will appear here.
-                    </p>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="learner-feed-empty">
-            Enroll in a course to see its lessons in your timeline.
-          </p>
-        )}
-      </section>
-
-      <section className="learner-feed-section" aria-labelledby="history-heading">
-        <h3 id="history-heading">Past class history</h3>
-        {classHistory.length > 0 ? (
-          <ol className="learner-class-timeline">
-            {classHistory.map((liveClass) => (
-              <ClassTimelineRow
-                isHistory
-                key={liveClass.id}
-                liveClass={liveClass}
-              />
-            ))}
-          </ol>
-        ) : (
-          <p className="learner-feed-empty">Past scheduled classes will appear here.</p>
-        )}
-      </section>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
     </section>
   );
 }

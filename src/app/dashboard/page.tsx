@@ -68,30 +68,23 @@ export default async function DashboardPage() {
 
   const courseResults = await Promise.all(
     (enrollments ?? []).map(async ({ course_id }) => {
-      const [courseResult, outlineResult, liveClassesResult] = await Promise.all([
+      const [courseResult, liveClassesResult] = await Promise.all([
         supabase.rpc("get_published_course_detail", {
           p_identifier: course_id,
-        }),
-        supabase.rpc("get_published_course_outline", {
-          p_course_id: course_id,
         }),
         supabase.rpc("get_published_course_live_classes", {
           p_course_id: course_id,
         }),
       ]);
-      return { courseResult, outlineResult, liveClassesResult };
+      return { courseResult, liveClassesResult };
     }),
   );
 
-  const courseDataError = courseResults.find(
-    ({ courseResult, outlineResult }) =>
-      courseResult.error || outlineResult.error,
-  );
+  const courseDataError = courseResults.find(({ courseResult }) => courseResult.error);
   if (courseDataError) {
     console.error(
-      "Could not load learner course lessons.",
+      "Could not load learner course data.",
       courseDataError.courseResult.error?.message,
-      courseDataError.outlineResult.error?.message,
     );
     return <DashboardError />;
   }
@@ -107,14 +100,12 @@ export default async function DashboardPage() {
   }
 
   const courses: LearnerTimelineCourse[] = courseResults.flatMap(
-    ({ courseResult, outlineResult, liveClassesResult }) => {
+    ({ courseResult, liveClassesResult }) => {
       const course = courseResult.data?.[0];
       if (!course) return [];
       return [{
         id: course.id,
-        slug: course.slug,
         title: course.title,
-        lessons: outlineResult.data ?? [],
         liveClasses: liveClassesResult.error ? [] : liveClassesResult.data ?? [],
       }];
     },
@@ -132,39 +123,11 @@ export default async function DashboardPage() {
     <>
       <LearningNavigation name={name} />
       <main className="learning-page dashboard-page">
-        <div className="dashboard-content">
-          <section className="dashboard-intro">
-            <div>
-              <span className="eyebrow">MY LEARNING</span>
-              <h1>My learning</h1>
-              <p>Your course lessons and scheduled classes, all in one place.</p>
-            </div>
-            <Link className="primary-action" href="/explore">
-              Explore courses
-            </Link>
-          </section>
-
-          {liveClassErrors.length > 0 && (
-            <p className="dashboard-timeline-warning" role="alert">
-              Your lessons are available, but live-class schedules could not be
-              loaded. The site may need its latest database update.
-            </p>
-          )}
-
-          <LearnerDashboardTimeline courses={courses} />
-
-          {courses.length === 0 && (
-            <section className="dashboard-empty">
-              <h2>Your timeline starts here</h2>
-              <p>
-                Enroll in a course to see its lessons and live class schedule
-                here. You can also browse course timelines before enrolling.
-              </p>
-              <Link className="primary-action" href="/explore">
-                Browse courses
-              </Link>
-            </section>
-          )}
+        <div className="dashboard-content learner-timeline-content">
+          <LearnerDashboardTimeline
+            courses={courses}
+            scheduleUnavailable={liveClassErrors.length > 0}
+          />
         </div>
       </main>
     </>
