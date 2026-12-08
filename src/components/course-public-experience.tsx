@@ -73,6 +73,7 @@ type CoursePublicExperienceProps = {
   learnerEmail: string;
   learnerPhone: string;
   liveClasses: LiveClass[];
+  liveClassesError: boolean;
 };
 
 function liveClassTime(value: string, timeZone: string) {
@@ -192,6 +193,7 @@ export function CoursePublicExperience({
   learnerEmail,
   learnerPhone,
   liveClasses,
+  liveClassesError,
 }: CoursePublicExperienceProps) {
   const [activeTab, setActiveTab] = useState<"overview" | "curriculum" | "instructors">(
     "curriculum",
@@ -382,9 +384,15 @@ export function CoursePublicExperience({
           >
             <section className="course-public-curriculum" aria-label="Course content">
               <h2 className="course-public-section-heading">Course content</h2>
-              {liveClasses.length > 0 && (
+              {(liveClasses.length > 0 || liveClassesError) && (
                 <section className="course-public-live-classes" aria-labelledby="course-live-classes-heading">
                   <h3 id="course-live-classes-heading">Live class timeline</h3>
+                  {liveClassesError && (
+                    <p className="course-public-live-classes-error" role="alert">
+                      The live-class schedule is temporarily unavailable. Course
+                      lessons are still accessible.
+                    </p>
+                  )}
                   {upcomingClasses.length > 0 && (
                     <>
                       <h4>Upcoming</h4>

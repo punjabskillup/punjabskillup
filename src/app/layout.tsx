@@ -17,12 +17,8 @@ export const metadata: Metadata = {
     (process.env.NEXT_PUBLIC_SITE_URL || "https://YOUR-DOMAIN").replace(/\/+$/, ""),
   ),
   icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icon.png", type: "image/png", sizes: "512x512" },
-      { url: "/icon.svg", type: "image/svg+xml" },
-    ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/punjabskillup_logo.png", type: "image/png" }],
+    apple: [{ url: "/punjabskillup_logo.png", type: "image/png" }],
   },
 };
 

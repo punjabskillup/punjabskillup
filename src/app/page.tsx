@@ -36,7 +36,7 @@ const homeStructuredData = [
     "@type": "Organization",
     name: "PunjabSkillUp",
     url: absoluteUrl("/"),
-    logo: absoluteUrl("/icon.png"),
+    logo: absoluteUrl("/punjabskillup_logo.png"),
     description: homeDescription,
     // TODO: Add PunjabSkillUp's official social profile URLs here.
     sameAs: [],

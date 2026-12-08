@@ -91,8 +91,7 @@ async function CourseContent({ params }: { params: Promise<{ id: string }> }) {
     instructorsError ||
     thumbnailError ||
     enrollmentResult.error ||
-    profileResult.error ||
-    liveClassesResult.error
+    profileResult.error
   ) {
     console.error(
       "Could not load course page data.",
@@ -101,9 +100,14 @@ async function CourseContent({ params }: { params: Promise<{ id: string }> }) {
       thumbnailError,
       enrollmentResult.error?.message,
       profileResult.error?.message,
-      liveClassesResult.error?.message,
     );
     return <CourseError message="We couldn't load this course. Please refresh the page and try again." />;
+  }
+  if (liveClassesResult.error) {
+    console.error(
+      "Could not load the published course live-class timeline.",
+      liveClassesResult.error.message,
+    );
   }
 
   const profileName =
@@ -128,7 +132,8 @@ async function CourseContent({ params }: { params: Promise<{ id: string }> }) {
       learnerName={learnerName}
       learnerEmail={user?.email ?? ""}
       learnerPhone={profileResult.data?.contact_phone ?? ""}
-      liveClasses={liveClassesResult.data ?? []}
+      liveClasses={liveClassesResult.error ? [] : liveClassesResult.data ?? []}
+      liveClassesError={Boolean(liveClassesResult.error)}
     />
   );
 }

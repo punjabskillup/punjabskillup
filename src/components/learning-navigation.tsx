@@ -7,10 +7,10 @@ import { BookOpen, ChevronDown, Compass, FileText, PlayCircle } from "lucide-rea
 import { SignOutButton } from "@/components/sign-out-button";
 
 const tabs = [
-  { href: "/dashboard", label: "My learning", Icon: BookOpen },
-  { href: "/explore", label: "Explore courses", Icon: Compass },
-  { href: "/notes", label: "Notes", Icon: FileText },
-  { href: "/free-lectures", label: "Free lectures", Icon: PlayCircle },
+  { href: "/dashboard", label: "My learning", mobileLabel: "My learning", Icon: BookOpen },
+  { href: "/explore", label: "Explore courses", mobileLabel: "Explore", Icon: Compass },
+  { href: "/notes", label: "Notes", mobileLabel: "Notes", Icon: FileText },
+  { href: "/free-lectures", label: "Free lectures", mobileLabel: "Free", Icon: PlayCircle },
 ] as const;
 
 export function LearningNavigation({ name }: { name: string }) {
@@ -94,7 +94,7 @@ export function LearningNavigation({ name }: { name: string }) {
       </header>
       {!isProfileSetup && (
         <nav className="learning-mobile-tabs" aria-label="Learning">
-          {tabs.map(({ href, label, Icon }) => {
+          {tabs.map(({ href, label, mobileLabel, Icon }) => {
             const active = isActive(href);
             return (
               <Link
@@ -105,7 +105,7 @@ export function LearningNavigation({ name }: { name: string }) {
                 prefetch
               >
                 <Icon aria-hidden="true" strokeWidth={1.8} />
-                <span>{label}</span>
+                <span>{mobileLabel ?? label}</span>
               </Link>
             );
           })}
