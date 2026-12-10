@@ -65,9 +65,14 @@ export function PopularCoursesSection({
     <section className="home-section courses-section" aria-labelledby="popular-courses-heading">
       <div className="home-content">
         <Reveal>
-          <h2 className="popular-courses-heading" id="popular-courses-heading">
-            Explore courses
-          </h2>
+          <div className="home-courses-heading-row">
+            <h2 className="popular-courses-heading" id="popular-courses-heading">
+              Explore courses
+            </h2>
+            <Link className="home-courses-more" href="/explore">
+              Browse all courses
+            </Link>
+          </div>
         </Reveal>
         <Reveal>
           {courses.length ? <HomeCourseCarousel courses={courses} /> : (
@@ -75,11 +80,6 @@ export function PopularCoursesSection({
               <p>New courses are on the way. Visit the catalog for the latest updates.</p>
             </div>
           )}
-          <div className="home-courses-more">
-            <Link className="popular-sign-in-button" href="/explore">
-              Browse all courses
-            </Link>
-          </div>
         </Reveal>
       </div>
     </section>

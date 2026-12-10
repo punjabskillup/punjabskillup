@@ -6870,7 +6870,7 @@ summary:focus-visible,
 }
 
 .popular-courses-heading {
-  margin: 0 0 26px;
+  margin: 0;
   color: #111118;
   font-family: var(--font-space-grotesk), sans-serif;
   font-size: 36px;
@@ -6878,30 +6878,60 @@ summary:focus-visible,
   letter-spacing: -1.1px;
 }
 
-.home-course-carousel {
-  position: relative;
+.home-courses-heading-row {
   display: flex;
   max-width: 680px;
-  gap: 20px;
-  overflow-x: auto;
-  margin-inline: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 auto 26px;
 }
 
-.home-course-carousel::-webkit-scrollbar {
-  display: none;
+.home-courses-more {
+  flex: 0 0 auto;
+  color: #777782;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.home-courses-more:hover {
+  color: #d91a2a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.home-course-carousel-shell {
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+.home-course-carousel {
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.home-course-carousel-track {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  transition: transform 480ms ease;
+  will-change: transform;
 }
 
 .home-course-slide {
-  flex: 0 0 min(100%, 680px);
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+  flex: 0 0 100%;
+  min-width: 0;
 }
 
 .home-course-slide .catalog-course-card {
   height: 100%;
+  border: 1px solid #e3e3e6;
+  border-radius: 36px;
+  padding: 22px 22px 28px;
+  box-shadow: 0 16px 40px rgba(17, 17, 24, 0.09);
 }
 
 .home-course-carousel-dots {
@@ -6928,6 +6958,12 @@ summary:focus-visible,
   background: #d91a2a;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .home-course-carousel-track {
+    transition: none;
+  }
+}
+
 .home-courses-empty {
   display: flex;
   min-height: 180px;
@@ -6946,12 +6982,6 @@ summary:focus-visible,
   margin: 0;
   color: #5a5a66;
   font-size: 15px;
-}
-
-.home-courses-more {
-  display: flex;
-  justify-content: center;
-  margin-top: 24px;
 }
 
 .popular-course-lock {
@@ -7473,9 +7503,13 @@ summary:focus-visible,
   }
 
   .popular-courses-heading {
-    margin-bottom: 18px;
+    margin-bottom: 0;
     font-size: 26px;
     letter-spacing: -0.6px;
+  }
+
+  .home-courses-heading-row {
+    margin-bottom: 18px;
   }
 
   .popular-course-lock,

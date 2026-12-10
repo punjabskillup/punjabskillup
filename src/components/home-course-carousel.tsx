@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type UIEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { CatalogCourseCard } from "@/components/catalog-course-card";
 import type { PublishedCourseCatalogEntry } from "@/lib/catalog";
 
@@ -9,50 +9,88 @@ type HomeCourse = {
   thumbnailUrl: string | null;
 };
 
+const AUTOPLAY_INTERVAL_MS = 5000;
+
 export function HomeCourseCarousel({ courses }: { courses: HomeCourse[] }) {
-  const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const pointerStartX = useRef<number | null>(null);
+  const suppressClick = useRef(false);
 
-  function updateActiveSlide(event: UIEvent<HTMLDivElement>) {
-    const track = event.currentTarget;
-    const slides = Array.from(track.children) as HTMLElement[];
-    let closestIndex = 0;
-    let closestDistance = Number.POSITIVE_INFINITY;
+  useEffect(() => {
+    if (
+      courses.length < 2 ||
+      paused ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveIndex((index) => (index + 1) % courses.length);
+    }, AUTOPLAY_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [courses.length, paused]);
 
-    slides.forEach((slide, index) => {
-      const distance = Math.abs(slide.offsetLeft - track.scrollLeft);
-      if (distance < closestDistance) {
-        closestDistance = distance;
-        closestIndex = index;
-      }
-    });
-
-    setActiveIndex(closestIndex);
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    pointerStartX.current = event.clientX;
   }
 
-  function goToSlide(index: number) {
-    const track = trackRef.current;
-    const slide = track?.children[index] as HTMLElement | undefined;
-    if (!track || !slide) return;
-    track.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
-    setActiveIndex(index);
+  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
+    if (pointerStartX.current === null) return;
+    const delta = event.clientX - pointerStartX.current;
+    pointerStartX.current = null;
+    if (Math.abs(delta) < 45 || courses.length < 2) return;
+
+    suppressClick.current = true;
+    setActiveIndex((index) =>
+      delta < 0
+        ? (index + 1) % courses.length
+        : (index - 1 + courses.length) % courses.length,
+    );
+    window.setTimeout(() => {
+      suppressClick.current = false;
+    }, 350);
   }
 
   return (
-    <>
+    <div
+      className="home-course-carousel-shell"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setPaused(false);
+        }
+      }}
+    >
       <div
         className="home-course-carousel"
-        ref={trackRef}
-        onScroll={updateActiveSlide}
         role="region"
         aria-roledescription="carousel"
         aria-label="Featured courses"
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => {
+          pointerStartX.current = null;
+        }}
+        onClickCapture={(event) => {
+          if (!suppressClick.current) return;
+          event.preventDefault();
+          event.stopPropagation();
+          suppressClick.current = false;
+        }}
       >
-        {courses.map(({ course, thumbnailUrl }) => (
-          <div className="home-course-slide" key={course.id}>
-            <CatalogCourseCard course={course} thumbnailUrl={thumbnailUrl} />
-          </div>
-        ))}
+        <div
+          className="home-course-carousel-track"
+          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+        >
+          {courses.map(({ course, thumbnailUrl }) => (
+            <div className="home-course-slide" key={course.id}>
+              <CatalogCourseCard course={course} thumbnailUrl={thumbnailUrl} />
+            </div>
+          ))}
+        </div>
       </div>
       {courses.length > 1 && (
         <div className="home-course-carousel-dots" aria-label="Choose a course">
@@ -62,12 +100,12 @@ export function HomeCourseCarousel({ courses }: { courses: HomeCourse[] }) {
               aria-current={activeIndex === index ? "true" : undefined}
               className={activeIndex === index ? "is-active" : ""}
               key={course.id}
-              onClick={() => goToSlide(index)}
+              onClick={() => setActiveIndex(index)}
               type="button"
             />
           ))}
         </div>
       )}
-    </>
+    </div>
   );
 }
