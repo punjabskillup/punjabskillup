@@ -1265,6 +1265,7 @@ export function CourseEditor({
                   </button>
                 </form>
                 <CourseThumbnailMediaField
+                  key={course.id}
                   courseId={course.id}
                   initialPreviewUrl={thumbnailUrl}
                   onThumbnailChanged={(path) => setCourse((current) => ({ ...current, thumbnail_path: path }))}

@@ -87,13 +87,13 @@ export default async function Home() {
         <Navbar />
         <Hero />
       </div>
-      <BenefitsSection />
       <PopularCoursesSection
         courses={courses.map((course, index) => ({
           course,
           thumbnailUrl: thumbnailUrls[index] || null,
         }))}
       />
+      <BenefitsSection />
       <StudySmarterSection />
       <TeachBand />
       <PublicFooter />

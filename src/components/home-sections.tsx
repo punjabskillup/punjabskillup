@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
-import { CatalogCourseCard } from "@/components/catalog-course-card";
+import { HomeCourseCarousel } from "@/components/home-course-carousel";
 import type { PublishedCourseCatalogEntry } from "@/lib/catalog";
 
 const benefits = [
@@ -70,17 +70,7 @@ export function PopularCoursesSection({
           </h2>
         </Reveal>
         <Reveal>
-          {courses.length ? (
-            <div className="catalog-course-grid home-course-grid">
-              {courses.map(({ course, thumbnailUrl }) => (
-                <CatalogCourseCard
-                  key={course.id}
-                  course={course}
-                  thumbnailUrl={thumbnailUrl}
-                />
-              ))}
-            </div>
-          ) : (
+          {courses.length ? <HomeCourseCarousel courses={courses} /> : (
             <div className="home-courses-empty">
               <p>New courses are on the way. Visit the catalog for the latest updates.</p>
             </div>
