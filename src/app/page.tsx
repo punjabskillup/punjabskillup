@@ -7,6 +7,7 @@ import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
 import {
   BenefitsSection,
+  HomeSocialSection,
   PopularCoursesSection,
   StudySmarterSection,
   TeachBand,
@@ -87,6 +88,13 @@ export default async function Home() {
         <Navbar />
         <Hero />
       </div>
+      <HomeSocialSection
+        links={{
+          instagram: "https://instagram.com/punjabskillup",
+          youtube: "https://youtube.com/@punjabskillup",
+          linkedin: "https://linkedin.com/company/punjabskillup",
+        }}
+      />
       <PopularCoursesSection
         courses={courses.map((course, index) => ({
           course,

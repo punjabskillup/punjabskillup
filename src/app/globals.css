@@ -6785,6 +6785,54 @@ summary:focus-visible,
   padding: 72px 0;
 }
 
+.home-social-section {
+  border-bottom: 1px solid #ececf0;
+  padding: 18px 0;
+}
+
+.home-social-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.home-social-inner h2 {
+  margin: 0;
+  color: #777782;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.home-social-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-social-link {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #e5e5e9;
+  border-radius: 50%;
+  color: #565660;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+a.home-social-link:hover,
+a.home-social-link:focus-visible {
+  border-color: #d91a2a;
+  background: #fff7f8;
+  color: #d91a2a;
+}
+
+.home-social-link svg {
+  width: 17px;
+  height: 17px;
+}
+
 .benefits-section {
   padding-top: 72px;
   padding-bottom: 72px;

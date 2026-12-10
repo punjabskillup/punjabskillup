@@ -53,6 +53,71 @@ export function BenefitsSection() {
   );
 }
 
+export function HomeSocialSection({
+  links = {},
+}: {
+  links?: { instagram?: string; youtube?: string; linkedin?: string };
+}) {
+  const profiles = [
+    { name: "Instagram", platform: "instagram", href: links.instagram },
+    { name: "YouTube", platform: "youtube", href: links.youtube },
+    { name: "LinkedIn", platform: "linkedin", href: links.linkedin },
+  ];
+
+  return (
+    <section className="home-social-section" aria-label="Social media">
+      <div className="home-content home-social-inner">
+        <h2>Follow us</h2>
+        <div className="home-social-links">
+          {profiles.map(({ name, platform, href }) =>
+            href ? (
+              <a
+                aria-label={name}
+                className="home-social-link"
+                href={href}
+                key={name}
+                rel="noreferrer"
+                target="_blank"
+              >
+                <SocialGlyph platform={platform} />
+              </a>
+            ) : (
+              <span aria-label={`${name} profile link not set`} className="home-social-link" key={name}>
+                <SocialGlyph platform={platform} />
+              </span>
+            ),
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SocialGlyph({ platform }: { platform: string }) {
+  if (platform === "instagram") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  if (platform === "youtube") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8Z" />
+        <path fill="#fff" d="m9.6 15.5 6.2-3.5-6.2-3.5v7Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM8.1 18.65H5.15V9.1H8.1v9.55ZM6.63 7.8a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42Zm12.02 10.85H15.7V14c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.73H9.41V9.1h2.83v1.3h.04c.39-.74 1.36-1.52 2.8-1.52 2.99 0 3.57 1.97 3.57 4.53v5.24Z" />
+    </svg>
+  );
+}
+
 export function PopularCoursesSection({
   courses,
 }: {
