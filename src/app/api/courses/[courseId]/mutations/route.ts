@@ -29,6 +29,18 @@ function databaseErrorResponse(
   operation: string,
 ) {
   console.error(`Course ${operation} failed.`, error.message);
+  if (error.message.includes("Complete course details, thumbnail, price, and three published lessons")) {
+    return errorResponse(
+      "Before publishing, add a description, upload a thumbnail, and publish at least three lessons.",
+      400,
+    );
+  }
+  if (["PGRST204", "PGRST202", "42703"].includes(error.code ?? "")) {
+    return errorResponse(
+      "Course database fields are missing. Apply the latest PunjabSkillUp migrations, then retry.",
+      503,
+    );
+  }
   const status =
     error.code === "42501"
       ? 403

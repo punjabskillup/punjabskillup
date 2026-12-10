@@ -1262,7 +1262,7 @@ export function CourseEditor({
                     </div>
                   )}
                   <button className="course-editor-save" type="submit" disabled={busy}>
-                    <Save aria-hidden="true" /> {busy ? "Saving..." : "Save details"}
+                    <Save aria-hidden="true" /> {busy ? "Saving changes…" : "Save changes"}
                   </button>
                 </form>
                 <CourseThumbnailMediaField
@@ -1370,8 +1370,8 @@ export function CourseEditor({
 
         {notice && (
           <p
-            className={`course-editor-feedback${notice.includes("could") || notice.includes("required") ? " is-error" : ""}`}
-            role="status"
+            className={`course-editor-feedback${/could not|couldn't|required|permission|not valid|missing|failed/i.test(notice) ? " is-error" : ""}`}
+            role={/could not|couldn't|required|permission|not valid|missing|failed/i.test(notice) ? "alert" : "status"}
           >
             {notice}
           </p>

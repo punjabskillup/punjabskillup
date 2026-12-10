@@ -1,6 +1,9 @@
 import "server-only";
 
-import { MAX_THUMBNAIL_BYTES } from "@/lib/admin/thumbnail-constants";
+import {
+  MAX_THUMBNAIL_BYTES,
+  MAX_THUMBNAIL_PIXELS,
+} from "@/lib/admin/thumbnail-constants";
 
 export class InvalidThumbnailError extends Error {
   constructor() {
@@ -50,14 +53,21 @@ export async function processThumbnail(file: File) {
   }
 
   const input = Buffer.from(await file.arrayBuffer());
-  if (!getThumbnailFormat(input)) {
+  const format = getThumbnailFormat(input);
+  if (!format) {
     throw new InvalidThumbnailError();
+  }
+
+  // The browser uploader already resizes and re-encodes images to WebP.
+  // Store that sanitized output directly so uploads don't depend on server Sharp binaries.
+  if (format === "webp" && file.type === "image/webp") {
+    return input;
   }
 
   const sharp = (await import("sharp")).default;
   return sharp(input, {
     failOn: "error",
-    limitInputPixels: 40_000_000,
+    limitInputPixels: MAX_THUMBNAIL_PIXELS,
   })
     .rotate()
     .resize(1280, 720, { fit: "cover", position: "attention" })

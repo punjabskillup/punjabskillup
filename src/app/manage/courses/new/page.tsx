@@ -45,7 +45,15 @@ async function NewCourseContent({
       </header>
       {params.error && (
         <p className="manage-message" role="alert">
-          Course could not be saved. Check the fields and try again.
+          {params.error === "invalid"
+            ? "Please check the title, price, duration, medium, and batch date fields."
+            : params.error === "readiness"
+              ? "Before publishing, add a description, upload a thumbnail, and publish at least three lessons."
+            : params.error === "migration"
+              ? "Course details could not be saved because the course catalog migration is missing. Apply the latest PunjabSkillUp migrations, then retry."
+              : params.error === "permission"
+                ? "Your admin permission could not create this course. Refresh and sign in again."
+                : "The course could not be saved. Please try again."}
         </p>
       )}
       <form action={createCourseAction} className="manage-form">

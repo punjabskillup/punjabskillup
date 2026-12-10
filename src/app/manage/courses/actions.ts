@@ -7,7 +7,7 @@ import {
   InvalidThumbnailError,
   processThumbnail,
 } from "@/lib/admin/thumbnail";
-import { MAX_THUMBNAIL_BYTES } from "@/lib/admin/thumbnail-constants";
+import { MAX_STORED_THUMBNAIL_BYTES } from "@/lib/admin/thumbnail-constants";
 import { requireCourseAccess } from "@/lib/courses/access";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { revalidateCourseViews } from "@/lib/courses/revalidate";
@@ -30,7 +30,7 @@ const courseFieldsSchema = z.object({
 const uploadSchema = z.object({
   courseId: courseIdSchema,
   file: z.instanceof(File).refine(
-    (file) => file.size > 0 && file.size <= MAX_THUMBNAIL_BYTES,
+    (file) => file.size > 0 && file.size <= MAX_STORED_THUMBNAIL_BYTES,
   ),
 });
 
@@ -83,6 +83,21 @@ async function canPerformAdminAction(
   return consumeAdminRateLimit(supabase, "admin-actions");
 }
 
+function courseSaveErrorCode(error: { code?: string; message?: string } | null, hasData: boolean) {
+  if (error?.message?.includes("Complete course details, thumbnail, price, and three published lessons")) {
+    return "readiness";
+  }
+  if (error?.code === "PGRST204" || error?.code === "42703" || error?.code === "PGRST202") {
+    return "migration";
+  }
+  if (error?.code === "42501") return "permission";
+  if (error?.code === "23514" || error?.code === "22007" || error?.code === "22P02") {
+    return "invalid";
+  }
+  if (!hasData) return "permission";
+  return "save";
+}
+
 export async function createCourseAction(formData: FormData) {
   const { supabase } = await requireAdmin();
   if (!(await canPerformAdminAction(supabase))) {
@@ -112,7 +127,7 @@ export async function createCourseAction(formData: FormData) {
 
   if (error || !data) {
     console.error("Admin course creation failed.", error?.message);
-    redirect("/manage/courses/new?error=save");
+    redirect(`/manage/courses/new?error=${courseSaveErrorCode(error, Boolean(data))}`);
   }
 
   revalidateCourseViews(data.id);
@@ -170,7 +185,7 @@ export async function updateCourseAction(formData: FormData) {
 
   if (error || !data) {
     console.error("Admin course update failed.", error?.message);
-    redirect(`/manage/courses/${courseId.data}?error=save`);
+    redirect(`/manage/courses/${courseId.data}?error=${courseSaveErrorCode(error, Boolean(data))}`);
   }
 
   revalidateCourseViews(courseId.data, currentCourse.slug);

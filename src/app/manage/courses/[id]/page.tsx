@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { CourseThumbnailMediaField } from "@/components/course-thumbnail-media-field";
+import { ManageSubmitButton } from "@/components/manage-submit-button";
 import { ManagePage } from "@/components/manage-page";
 import { updateCourseAction, deleteCourseAction } from "@/app/manage/courses/actions";
 import { createSignedThumbnailUrls } from "@/lib/catalog";
@@ -80,7 +81,15 @@ async function EditCourseContent({
 
       {query.error && (
         <p className="manage-message" role="alert">
-          The change could not be completed. Check the fields and try again.
+          {query.error === "invalid"
+            ? "Please check the title, price, duration, medium, and batch date fields."
+            : query.error === "readiness"
+              ? "Before publishing, add a description, upload a thumbnail, and publish at least three lessons."
+            : query.error === "migration"
+              ? "Course details could not be saved because the course catalog migration is missing. Apply the latest PunjabSkillUp migrations, then retry."
+              : query.error === "permission"
+                ? "Your admin permission could not save this course. Refresh and sign in again."
+                : "The course could not be saved. Please try again."}
         </p>
       )}
       {query.saved && (
@@ -157,9 +166,7 @@ async function EditCourseContent({
           />
           <span>Published</span>
         </label>
-        <button className="manage-primary-button" type="submit">
-          Save course
-        </button>
+        <ManageSubmitButton label="Save changes" pendingLabel="Saving changes…" />
       </form>
 
       <form action={deleteCourseAction} className="manage-delete-form">

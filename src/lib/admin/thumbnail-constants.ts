@@ -1,1 +1,3 @@
 export const MAX_THUMBNAIL_BYTES = 8 * 1024 * 1024;
+export const MAX_STORED_THUMBNAIL_BYTES = 5 * 1024 * 1024;
+export const MAX_THUMBNAIL_PIXELS = 40_000_000;
