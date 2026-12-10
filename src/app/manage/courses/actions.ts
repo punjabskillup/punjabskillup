@@ -1,7 +1,6 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { consumeAdminRateLimit } from "@/lib/admin/rate-limit";
 import {
@@ -11,18 +10,15 @@ import {
 import { MAX_THUMBNAIL_BYTES } from "@/lib/admin/thumbnail-constants";
 import { requireCourseAccess } from "@/lib/courses/access";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { revalidateCourseViews } from "@/lib/courses/revalidate";
 
 const courseIdSchema = z.string().uuid();
-const thumbnailUrlSchema = z
-  .string()
-  .trim()
-  .max(2048)
-  .url()
-  .refine((value) => ["http:", "https:"].includes(new URL(value).protocol));
 const courseFieldsSchema = z.object({
   title: z.string().trim().min(1).max(120),
   description: z.string().trim().max(2000),
-  thumbnailUrl: z.union([thumbnailUrlSchema, z.null()]),
+  durationLabel: z.string().trim().max(100),
+  medium: z.string().trim().max(60),
+  batchStartDate: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]),
   priceInr: z
     .string()
     .regex(/^\d+$/)
@@ -42,6 +38,7 @@ type ThumbnailActionResult = {
   success: boolean;
   message: string;
   thumbnailPath?: string;
+  previewUrl?: string | null;
 };
 
 function getString(formData: FormData, key: string) {
@@ -53,7 +50,9 @@ function parseCourseForm(formData: FormData) {
   return courseFieldsSchema.safeParse({
     title: getString(formData, "title"),
     description: getString(formData, "description"),
-    thumbnailUrl: getString(formData, "thumbnail_url").trim() || null,
+    durationLabel: getString(formData, "duration_label"),
+    medium: getString(formData, "medium"),
+    batchStartDate: getString(formData, "batch_start_date"),
     priceInr: getString(formData, "price_inr"),
     isPublished: formData.get("is_published") === "on",
   });
@@ -101,7 +100,10 @@ export async function createCourseAction(formData: FormData) {
       slug: makeSlug(parsed.data.title),
       title: parsed.data.title,
       description: parsed.data.description,
-      thumbnail_url: parsed.data.thumbnailUrl,
+      duration_label: parsed.data.durationLabel || null,
+      medium: parsed.data.medium || null,
+      batch_start_date: parsed.data.batchStartDate || null,
+      thumbnail_url: null,
       price_inr: parsed.data.priceInr,
       is_published: parsed.data.isPublished,
     })
@@ -113,7 +115,7 @@ export async function createCourseAction(formData: FormData) {
     redirect("/manage/courses/new?error=save");
   }
 
-  revalidatePath("/explore");
+  revalidateCourseViews(data.id);
   redirect(`/manage/courses/${data.id}`);
 }
 
@@ -135,7 +137,7 @@ export async function updateCourseAction(formData: FormData) {
 
   const { data: currentCourse, error: currentCourseError } = await supabase
     .from("courses")
-    .select("thumbnail_path")
+    .select("thumbnail_path,slug")
     .eq("id", courseId.data)
     .maybeSingle();
 
@@ -146,11 +148,7 @@ export async function updateCourseAction(formData: FormData) {
     );
     redirect(`/manage/courses/${courseId.data}?error=save`);
   }
-  if (
-    parsed.data.thumbnailUrl &&
-    currentCourse.thumbnail_path &&
-    !isOwnedThumbnailPath(courseId.data, currentCourse.thumbnail_path)
-  ) {
+  if (currentCourse.thumbnail_path && !isOwnedThumbnailPath(courseId.data, currentCourse.thumbnail_path)) {
     redirect(`/manage/courses/${courseId.data}?error=invalid`);
   }
 
@@ -159,8 +157,10 @@ export async function updateCourseAction(formData: FormData) {
     .update({
       title: parsed.data.title,
       description: parsed.data.description,
-      thumbnail_url: parsed.data.thumbnailUrl,
-      ...(parsed.data.thumbnailUrl ? { thumbnail_path: null } : {}),
+      duration_label: parsed.data.durationLabel || null,
+      medium: parsed.data.medium || null,
+      batch_start_date: parsed.data.batchStartDate || null,
+      thumbnail_url: null,
       price_inr: parsed.data.priceInr,
       is_published: parsed.data.isPublished,
     })
@@ -173,27 +173,8 @@ export async function updateCourseAction(formData: FormData) {
     redirect(`/manage/courses/${courseId.data}?error=save`);
   }
 
-  let thumbnailCleanupFailed = false;
-  if (parsed.data.thumbnailUrl && currentCourse.thumbnail_path) {
-    const { error: cleanupError } = await supabase.storage
-      .from("course-thumbnails")
-      .remove([currentCourse.thumbnail_path]);
-    if (cleanupError) {
-      console.error(
-        "Previous course thumbnail cleanup failed.",
-        cleanupError.message,
-      );
-      thumbnailCleanupFailed = true;
-    }
-  }
-
-  revalidatePath("/explore");
-  revalidatePath(`/courses/${courseId.data}`);
-  redirect(
-    `/manage/courses/${courseId.data}?saved=1${
-      thumbnailCleanupFailed ? "&cleanup=1" : ""
-    }`,
-  );
+  revalidateCourseViews(courseId.data, currentCourse.slug);
+  redirect(`/manage/courses/${courseId.data}?saved=1`);
 }
 
 export async function deleteCourseAction(formData: FormData) {
@@ -209,7 +190,7 @@ export async function deleteCourseAction(formData: FormData) {
 
   const { data: course, error: lookupError } = await supabase
     .from("courses")
-    .select("thumbnail_path")
+    .select("thumbnail_path,slug")
     .eq("id", courseId.data)
     .maybeSingle();
 
@@ -245,7 +226,7 @@ export async function deleteCourseAction(formData: FormData) {
     }
   }
 
-  revalidatePath("/explore");
+  revalidateCourseViews(courseId.data, course.slug);
   redirect(cleanupFailed ? "/manage/courses?notice=cleanup" : "/manage/courses");
 }
 
@@ -259,7 +240,7 @@ export async function uploadCourseThumbnailAction(
   if (!parsed.success) {
     return {
       success: false,
-      message: "Choose a JPEG, PNG, or WebP image up to 3 MB.",
+      message: "Choose a JPEG, PNG, or WebP image up to 8 MB.",
     };
   }
 
@@ -290,7 +271,7 @@ export async function uploadCourseThumbnailAction(
 
   const { data: course, error: lookupError } = await supabase
     .from("courses")
-    .select("thumbnail_path")
+    .select("thumbnail_path,slug")
     .eq("id", courseId)
     .maybeSingle();
 
@@ -312,7 +293,7 @@ export async function uploadCourseThumbnailAction(
     if (error instanceof InvalidThumbnailError) {
       return {
         success: false,
-        message: "Choose a valid JPEG, PNG, or WebP image up to 3 MB.",
+        message: "Choose a valid JPEG, PNG, or WebP image up to 8 MB.",
       };
     }
     console.error("Admin thumbnail processing failed.", error);
@@ -333,8 +314,25 @@ export async function uploadCourseThumbnailAction(
     });
 
   if (uploadError) {
-    console.error("Admin thumbnail storage upload failed.", uploadError);
-    return { success: false, message: "Thumbnail upload failed." };
+    const storageFailure = uploadError as typeof uploadError & {
+      statusCode?: string | number;
+    };
+    const statusCode = String(storageFailure.statusCode ?? "");
+    console.error("Course thumbnail storage upload failed.", {
+      message: uploadError.message,
+      statusCode,
+      error: uploadError.name,
+    });
+    if (statusCode === "404") {
+      return { success: false, message: "Thumbnail storage is not set up yet. Apply the latest database migrations." };
+    }
+    if (statusCode === "403" || statusCode === "401") {
+      return { success: false, message: "Storage rejected this upload. Check the course thumbnail bucket permissions." };
+    }
+    if (statusCode === "413") {
+      return { success: false, message: "The optimized image exceeds the storage limit. Try a smaller image." };
+    }
+    return { success: false, message: "Thumbnail storage failed. Check the course-thumbnails bucket and its access policies." };
   }
 
   const { data: updatedCourse, error: updateError } = await supabase
@@ -345,12 +343,12 @@ export async function uploadCourseThumbnailAction(
     .maybeSingle();
 
   if (updateError || !updatedCourse) {
-    console.error("Admin thumbnail path update failed.", updateError?.message);
+    console.error("Course thumbnail path update failed.", updateError?.message);
     const { error: cleanupError } = await supabase.storage
       .from("course-thumbnails")
       .remove([newPath]);
     if (cleanupError) {
-      console.error("Admin failed-thumbnail cleanup failed.", cleanupError.message);
+      console.error("Failed-thumbnail cleanup failed.", cleanupError.message);
     }
     return { success: false, message: "Thumbnail upload failed." };
   }
@@ -361,46 +359,71 @@ export async function uploadCourseThumbnailAction(
       .remove([course.thumbnail_path]);
     if (removeError) {
       console.error("Previous thumbnail cleanup failed.", removeError.message);
-      revalidatePath("/explore");
-      revalidatePath(`/courses/${courseId}`);
+      revalidateCourseViews(courseId, course.slug);
       return {
         success: true,
         message: "Thumbnail updated. Previous image cleanup is pending.",
         thumbnailPath: newPath,
+        previewUrl: await getThumbnailPreviewUrl(supabase, newPath),
       };
     }
   }
 
-  revalidatePath("/explore");
-  revalidatePath(`/courses/${courseId}`);
-  return { success: true, message: "Thumbnail updated.", thumbnailPath: newPath };
+  revalidateCourseViews(courseId, course.slug);
+  return {
+    success: true,
+    message: "Thumbnail updated.",
+    thumbnailPath: newPath,
+    previewUrl: await getThumbnailPreviewUrl(supabase, newPath),
+  };
+}
+
+async function getThumbnailPreviewUrl(
+  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
+  path: string,
+) {
+  const { data, error } = await supabase.storage
+    .from("course-thumbnails")
+    .createSignedUrl(path, 3600);
+  if (error) {
+    console.error("Uploaded thumbnail preview URL creation failed.", error.message);
+    return null;
+  }
+  return data.signedUrl;
 }
 
 export async function removeCourseThumbnailAction(
   courseIdValue: string,
 ): Promise<ThumbnailActionResult> {
-  const { supabase } = await requireAdmin();
-  if (!(await canPerformAdminAction(supabase))) {
-    return { success: false, message: "Request limit reached. Try again shortly." };
-  }
-
   const parsedId = courseIdSchema.safeParse(courseIdValue);
   if (!parsedId.success) {
     return { success: false, message: "Thumbnail removal failed." };
   }
 
   const courseId = parsedId.data;
+  const access = await requireCourseAccess(courseId, ["owner", "instructor", "admin"]);
+  if (!access.access) {
+    if (access.response.status === 503) {
+      return { success: false, message: "Unable to verify your course access." };
+    }
+    return { success: false, message: "Course owner or instructor access is required." };
+  }
+  const { supabase, role } = access.access;
+  if (role === "admin" && !(await canPerformAdminAction(supabase))) {
+    return { success: false, message: "Request limit reached. Try again shortly." };
+  }
+
   const { data: course, error: lookupError } = await supabase
     .from("courses")
-    .select("thumbnail_path,thumbnail_url")
+    .select("thumbnail_path,slug")
     .eq("id", courseId)
     .maybeSingle();
 
   if (lookupError || !course) {
-    console.error("Admin thumbnail removal lookup failed.", lookupError?.message);
+    console.error("Course thumbnail removal lookup failed.", lookupError?.message);
     return { success: false, message: "Thumbnail removal failed." };
   }
-  if (!course.thumbnail_path && !course.thumbnail_url) {
+  if (!course.thumbnail_path) {
     return { success: true, message: "No thumbnail is set." };
   }
   if (
@@ -418,7 +441,7 @@ export async function removeCourseThumbnailAction(
     .maybeSingle();
 
   if (updateError || !updatedCourse) {
-    console.error("Admin thumbnail path removal failed.", updateError?.message);
+    console.error("Course thumbnail path removal failed.", updateError?.message);
     return { success: false, message: "Thumbnail removal failed." };
   }
 
@@ -430,13 +453,12 @@ export async function removeCourseThumbnailAction(
       ).error
     : null;
 
-  revalidatePath("/explore");
-  revalidatePath(`/courses/${courseId}`);
+  revalidateCourseViews(courseId, course.slug);
 
   if (removeError) {
-    console.error("Admin thumbnail storage removal failed.", removeError.message);
+    console.error("Course thumbnail storage removal failed.", removeError.message);
     return {
-      success: false,
+      success: true,
       message: "Thumbnail removed from the course. File cleanup is pending.",
     };
   }

@@ -59,7 +59,6 @@ export function PopularCoursesSection({
   courses: {
     course: PublishedCourseCatalogEntry;
     thumbnailUrl: string | null;
-    priceLabel: string;
   }[];
 }) {
   return (
@@ -73,12 +72,11 @@ export function PopularCoursesSection({
         <Reveal>
           {courses.length ? (
             <div className="catalog-course-grid home-course-grid">
-              {courses.map(({ course, thumbnailUrl, priceLabel }) => (
+              {courses.map(({ course, thumbnailUrl }) => (
                 <CatalogCourseCard
                   key={course.id}
                   course={course}
                   thumbnailUrl={thumbnailUrl}
-                  priceLabel={priceLabel}
                 />
               ))}
             </div>

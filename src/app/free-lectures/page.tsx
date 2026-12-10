@@ -87,7 +87,7 @@ export default async function FreeLecturesPage() {
                 key={lecture.id}
               >
                 <CatalogThumbnail
-                  src={lecture.thumbnail_url || urls[index] || null}
+                  src={urls[index] || null}
                   title={lecture.course_title}
                   className="free-lecture-thumbnail"
                 />

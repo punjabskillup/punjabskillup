@@ -95,12 +95,11 @@ export async function POST(request: NextRequest) {
       slug: makeSlug(parsed.data.title),
       title: parsed.data.title,
       description: parsed.data.description,
-      thumbnail_url: parsed.data.thumbnail_url ?? null,
       price_inr: parsed.data.price_inr,
       is_published: false,
       created_by: user.id,
     })
-    .select("id,slug,title,description,thumbnail_url,price_inr,is_published,workflow_status,created_by")
+    .select("id,slug,title,description,price_inr,is_published,workflow_status,created_by")
     .single();
 
   if (error || !course) {

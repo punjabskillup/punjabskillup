@@ -7,9 +7,10 @@ type CourseCardProps = {
   course: CourseWithLectures;
   href?: string;
   compact?: boolean;
+  thumbnailUrl?: string | null;
 };
 
-export function CourseCard({ course, href, compact = false }: CourseCardProps) {
+export function CourseCard({ course, href, compact = false, thumbnailUrl = null }: CourseCardProps) {
   const courseHref = href ?? `/courses/${course.id}`;
 
   return (
@@ -17,12 +18,12 @@ export function CourseCard({ course, href, compact = false }: CourseCardProps) {
       <Link className="course-card-link" href={courseHref}>
         <div className="course-card-art">
           <div
-            className={`course-thumbnail${course.thumbnail_url ? " has-thumbnail" : ""}`}
+            className={`course-thumbnail${thumbnailUrl ? " has-thumbnail" : ""}`}
           >
-            {course.thumbnail_url ? (
+            {thumbnailUrl ? (
               <Image
                 className="course-thumbnail-image"
-                src={course.thumbnail_url}
+                src={thumbnailUrl}
                 alt=""
                 fill
                 sizes="(max-width: 680px) 100vw, (max-width: 1024px) 50vw, 33vw"

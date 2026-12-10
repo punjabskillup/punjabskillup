@@ -10,6 +10,7 @@ import {
   type CourseMutation,
 } from "@/lib/courses/mutations";
 import { getBunnyVideoId, getYouTubeVideoId } from "@/lib/courses";
+import { revalidateCourseViews } from "@/lib/courses/revalidate";
 
 const courseIdSchema = z.string().uuid();
 
@@ -268,13 +269,18 @@ async function mutateCourse(
 
   if (mutation.type === "course.update") {
     const updates = {
+      thumbnail_url: null,
       ...(mutation.title === undefined ? {} : { title: mutation.title }),
       ...(mutation.description === undefined
         ? {}
         : { description: mutation.description }),
-      ...(mutation.thumbnail_url === undefined
+      ...(mutation.duration_label === undefined
         ? {}
-        : { thumbnail_url: mutation.thumbnail_url }),
+        : { duration_label: mutation.duration_label }),
+      ...(mutation.medium === undefined ? {} : { medium: mutation.medium }),
+      ...(mutation.batch_start_date === undefined
+        ? {}
+        : { batch_start_date: mutation.batch_start_date }),
       ...(mutation.price_inr === undefined
         ? {}
         : { price_inr: mutation.price_inr }),
@@ -283,10 +289,11 @@ async function mutateCourse(
       .from("courses")
       .update(updates)
       .eq("id", courseId.data)
-      .select("id,slug,title,description,thumbnail_url,price_inr,is_published,workflow_status")
+      .select("id,slug,title,description,price_inr,is_published,workflow_status,duration_label,medium,batch_start_date")
       .maybeSingle();
     if (error) return databaseErrorResponse(error, "course update");
     if (!data) return errorResponse("Course not found.", 404);
+    revalidateCourseViews(data.id, data.slug);
     return NextResponse.json(data);
   }
 

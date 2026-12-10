@@ -8,7 +8,6 @@ import {
   createSignedThumbnailUrls,
   type PublishedCourseCatalogEntry,
 } from "@/lib/catalog";
-import { formatCoursePrice } from "@/lib/courses";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -90,8 +89,7 @@ export default async function ExplorePage() {
               <CatalogCourseCard
                 key={course.id}
                 course={course}
-                thumbnailUrl={course.thumbnail_url || urls[index] || null}
-                priceLabel={formatCoursePrice(course.price_inr)}
+                thumbnailUrl={urls[index] || null}
               />
             ))}
           </div>

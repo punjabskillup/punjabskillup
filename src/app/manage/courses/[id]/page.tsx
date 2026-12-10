@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { CourseThumbnailUrlField } from "@/components/course-thumbnail-url-field";
+import { CourseThumbnailMediaField } from "@/components/course-thumbnail-media-field";
 import { ManagePage } from "@/components/manage-page";
 import { updateCourseAction, deleteCourseAction } from "@/app/manage/courses/actions";
 import { createSignedThumbnailUrls } from "@/lib/catalog";
@@ -43,7 +43,7 @@ async function EditCourseContent({
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const { data: course, error } = await supabase
     .from("courses")
-    .select("id,slug,title,description,price_inr,is_published,thumbnail_path,thumbnail_url")
+    .select("id,slug,title,description,price_inr,is_published,thumbnail_path,duration_label,medium,batch_start_date")
     .eq("id", id)
     .maybeSingle();
 
@@ -89,21 +89,23 @@ async function EditCourseContent({
         </p>
       )}
 
+      <CourseThumbnailMediaField
+        key={course.thumbnail_path ?? "no-thumbnail"}
+        courseId={course.id}
+        initialPreviewUrl={urls[0] ?? null}
+      />
+      {thumbnailError && course.thumbnail_path && (
+        <p className="manage-message" role="status">
+          The current uploaded thumbnail could not be previewed. You can upload a replacement image.
+        </p>
+      )}
+
       <form
         action={updateCourseAction}
         className="manage-form"
-        key={`${course.thumbnail_path ?? ""}:${course.thumbnail_url ?? ""}`}
+        key={course.id}
       >
         <input name="course_id" type="hidden" value={course.id} />
-        <CourseThumbnailUrlField
-          value={course.thumbnail_url ?? ""}
-          fallbackImageUrl={urls[0] ?? null}
-        />
-        {thumbnailError && !course.thumbnail_url && (
-          <p className="manage-message" role="status">
-            The current uploaded thumbnail could not be previewed. You can still replace it with an image URL.
-          </p>
-        )}
         <label className="manage-field">
           Title
           <input
@@ -113,6 +115,18 @@ async function EditCourseContent({
             defaultValue={course.title}
             required
           />
+        </label>
+        <label className="manage-field">
+          Course duration
+          <input name="duration_label" type="text" maxLength={100} defaultValue={course.duration_label ?? ""} placeholder="e.g. 6 Months" />
+        </label>
+        <label className="manage-field">
+          Medium
+          <input name="medium" type="text" maxLength={60} defaultValue={course.medium ?? ""} placeholder="e.g. Online" />
+        </label>
+        <label className="manage-field">
+          Batch starting date
+          <input name="batch_start_date" type="date" defaultValue={course.batch_start_date ?? ""} />
         </label>
         <label className="manage-field">
           Description

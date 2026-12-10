@@ -18,7 +18,6 @@ import {
   type PublishedCourseCatalogEntry,
 } from "@/lib/catalog";
 import { absoluteUrl, publicMetadata } from "@/lib/seo";
-import { formatCoursePrice } from "@/lib/courses";
 
 const homeTitle = "PunjabSkillUp: Learn Skills Online with AI Study Help";
 const homeDescription =
@@ -92,8 +91,7 @@ export default async function Home() {
       <PopularCoursesSection
         courses={courses.map((course, index) => ({
           course,
-          thumbnailUrl: course.thumbnail_url || thumbnailUrls[index] || null,
-          priceLabel: formatCoursePrice(course.price_inr),
+          thumbnailUrl: thumbnailUrls[index] || null,
         }))}
       />
       <StudySmarterSection />

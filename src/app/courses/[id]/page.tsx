@@ -119,7 +119,7 @@ async function CourseContent({ params }: { params: Promise<{ id: string }> }) {
   const learnerName =
     profileName ||
     (typeof metadataName === "string" ? metadataName.trim() : "");
-  const thumbnailUrl = course.thumbnail_url || urls[0] || null;
+  const thumbnailUrl = urls[0] || null;
 
   return (
     <CoursePublicExperience

@@ -2,7 +2,6 @@ export type Course = {
   id: string;
   title: string;
   description: string;
-  thumbnail_url: string | null;
   price_inr: number;
   is_published: boolean;
   created_by: string;

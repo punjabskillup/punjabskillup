@@ -89,7 +89,7 @@ async function CourseEditorContent({
     supabase
       .from("courses")
       .select(
-        "id,slug,title,description,thumbnail_url,thumbnail_path,price_inr,is_published,workflow_status",
+        "id,slug,title,description,thumbnail_path,price_inr,is_published,workflow_status,duration_label,medium,batch_start_date",
       )
       .eq("id", courseId)
       .maybeSingle(),
@@ -138,13 +138,13 @@ async function CourseEditorContent({
 
   return (
     <CourseEditor
+      key={`${course.id}:${course.title}:${course.description}:${course.thumbnail_path ?? ""}:${course.duration_label ?? ""}:${course.medium ?? ""}:${course.batch_start_date ?? ""}:${course.price_inr}`}
       course={course}
       chapters={chapters ?? []}
       lessons={lessons ?? []}
       members={members ?? []}
       role={role}
-      thumbnailUrl={urls[0] ?? course.thumbnail_url}
-      thumbnailError={thumbnailError}
+      thumbnailUrl={urls[0] ?? null}
     />
   );
 }

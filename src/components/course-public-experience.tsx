@@ -26,7 +26,6 @@ type CourseDetails = {
   title: string;
   description: string;
   price_inr: number;
-  thumbnail_url: string | null;
   thumbnail_path: string | null;
   chapter_count: number;
   lesson_count: number;

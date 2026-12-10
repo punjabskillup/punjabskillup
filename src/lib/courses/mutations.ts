@@ -13,15 +13,6 @@ const lessonTypeSchema = z.enum([
   "assignment",
   "material",
 ]);
-const thumbnailUrlSchema = z
-  .string()
-  .trim()
-  .max(2048)
-  .url()
-  .refine((value) => {
-    const protocol = new URL(value).protocol;
-    return protocol === "https:" || protocol === "http:";
-  });
 const materialUrlSchema = z
   .string()
   .trim()
@@ -37,7 +28,6 @@ export const courseCreateSchema = z
     title: courseTitleSchema,
     description: descriptionSchema.default(""),
     price_inr: z.number().int().min(0).max(1_000_000_000).default(0),
-    thumbnail_url: z.union([thumbnailUrlSchema, z.null()]).optional(),
   })
   .strict();
 
@@ -123,7 +113,9 @@ const courseUpdateSchema = z
     type: z.literal("course.update"),
     title: courseTitleSchema.optional(),
     description: descriptionSchema.optional(),
-    thumbnail_url: z.union([thumbnailUrlSchema, z.null()]).optional(),
+    duration_label: z.string().trim().max(100).nullable().optional(),
+    medium: z.string().trim().max(60).nullable().optional(),
+    batch_start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
     price_inr: z.number().int().min(0).max(1_000_000_000).optional(),
   })
   .strict()
@@ -131,7 +123,9 @@ const courseUpdateSchema = z
     (value) =>
       value.title !== undefined ||
       value.description !== undefined ||
-      value.thumbnail_url !== undefined ||
+      value.duration_label !== undefined ||
+      value.medium !== undefined ||
+      value.batch_start_date !== undefined ||
       value.price_inr !== undefined,
   );
 

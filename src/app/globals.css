@@ -2380,6 +2380,43 @@ summary:focus-visible,
   margin-top: 16px;
 }
 
+.manage-thumbnail-upload {
+  display: grid;
+  gap: 12px;
+}
+
+.manage-thumbnail-upload input[type="file"] {
+  min-height: 44px;
+  border: 1px solid #d9d9e0;
+  border-radius: 10px;
+  background: #fff;
+  padding: 8px;
+  color: #282830;
+  font: inherit;
+  font-size: 13px;
+}
+
+.manage-thumbnail-preview > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.manage-thumbnail-preview svg {
+  width: 22px;
+  height: 22px;
+}
+
+.manage-thumbnail-file,
+.manage-thumbnail-notice {
+  margin: 10px 0 0;
+  color: #4f505a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.manage-thumbnail-notice.is-error { color: #b91524; }
+
 .manage-secondary-button {
   display: inline-flex;
   min-height: 44px;
@@ -7767,6 +7804,12 @@ summary:focus-visible,
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
+.catalog-course-card {
+  border-radius: 30px;
+  padding: 16px 16px 24px;
+  box-shadow: 0 12px 32px rgba(17, 17, 24, 0.045);
+}
+
 .catalog-course-card:hover,
 .free-lecture-card:hover {
   border-color: #d6a0a5;
@@ -7802,8 +7845,35 @@ summary:focus-visible,
 }
 
 .catalog-course-copy {
-  padding: 16px;
+  padding: 18px 4px 0;
+  text-align: center;
 }
+
+.catalog-course-copy h2 {
+  margin: 0 auto;
+  max-width: 520px;
+  color: #201b1d;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.catalog-course-meta {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 22px;
+  color: #424047;
+  font-size: 16px;
+}
+
+.catalog-course-meta span { display: inline-flex; align-items: center; gap: 10px; }
+.catalog-course-meta svg { width: 22px; height: 22px; stroke-width: 1.7; }
+.catalog-course-start { margin: 20px 0 0; color: #424047; font-size: 16px; }
+.catalog-course-start strong { color: #201b1d; }
+
+.catalog-course-card .catalog-thumbnail { border-radius: 24px; }
 
 .catalog-course-heading {
   display: flex;
@@ -8204,11 +8274,20 @@ summary:focus-visible,
   }
 
   .catalog-course-copy {
-    padding: 14px;
+    padding: 18px 4px 0;
   }
 
-  .catalog-course-heading h2 {
-    font-size: 16px;
+  .catalog-course-copy h2 {
+    font-size: 20px;
+  }
+
+  .catalog-course-meta {
+    gap: 18px;
+    font-size: 14px;
+  }
+
+  .catalog-course-start {
+    font-size: 14px;
   }
 
   .catalog-empty,

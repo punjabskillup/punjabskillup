@@ -2,7 +2,6 @@ export type CourseReadinessCourse = {
   title: string | null;
   description: string | null;
   thumbnail_path: string | null;
-  thumbnail_url: string | null;
   price_inr: number | null;
 };
 
@@ -25,7 +24,7 @@ export function calculateCourseReadiness(
   lessons: CourseReadinessLesson[],
 ): CourseReadiness {
   const details = Boolean(course.title?.trim() && course.description?.trim());
-  const thumbnail = Boolean(course.thumbnail_path || course.thumbnail_url);
+  const thumbnail = Boolean(course.thumbnail_path);
   const price =
     typeof course.price_inr === "number" &&
     Number.isSafeInteger(course.price_inr) &&

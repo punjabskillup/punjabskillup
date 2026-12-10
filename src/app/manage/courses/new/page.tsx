@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ManagePage } from "@/components/manage-page";
-import { CourseThumbnailUrlField } from "@/components/course-thumbnail-url-field";
 import { createCourseAction } from "@/app/manage/courses/actions";
 import { requireAdmin } from "@/lib/auth/require-admin";
 
@@ -58,7 +57,21 @@ async function NewCourseContent({
           Description
           <textarea name="description" rows={5} maxLength={2000} />
         </label>
-        <CourseThumbnailUrlField value="" />
+        <label className="manage-field">
+          Course duration
+          <input name="duration_label" type="text" maxLength={100} placeholder="e.g. 6 Months" />
+        </label>
+        <label className="manage-field">
+          Medium
+          <input name="medium" type="text" maxLength={60} placeholder="e.g. Online" />
+        </label>
+        <label className="manage-field">
+          Batch starting date
+          <input name="batch_start_date" type="date" />
+        </label>
+        <p className="manage-field-hint">
+          Create the course first, then upload its thumbnail from the course edit page.
+        </p>
         <label className="manage-field manage-price-field">
           Price (INR)
           <input name="price_inr" type="number" min={0} step={1} defaultValue={0} required />

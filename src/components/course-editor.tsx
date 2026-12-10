@@ -23,9 +23,7 @@ import {
   type DragEvent,
   type FormEvent,
 } from "react";
-import {
-  uploadCourseThumbnailAction,
-} from "@/app/manage/courses/actions";
+import { CourseThumbnailMediaField } from "@/components/course-thumbnail-media-field";
 import { calculateCourseReadiness } from "@/lib/courses/readiness";
 import { formatCoursePrice } from "@/lib/courses";
 
@@ -37,8 +35,10 @@ type EditorCourse = {
   slug: string;
   title: string;
   description: string;
-  thumbnail_url: string | null;
   thumbnail_path: string | null;
+  duration_label: string | null;
+  medium: string | null;
+  batch_start_date: string | null;
   price_inr: number;
   is_published: boolean;
   workflow_status: "draft" | "pending_review" | "published";
@@ -81,7 +81,6 @@ type CourseEditorProps = {
   members: CourseMember[];
   role: EditorRole;
   thumbnailUrl: string | null;
-  thumbnailError: string | null;
 };
 
 type EditorTab = "details" | "content" | "instructors" | "settings";
@@ -196,7 +195,6 @@ export function CourseEditor({
   members: initialMembers,
   role,
   thumbnailUrl,
-  thumbnailError,
 }: CourseEditorProps) {
   const router = useRouter();
   const canEdit = role !== "assistant";
@@ -254,13 +252,17 @@ export function CourseEditor({
     const formData = new FormData(event.currentTarget);
     const title = String(formData.get("title") ?? "").trim();
     const description = String(formData.get("description") ?? "").trim();
-    const thumbnailUrlValue = String(formData.get("thumbnail_url") ?? "").trim();
+    const durationLabel = String(formData.get("duration_label") ?? "").trim();
+    const medium = String(formData.get("medium") ?? "").trim();
+    const batchStartDate = String(formData.get("batch_start_date") ?? "").trim();
     const priceValue = String(formData.get("price_inr") ?? "");
     const payload: Record<string, unknown> = {
       type: "course.update",
       title,
       description,
-      thumbnail_url: thumbnailUrlValue || null,
+      duration_label: durationLabel || null,
+      medium: medium || null,
+      batch_start_date: batchStartDate || null,
     };
     if (canManage) payload.price_inr = Number(priceValue);
 
@@ -270,39 +272,12 @@ export function CourseEditor({
         ...current,
         title,
         description,
-        thumbnail_url: thumbnailUrlValue || null,
+        duration_label: durationLabel || null,
+        medium: medium || null,
+        batch_start_date: batchStartDate || null,
         ...(canManage ? { price_inr: Number(priceValue) } : {}),
       }));
       setNotice("Course details saved.");
-    } catch (error) {
-      report(error);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function uploadThumbnail(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!canEdit) return;
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    formData.set("course_id", course.id);
-    setBusy(true);
-    setNotice("");
-    try {
-      const result = await uploadCourseThumbnailAction(formData);
-      if (!result.success) throw new Error(result.message);
-      const thumbnailPath = result.thumbnailPath;
-      if (!thumbnailPath) {
-        throw new Error("The server did not return the uploaded thumbnail path.");
-      }
-      setCourse((current) => ({
-        ...current,
-        thumbnail_path: thumbnailPath,
-        thumbnail_url: null,
-      }));
-      form.reset();
-      setNotice(result.message || "Thumbnail uploaded.");
       router.refresh();
     } catch (error) {
       report(error);
@@ -1253,6 +1228,7 @@ export function CourseEditor({
                 <form
                   id="course-editor-details-form"
                   className="course-editor-details-form"
+                  key={`${course.id}:${course.title}:${course.duration_label ?? ""}:${course.medium ?? ""}:${course.batch_start_date ?? ""}:${course.description}`}
                   onSubmit={saveCourse}
                 >
                   <label>
@@ -1264,8 +1240,16 @@ export function CourseEditor({
                     <textarea name="description" rows={6} maxLength={2000} defaultValue={course.description} />
                   </label>
                   <label>
-                    Thumbnail URL
-                    <input name="thumbnail_url" type="url" defaultValue={course.thumbnail_url ?? ""} placeholder="https://" />
+                    Course duration
+                    <input name="duration_label" type="text" maxLength={100} defaultValue={course.duration_label ?? ""} placeholder="e.g. 6 Months" />
+                  </label>
+                  <label>
+                    Medium
+                    <input name="medium" type="text" maxLength={60} defaultValue={course.medium ?? ""} placeholder="e.g. Online" />
+                  </label>
+                  <label>
+                    Batch starting date
+                    <input name="batch_start_date" type="date" defaultValue={course.batch_start_date ?? ""} />
                   </label>
                   {canManage ? (
                     <label>
@@ -1281,18 +1265,11 @@ export function CourseEditor({
                     <Save aria-hidden="true" /> {busy ? "Saving..." : "Save details"}
                   </button>
                 </form>
-                {thumbnailError && <p className="course-editor-error" role="alert">Thumbnail preview is unavailable.</p>}
-                {thumbnailUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img className="course-editor-thumbnail-preview" src={thumbnailUrl} alt="Current course thumbnail" />
-                )}
-                <form className="course-editor-thumbnail-upload" onSubmit={uploadThumbnail}>
-                  <label>
-                    Upload a thumbnail (JPEG, PNG or WebP; up to 3 MB)
-                    <input name="file" type="file" accept="image/jpeg,image/png,image/webp" required />
-                  </label>
-                  <button className="course-editor-secondary" type="submit" disabled={busy}>Upload thumbnail</button>
-                </form>
+                <CourseThumbnailMediaField
+                  courseId={course.id}
+                  initialPreviewUrl={thumbnailUrl}
+                  onThumbnailChanged={(path) => setCourse((current) => ({ ...current, thumbnail_path: path }))}
+                />
               </>
             ) : (
               <dl className="course-editor-readonly">

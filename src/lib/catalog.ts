@@ -8,7 +8,9 @@ export type PublishedCourseCatalogEntry = {
   title: string;
   description: string;
   price_inr: number;
-  thumbnail_url: string | null;
+  duration_label: string | null;
+  medium: string | null;
+  batch_start_date: string | null;
   thumbnail_path: string | null;
   created_at: string;
 };
@@ -21,7 +23,6 @@ export type PublishedFreeLectureEntry = {
   course_id: string;
   course_slug: string;
   course_title: string;
-  thumbnail_url: string | null;
   thumbnail_path: string | null;
 };
 
