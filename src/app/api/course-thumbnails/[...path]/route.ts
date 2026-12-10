@@ -25,27 +25,35 @@ export async function GET(
   if (!match) return new NextResponse("Not found", { status: 404 });
 
   const supabase = await createClient();
-  const { data: course, error: courseError } = await supabase
-    .from("courses")
-    .select("id,is_published")
-    .eq("id", match[1])
-    .eq("thumbnail_path", objectKey)
-    .maybeSingle();
+  const { data: isPublishedThumbnail, error: publicLookupError } =
+    await supabase.rpc("is_published_course_thumbnail", { p_name: objectKey });
 
-  if (courseError) {
-    console.error("Course thumbnail access lookup failed.", courseError.message);
+  if (publicLookupError) {
+    console.error("Course thumbnail public access lookup failed.", publicLookupError.message);
     return new NextResponse("Thumbnail is unavailable.", { status: 503 });
   }
-  if (!course) return new NextResponse("Not found", { status: 404 });
 
-  if (!course.is_published) {
-    const access = await requireCourseAccess(course.id, ["owner", "instructor", "admin"]);
+  const isPublic = isPublishedThumbnail === true;
+  if (!isPublic) {
+    const access = await requireCourseAccess(match[1], ["owner", "instructor", "admin"]);
     if (!access.access) {
       return new NextResponse("Thumbnail is unavailable.", {
         status: access.response.status === 401 ? 401 : 404,
         headers: { "Cache-Control": "private, no-store" },
       });
     }
+
+    const { data: course, error: courseError } = await access.access.supabase
+      .from("courses")
+      .select("id")
+      .eq("id", match[1])
+      .eq("thumbnail_path", objectKey)
+      .maybeSingle();
+    if (courseError) {
+      console.error("Course thumbnail access lookup failed.", courseError.message);
+      return new NextResponse("Thumbnail is unavailable.", { status: 503 });
+    }
+    if (!course) return new NextResponse("Not found", { status: 404 });
   }
 
   try {
@@ -57,7 +65,7 @@ export async function GET(
     const headers = new Headers({
       "Content-Type": contentTypes[match[2].toLowerCase() as keyof typeof contentTypes],
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": course.is_published ? "public, max-age=300" : "private, no-store",
+      "Cache-Control": isPublic ? "public, max-age=300" : "private, no-store",
     });
     if (result.ContentLength !== undefined) {
       headers.set("Content-Length", String(result.ContentLength));
