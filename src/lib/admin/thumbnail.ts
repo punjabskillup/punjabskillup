@@ -61,6 +61,37 @@ export async function processThumbnail(file: File) {
   // The browser uploader already resizes and re-encodes images to WebP.
   // Store that sanitized output directly so uploads don't depend on server Sharp binaries.
   if (format === "webp" && file.type === "image/webp") {
+    let sharp: typeof import("sharp").default;
+    try {
+      sharp = (await import("sharp")).default;
+    } catch {
+      // Some deployments cannot load Sharp's native binary. A WebP with the
+      // expected RIFF/WEBP signature can still be stored without re-encoding.
+      return input;
+    }
+
+    try {
+      const metadata = await sharp(input, { failOn: "error" }).metadata();
+      if (
+        metadata.format !== "webp" ||
+        !metadata.width ||
+        !metadata.height ||
+        metadata.width * metadata.height > MAX_THUMBNAIL_PIXELS
+      ) {
+        throw new InvalidThumbnailError();
+      }
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        /(?:could not load|cannot find module|no suitable version|unsupported platform).*sharp|sharp.*(?:could not load|cannot find module|no suitable version|unsupported platform)/i.test(
+          error.message,
+        )
+      ) {
+        return input;
+      }
+      if (error instanceof InvalidThumbnailError) throw error;
+      throw new InvalidThumbnailError();
+    }
     return input;
   }
 

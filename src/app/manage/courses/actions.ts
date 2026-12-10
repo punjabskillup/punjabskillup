@@ -255,7 +255,7 @@ export async function uploadCourseThumbnailAction(
   if (!parsed.success) {
     return {
       success: false,
-      message: "Choose a JPEG, PNG, or WebP image up to 8 MB.",
+      message: "Choose an optimized JPEG, PNG, or WebP image up to 5 MB.",
     };
   }
 
@@ -308,7 +308,7 @@ export async function uploadCourseThumbnailAction(
     if (error instanceof InvalidThumbnailError) {
       return {
         success: false,
-        message: "Choose a valid JPEG, PNG, or WebP image up to 8 MB.",
+        message: "Choose a valid JPEG, PNG, or WebP image up to 5 MB.",
       };
     }
     console.error("Admin thumbnail processing failed.", error);

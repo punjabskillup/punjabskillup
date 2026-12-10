@@ -99,7 +99,6 @@ async function EditCourseContent({
       )}
 
       <CourseThumbnailMediaField
-        key={course.thumbnail_path ?? "no-thumbnail"}
         courseId={course.id}
         initialPreviewUrl={urls[0] ?? null}
       />

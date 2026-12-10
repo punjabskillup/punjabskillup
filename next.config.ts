@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["sharp"],
   experimental: {
     serverActions: {
-      bodySizeLimit: "9mb",
+      bodySizeLimit: "6mb",
     },
   },
   images: {

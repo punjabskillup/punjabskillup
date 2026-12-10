@@ -2,7 +2,7 @@
 
 import { ImagePlus, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   removeCourseThumbnailAction,
   uploadCourseThumbnailAction,
@@ -65,6 +65,7 @@ export function CourseThumbnailMediaField({
   onThumbnailChanged?: (path: string | null) => void;
 }) {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const [previewUrl, setPreviewUrl] = useState(initialPreviewUrl);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -86,7 +87,7 @@ export function CourseThumbnailMediaField({
       return;
     }
     if (nextFile.size > MAX_THUMBNAIL_BYTES) {
-      setNotice("Choose an image up to 8 MB.");
+      setNotice("Choose an image up to 8 MB before optimization.");
       setNoticeIsError(true);
       setSelectedFile(null);
       event.currentTarget.value = "";
@@ -95,6 +96,7 @@ export function CourseThumbnailMediaField({
 
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     if (!selectedFile || busy) return;
     setBusy(true);
     setNotice("");
@@ -110,7 +112,7 @@ export function CourseThumbnailMediaField({
       setSelectedFile(null);
       setNotice(result.message);
       onThumbnailChanged?.(result.thumbnailPath ?? null);
-      event.currentTarget.reset();
+      form.reset();
       router.refresh();
     } catch (uploadError) {
       setNotice(uploadError instanceof Error ? uploadError.message : "Thumbnail upload failed.");
@@ -132,6 +134,7 @@ export function CourseThumbnailMediaField({
       setSelectedFile(null);
       setNotice(result.message);
       onThumbnailChanged?.(null);
+      formRef.current?.reset();
       router.refresh();
     } catch (removeError) {
       setNotice(removeError instanceof Error ? removeError.message : "Thumbnail removal failed.");
@@ -157,7 +160,7 @@ export function CourseThumbnailMediaField({
           <span><ImagePlus aria-hidden="true" />{error ? "Thumbnail preview unavailable" : "No thumbnail uploaded yet"}</span>
         )}
       </div>
-      <form className="manage-thumbnail-upload" onSubmit={upload}>
+      <form ref={formRef} className="manage-thumbnail-upload" onSubmit={upload}>
         <label className="manage-field">
           Upload image media
           <input
@@ -167,7 +170,7 @@ export function CourseThumbnailMediaField({
             onChange={chooseFile}
           />
           <span className="manage-field-hint">
-            JPEG, PNG, or WebP. Maximum file size: 8 MB. Images are optimized when uploaded.
+            JPEG, PNG, or WebP. Maximum source file size: 8 MB; the optimized image must be under 5 MB.
           </span>
         </label>
         {selectedFile && <p className="manage-thumbnail-file">Selected: {selectedFile.name}</p>}
