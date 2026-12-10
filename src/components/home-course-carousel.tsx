@@ -87,7 +87,9 @@ export function HomeCourseCarousel({ courses }: { courses: HomeCourse[] }) {
         >
           {courses.map(({ course, thumbnailUrl }) => (
             <div className="home-course-slide" key={course.id}>
-              <CatalogCourseCard course={course} thumbnailUrl={thumbnailUrl} />
+              <div className="home-course-card-frame">
+                <CatalogCourseCard course={course} thumbnailUrl={thumbnailUrl} />
+              </div>
             </div>
           ))}
         </div>

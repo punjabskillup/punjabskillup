@@ -6786,8 +6786,8 @@ summary:focus-visible,
 }
 
 .benefits-section {
-  padding-top: 64px;
-  padding-bottom: 0;
+  padding-top: 72px;
+  padding-bottom: 72px;
 }
 
 .benefit-card {
@@ -6865,8 +6865,9 @@ summary:focus-visible,
 }
 
 .courses-section {
+  border-bottom: 1px solid #ececf0;
   padding-top: 80px;
-  padding-bottom: 88px;
+  padding-bottom: 72px;
 }
 
 .popular-courses-heading {
@@ -6928,26 +6929,29 @@ summary:focus-visible,
   flex: 0 0 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1px solid #e2e2e5;
-  border-radius: 38px;
-  background: #fff;
-  padding: 22px;
-  box-shadow: 0 18px 44px rgba(17, 17, 24, 0.11);
+  padding-inline: 12px;
 }
 
-.home-course-slide .catalog-course-card {
+.home-course-card-frame {
+  border: 1px solid #e2e2e5;
+  border-radius: 38px;
+  padding: 22px;
+  box-shadow: 0 14px 36px rgba(17, 17, 24, 0.1);
+}
+
+.home-course-card-frame .catalog-course-card {
   height: 100%;
   border: 0;
   padding: 0 0 6px;
   box-shadow: none;
 }
 
-.home-course-slide .catalog-course-card:hover {
+.home-course-card-frame .catalog-course-card:hover {
   border-color: transparent;
   box-shadow: none;
 }
 
-.home-course-slide > a:focus-visible {
+.home-course-card-frame .catalog-course-card:focus-visible {
   outline: 3px solid #d91a2a;
   outline-offset: 5px;
 }
@@ -7479,8 +7483,8 @@ summary:focus-visible,
   }
 
   .benefits-section {
-    padding-top: 36px;
-    padding-bottom: 0;
+    padding-top: 44px;
+    padding-bottom: 52px;
   }
 
   .benefit-card {
@@ -7517,7 +7521,7 @@ summary:focus-visible,
 
   .courses-section {
     padding-top: 54px;
-    padding-bottom: 56px;
+    padding-bottom: 48px;
   }
 
   .popular-courses-heading {
