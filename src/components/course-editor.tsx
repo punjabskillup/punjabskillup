@@ -803,16 +803,15 @@ export function CourseEditor({
             <h2 className="course-editor-visually-hidden" id="course-editor-content-heading">{activeTabHeading}</h2>
             <section className="course-editor-readiness" aria-label="Course readiness">
               <div>
-                <strong>Ready to submit · {readiness.completedCount} of 4</strong>
+                <strong>Ready to submit · {readiness.completedCount} of 2</strong>
                 <span className="course-editor-progress" aria-hidden="true">
-                  <span style={{ width: `${readiness.completedCount * 25}%` }} />
+                  <span style={{ width: `${readiness.completedCount * 50}%` }} />
                 </span>
               </div>
               <ul>
                 <li className={readiness.details ? "is-ready" : ""}>Details</li>
-                <li className={readiness.thumbnail ? "is-ready" : ""}>Thumbnail</li>
                 <li className={readiness.price ? "is-ready" : ""}>Price</li>
-                <li className={readiness.lessons ? "is-ready" : ""}>At least 3 lessons</li>
+                <li>Thumbnail and lessons are optional</li>
               </ul>
             </section>
 
@@ -1347,7 +1346,7 @@ export function CourseEditor({
               </div>
               {!readiness.isReady && (
                 <p className="course-editor-readiness-hint">
-                  Complete course details, thumbnail, price, and publish at least three lessons before submitting.
+                  Complete the course title, description, and price before submitting. Thumbnail and lessons are optional.
                 </p>
               )}
             </div>

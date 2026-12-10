@@ -48,7 +48,7 @@ async function NewCourseContent({
           {params.error === "invalid"
             ? "Please check the title, price, duration, medium, and batch date fields."
             : params.error === "readiness"
-              ? "Before publishing, add a description, upload a thumbnail, and publish at least three lessons."
+              ? "Before publishing, add a course title, description, and valid price."
             : params.error === "migration"
               ? "Course details could not be saved because the course catalog migration is missing. Apply the latest PunjabSkillUp migrations, then retry."
               : params.error === "permission"

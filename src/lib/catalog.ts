@@ -30,31 +30,47 @@ export async function createSignedThumbnailUrls(
   supabase: ServerClient,
   paths: readonly (string | null)[],
 ) {
-  const uniquePaths = [...new Set(paths.filter((path): path is string => Boolean(path)))];
-  if (uniquePaths.length === 0) {
+  const isR2Path = (path: string) => path.startsWith("r2/courses/");
+  const supabasePaths = [...new Set(
+    paths.filter(
+      (path): path is string => path !== null && path.length > 0 && !isR2Path(path),
+    ),
+  )];
+  const signedUrls = new Map<string, string | null>();
+  const pathErrors = new Map<string, string>();
+
+  if (supabasePaths.length > 0) {
+    const { data, error } = await supabase.storage
+      .from("course-thumbnails")
+      .createSignedUrls(supabasePaths, 3600);
+
+    if (error) {
+      return { urls: paths.map(() => null), error: error.message };
+    }
+    for (const { path, signedUrl, error: pathError } of data) {
+      if (path) {
+        signedUrls.set(path, signedUrl ?? null);
+        if (pathError) pathErrors.set(path, pathError);
+      }
+    }
+  }
+
+  if (paths.every((path) => !path)) {
     return { urls: paths.map(() => null), error: null };
   }
-
-  const { data, error } = await supabase.storage
-    .from("course-thumbnails")
-    .createSignedUrls(uniquePaths, 3600);
-
-  if (error) {
-    return { urls: paths.map(() => null), error: error.message };
-  }
-
-  const signedUrls = new Map(
-    data.map(({ path, signedUrl, error: pathError }) => [
-      path,
-      { url: signedUrl, error: pathError },
-    ]),
-  );
-  const results = paths.map((path) =>
-    path ? signedUrls.get(path) ?? { url: null, error: "Missing signed URL." } : null,
-  );
+  const urls = paths.map((path) => {
+    if (!path) return null;
+    if (isR2Path(path)) {
+      return `/api/course-thumbnails/${path
+        .split("/")
+        .map(encodeURIComponent)
+        .join("/")}`;
+    }
+    return signedUrls.get(path) ?? null;
+  });
 
   return {
-    urls: results.map((result) => result?.url ?? null),
-    error: results.find((result) => result?.error)?.error ?? null,
+    urls,
+    error: [...pathErrors.values()][0] ?? null,
   };
 }

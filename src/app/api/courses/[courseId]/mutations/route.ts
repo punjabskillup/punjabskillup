@@ -29,9 +29,9 @@ function databaseErrorResponse(
   operation: string,
 ) {
   console.error(`Course ${operation} failed.`, error.message);
-  if (error.message.includes("Complete course details, thumbnail, price, and three published lessons")) {
+  if (error.message.includes("Complete course details and price")) {
     return errorResponse(
-      "Before publishing, add a description, upload a thumbnail, and publish at least three lessons.",
+      "Before publishing, add a course title, description, and valid price.",
       400,
     );
   }

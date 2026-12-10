@@ -16,7 +16,7 @@ const threePublishedLessons = [
 ];
 
 describe("course review readiness", () => {
-  it("counts required fields and published lessons from persisted values", () => {
+  it("requires details and price but treats thumbnail and lessons as optional", () => {
     expect(
       calculateCourseReadiness(readyCourse, threePublishedLessons),
     ).toEqual({
@@ -25,12 +25,12 @@ describe("course review readiness", () => {
       price: true,
       lessons: true,
       publishedLessonCount: 3,
-      completedCount: 4,
+      completedCount: 2,
       isReady: true,
     });
   });
 
-  it("does not count draft lessons toward the three-lesson minimum", () => {
+  it("keeps draft lessons informational without blocking publication", () => {
     const readiness = calculateCourseReadiness(readyCourse, [
       ...threePublishedLessons.slice(0, 2),
       { is_published: false },
@@ -39,10 +39,27 @@ describe("course review readiness", () => {
 
     expect(readiness.publishedLessonCount).toBe(2);
     expect(readiness.lessons).toBe(false);
-    expect(readiness.isReady).toBe(false);
+    expect(readiness.thumbnail).toBe(true);
+    expect(readiness.isReady).toBe(true);
   });
 
-  it("requires non-empty course details, a thumbnail, and a valid price", () => {
+  it("allows publishing with no thumbnail or lessons", () => {
+    const readiness = calculateCourseReadiness(
+      { ...readyCourse, thumbnail_path: null },
+      [],
+    );
+
+    expect(readiness).toMatchObject({
+      details: true,
+      thumbnail: false,
+      price: true,
+      lessons: false,
+      completedCount: 2,
+      isReady: true,
+    });
+  });
+
+  it("requires non-empty course details and a valid price", () => {
     const readiness = calculateCourseReadiness(
       {
         ...readyCourse,
@@ -59,7 +76,7 @@ describe("course review readiness", () => {
       thumbnail: false,
       price: false,
       isReady: false,
-      completedCount: 1,
+      completedCount: 0,
     });
   });
 });

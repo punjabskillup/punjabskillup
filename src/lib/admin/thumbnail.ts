@@ -58,50 +58,34 @@ export async function processThumbnail(file: File) {
     throw new InvalidThumbnailError();
   }
 
-  // The browser uploader already resizes and re-encodes images to WebP.
-  // Store that sanitized output directly so uploads don't depend on server Sharp binaries.
-  if (format === "webp" && file.type === "image/webp") {
-    let sharp: typeof import("sharp").default;
-    try {
-      sharp = (await import("sharp")).default;
-    } catch {
-      // Some deployments cannot load Sharp's native binary. A WebP with the
-      // expected RIFF/WEBP signature can still be stored without re-encoding.
-      return input;
-    }
+  const expectedType =
+    format === "jpeg" ? "image/jpeg" : format === "png" ? "image/png" : "image/webp";
+  if (file.type !== expectedType) throw new InvalidThumbnailError();
 
-    try {
-      const metadata = await sharp(input, { failOn: "error" }).metadata();
-      if (
-        metadata.format !== "webp" ||
-        !metadata.width ||
-        !metadata.height ||
-        metadata.width * metadata.height > MAX_THUMBNAIL_PIXELS
-      ) {
-        throw new InvalidThumbnailError();
-      }
-    } catch (error) {
-      if (
-        error instanceof Error &&
-        /(?:could not load|cannot find module|no suitable version|unsupported platform).*sharp|sharp.*(?:could not load|cannot find module|no suitable version|unsupported platform)/i.test(
-          error.message,
-        )
-      ) {
-        return input;
-      }
-      if (error instanceof InvalidThumbnailError) throw error;
+  try {
+    const sharp = (await import("sharp")).default;
+    const metadata = await sharp(input, { failOn: "error" }).metadata();
+    if (
+      metadata.format !== format ||
+      !metadata.width ||
+      !metadata.height ||
+      metadata.width * metadata.height > MAX_THUMBNAIL_PIXELS
+    ) {
       throw new InvalidThumbnailError();
     }
-    return input;
+  } catch (error) {
+    if (error instanceof InvalidThumbnailError) throw error;
+    if (
+      error instanceof Error &&
+      /(?:could not load|cannot find module|no suitable version|unsupported platform).*sharp|sharp.*(?:could not load|cannot find module|no suitable version|unsupported platform)/i.test(
+        error.message,
+      )
+    ) {
+      return input;
+    }
+    throw new InvalidThumbnailError();
   }
 
-  const sharp = (await import("sharp")).default;
-  return sharp(input, {
-    failOn: "error",
-    limitInputPixels: MAX_THUMBNAIL_PIXELS,
-  })
-    .rotate()
-    .resize(1280, 720, { fit: "cover", position: "attention" })
-    .webp({ quality: 84, effort: 4 })
-    .toBuffer();
+  // Preserve the uploaded bytes and format; the browser and server do not re-encode thumbnails.
+  return input;
 }

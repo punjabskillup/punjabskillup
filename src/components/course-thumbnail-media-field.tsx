@@ -8,52 +8,8 @@ import {
   uploadCourseThumbnailAction,
 } from "@/app/manage/courses/actions";
 import {
-  MAX_STORED_THUMBNAIL_BYTES,
   MAX_THUMBNAIL_BYTES,
-  MAX_THUMBNAIL_PIXELS,
 } from "@/lib/admin/thumbnail-constants";
-
-async function toOptimizedThumbnail(file: File) {
-  const bitmap = await createImageBitmap(file);
-  try {
-    if (bitmap.width * bitmap.height > MAX_THUMBNAIL_PIXELS) {
-      throw new Error("This image has too many pixels. Choose an image under 40 megapixels.");
-    }
-
-    const width = 1280;
-    const height = 720;
-    const scale = Math.max(width / bitmap.width, height / bitmap.height);
-    const drawWidth = bitmap.width * scale;
-    const drawHeight = bitmap.height * scale;
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Your browser could not prepare this image.");
-    context.drawImage(
-      bitmap,
-      (width - drawWidth) / 2,
-      (height - drawHeight) / 2,
-      drawWidth,
-      drawHeight,
-    );
-
-    for (const quality of [0.84, 0.72, 0.6, 0.48]) {
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/webp", quality),
-      );
-      if (!blob || blob.type !== "image/webp") {
-        throw new Error("Your browser could not convert this image to WebP. Try another browser.");
-      }
-      if (blob.size <= MAX_STORED_THUMBNAIL_BYTES) {
-        return new File([blob], "course-thumbnail.webp", { type: "image/webp" });
-      }
-    }
-    throw new Error("This image is still too large after optimization. Choose another image.");
-  } finally {
-    bitmap.close();
-  }
-}
 
 export function CourseThumbnailMediaField({
   courseId,
@@ -87,7 +43,7 @@ export function CourseThumbnailMediaField({
       return;
     }
     if (nextFile.size > MAX_THUMBNAIL_BYTES) {
-      setNotice("Choose an image up to 8 MB before optimization.");
+      setNotice("Choose an image up to 8 MB.");
       setNoticeIsError(true);
       setSelectedFile(null);
       event.currentTarget.value = "";
@@ -104,8 +60,7 @@ export function CourseThumbnailMediaField({
     const formData = new FormData();
     formData.set("course_id", courseId);
     try {
-      const optimizedFile = await toOptimizedThumbnail(selectedFile);
-      formData.set("file", optimizedFile);
+      formData.set("file", selectedFile);
       const result = await uploadCourseThumbnailAction(formData);
       if (!result.success) throw new Error(result.message);
       setPreviewUrl(result.previewUrl ?? null);
@@ -170,7 +125,7 @@ export function CourseThumbnailMediaField({
             onChange={chooseFile}
           />
           <span className="manage-field-hint">
-            JPEG, PNG, or WebP. Maximum source file size: 8 MB; the optimized image must be under 5 MB.
+            JPEG, PNG, or WebP. Maximum file size: 8 MB. The original image is uploaded without conversion.
           </span>
         </label>
         {selectedFile && <p className="manage-thumbnail-file">Selected: {selectedFile.name}</p>}

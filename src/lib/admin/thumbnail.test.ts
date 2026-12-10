@@ -45,7 +45,7 @@ describe("admin thumbnail processing", () => {
     );
   });
 
-  it("re-encodes valid images as a 1280x720 WebP", async () => {
+  it("preserves the original image format and bytes", async () => {
     const png = await sharp({
       create: {
         width: 40,
@@ -60,8 +60,9 @@ describe("admin thumbnail processing", () => {
     const result = await processThumbnail(file);
     const metadata = await sharp(result).metadata();
 
-    expect(metadata.format).toBe("webp");
-    expect(metadata.width).toBe(1280);
-    expect(metadata.height).toBe(720);
+    expect(metadata.format).toBe("png");
+    expect(metadata.width).toBe(40);
+    expect(metadata.height).toBe(20);
+    expect(Buffer.from(result)).toEqual(png);
   });
 });

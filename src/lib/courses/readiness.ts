@@ -33,9 +33,7 @@ export function calculateCourseReadiness(
     (lesson) => lesson.is_published,
   ).length;
   const lessonReady = publishedLessonCount >= 3;
-  const completedCount = [details, thumbnail, price, lessonReady].filter(
-    Boolean,
-  ).length;
+  const completedCount = [details, price].filter(Boolean).length;
 
   return {
     details,
@@ -44,6 +42,6 @@ export function calculateCourseReadiness(
     lessons: lessonReady,
     publishedLessonCount,
     completedCount,
-    isReady: completedCount === 4,
+    isReady: details && price,
   };
 }
