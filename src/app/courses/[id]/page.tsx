@@ -2,15 +2,29 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { CoursePublicExperience } from "@/components/course-public-experience";
+import { CourseLandingExperience } from "@/components/course-public-experience";
 import { isAuthSessionMissingError } from "@/lib/auth/session";
 import { createSignedThumbnailUrls } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = {
-  title: "Course | PunjabSkillUp",
-  robots: { index: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: courseRows } = await supabase.rpc("get_published_course_detail", {
+    p_identifier: id,
+  });
+  const course = courseRows?.[0];
+  if (!course) return { title: "Course | Punjab Skillup", robots: { index: false } };
+  return {
+    title: `${course.title} | Punjab Skillup`,
+    description: course.description,
+    robots: { index: true, follow: true },
+  };
+}
 
 export default function CoursePage({
   params,
@@ -122,7 +136,7 @@ async function CourseContent({ params }: { params: Promise<{ id: string }> }) {
   const thumbnailUrl = urls[0] || null;
 
   return (
-    <CoursePublicExperience
+    <CourseLandingExperience
       course={course}
       outline={outline ?? []}
       instructors={instructors ?? []}

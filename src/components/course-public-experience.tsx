@@ -558,3 +558,243 @@ export function CoursePublicExperience({
     </div>
   );
 }
+
+export function CourseLandingExperience(props: CoursePublicExperienceProps) {
+  const {
+    course,
+    outline,
+    instructors,
+    thumbnailUrl,
+    signedIn,
+    enrolled,
+    learnerName,
+    learnerEmail,
+    learnerPhone,
+    liveClasses,
+    liveClassesError,
+  } = props;
+  const chapters = getChapters(outline);
+  const nextLesson = outline.find(
+    (lesson) => lesson.lesson_id && (enrolled || lesson.is_free_preview),
+  );
+  const firstLesson = outline.find((lesson) => lesson.lesson_id);
+  const firstLessonHref = firstLesson?.lesson_id
+    ? `/courses/${course.id}/lectures/${firstLesson.lesson_id}`
+    : undefined;
+  const nextHref = nextLesson?.lesson_id && signedIn
+    ? `/courses/${course.id}/lectures/${nextLesson.lesson_id}`
+    : `/auth?mode=login&next=${encodeURIComponent(`/courses/${course.id}`)}`;
+  const formats = [...new Set(
+    chapters.flatMap((chapter) => chapter.lessons.map((lesson) => getLessonTypeLabel(lesson.lesson_type))),
+  )];
+  const hasPreview = outline.some((lesson) => lesson.is_free_preview);
+  const upcomingClasses = liveClasses
+    .filter((liveClass) => liveClass.is_upcoming)
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const classHistory = liveClasses
+    .filter((liveClass) => !liveClass.is_upcoming)
+    .sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
+
+  function enrollmentAction() {
+    if (enrolled) {
+      return <Link className="course-public-primary" href={nextHref}>Continue learning <ArrowRight aria-hidden="true" /></Link>;
+    }
+    if (!signedIn) {
+      return <Link className="course-public-primary" href={`/auth?mode=signup&next=${encodeURIComponent(`/courses/${course.id}`)}`}>{course.price_inr === 0 ? "Enroll free" : "Enroll now"}<ArrowRight aria-hidden="true" /></Link>;
+    }
+    if (course.price_inr === 0) {
+      return <EnrollButton courseId={course.id} firstLessonHref={firstLessonHref} />;
+    }
+    return (
+      <PaidEnrollButton
+        courseId={course.id}
+        courseTitle={course.title}
+        priceInr={course.price_inr}
+        firstLessonHref={firstLessonHref}
+        initialEmail={learnerEmail}
+        initialName={learnerName}
+        initialPhone={learnerPhone}
+      />
+    );
+  }
+
+  function renderLiveClass(liveClass: LiveClass, isHistory: boolean) {
+    const canJoin = !isHistory && liveClass.status === "scheduled" && Boolean(liveClass.meet_url);
+    return (
+      <li className={`course-public-live-class${isHistory ? " is-history" : ""}`} key={liveClass.id}>
+        <div>
+          <strong>{liveClass.title}</strong>
+          <time dateTime={liveClass.starts_at}>{liveClassTime(liveClass.starts_at, liveClass.time_zone)} – {liveClassTime(liveClass.ends_at, liveClass.time_zone)}</time>
+          {liveClass.description && <p>{liveClass.description}</p>}
+        </div>
+        {canJoin && liveClass.meet_url ? (
+          <a href={liveClass.meet_url} target="_blank" rel="noreferrer">Join Meet <ArrowRight aria-hidden="true" /></a>
+        ) : (
+          <span className="course-public-live-class-status">{liveClass.status === "cancelled" ? "Cancelled" : isHistory ? "Past class" : "Enroll to join"}</span>
+        )}
+      </li>
+    );
+  }
+
+  const features = [
+    {
+      Icon: BookOpen,
+      title: "A clear learning path",
+      description: `${course.chapter_count} chapters and ${course.lesson_count} lessons, organized into a course outline.`,
+    },
+    {
+      Icon: ClipboardList,
+      title: "Learn in different formats",
+      description: formats.length ? `This course includes ${formats.join(", ").toLowerCase()} lessons.` : "Course lessons and materials are grouped by chapter.",
+    },
+    {
+      Icon: Check,
+      title: "Learn at your pace",
+      description: "Study when it works for you and return to your course from your account.",
+    },
+    {
+      Icon: hasPreview ? Play : FileText,
+      title: hasPreview ? "Preview before enrolling" : "See what you will study",
+      description: hasPreview ? "Open the free preview lessons to get a feel for the course." : "Review the chapters and lessons before choosing to enroll.",
+    },
+  ];
+
+  return (
+    <div className="course-public-route">
+      {signedIn ? <LearningNavigation name={learnerName || learnerEmail || "Learner"} /> : <PublicCourseHeader returnTo={`/courses/${course.id}`} />}
+      <main className="course-landing-main">
+        <div className="course-landing-breadcrumbs"><Link href="/explore">Explore courses</Link><span aria-hidden="true">/</span><span>{course.title}</span></div>
+
+        <section className="course-landing-hero" id="course-overview">
+          <div className="course-landing-hero-copy">
+            <span className="course-landing-kicker">PUNJAB SKILLUP COURSE</span>
+            <h1>{course.title}</h1>
+            <p>{course.description}</p>
+            <div className="course-landing-stats" aria-label="Course facts">
+              <span><BookOpen aria-hidden="true" /><strong>{course.chapter_count}</strong> chapters</span>
+              <span><Play aria-hidden="true" /><strong>{course.lesson_count}</strong> lessons</span>
+              {hasPreview && <span><Check aria-hidden="true" />Free preview available</span>}
+            </div>
+            <a className="course-landing-text-link" href="#course-curriculum">Explore the curriculum <ArrowRight aria-hidden="true" /></a>
+          </div>
+          <aside className="course-landing-enrollment">
+            <div className="course-landing-cover">
+              {thumbnailUrl ? <Image src={thumbnailUrl} alt={`${course.title} course`} fill sizes="(max-width: 760px) 100vw, 38vw" priority unoptimized /> : <BookOpen aria-hidden="true" />}
+            </div>
+            <div className="course-landing-enrollment-copy">
+              <span className="eyebrow">COURSE FEE</span>
+              <strong className="course-landing-price">{formatCoursePrice(course.price_inr)}</strong>
+              {enrollmentAction()}
+              {!signedIn && <p className="course-public-login-hint">Already have an account? <Link href={`/auth?mode=login&next=${encodeURIComponent(`/courses/${course.id}`)}`}>Log in</Link></p>}
+              {enrolled && <p className="course-public-login-hint">You’re enrolled in this course.</p>}
+            </div>
+          </aside>
+        </section>
+
+        <nav className="course-landing-nav" aria-label="On this page">
+          <a href="#why-this-course">Why this course</a>
+          <a href="#course-curriculum">Curriculum</a>
+          {instructors.length > 0 && <a href="#course-instructors">Instructors</a>}
+          {(liveClasses.length > 0 || liveClassesError) && <a href="#course-live-classes">Live classes</a>}
+          <a href="#course-faq">FAQs</a>
+        </nav>
+
+        <section className="course-landing-section" id="why-this-course">
+          <header className="course-landing-section-heading">
+            <span className="course-landing-kicker">WHY THIS COURSE</span>
+            <h2>A practical way to build your skills</h2>
+            <p>Get a clear view of the learning path, lesson formats, and course access before you enroll.</p>
+          </header>
+          <div className="course-landing-feature-grid">
+            {features.map(({ Icon, title, description }, index) => (
+              <article className="course-landing-feature" key={title}>
+                <span className="course-landing-feature-icon"><Icon aria-hidden="true" /></span>
+                <span className="course-landing-feature-number">0{index + 1}</span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="course-landing-section course-landing-curriculum" id="course-curriculum">
+          <header className="course-landing-section-heading course-landing-curriculum-heading">
+            <div><span className="course-landing-kicker">WHAT YOU’LL LEARN</span><h2>Course curriculum</h2><p>Explore the chapters and lessons included in this course.</p></div>
+            <span className="course-landing-count">{course.chapter_count} chapters <i aria-hidden="true">·</i> {course.lesson_count} lessons</span>
+          </header>
+          <div className="course-landing-curriculum-list">
+            {chapters.length ? chapters.map((chapter, chapterIndex) => (
+              <details className="course-public-chapter" key={chapter.id} open={chapterIndex === 0}>
+                <summary>
+                  <ChevronDown aria-hidden="true" />
+                  <span><small>CHAPTER {String(chapterIndex + 1).padStart(2, "0")}</small><strong>{chapter.title}</strong></span>
+                  <span className="course-public-chapter-count">{chapter.lessons.length} {chapter.lessons.length === 1 ? "lesson" : "lessons"}</span>
+                </summary>
+                <ol>
+                  {chapter.lessons.map((lesson) => {
+                    if (!lesson.lesson_id || !lesson.lesson_title) return null;
+                    const LessonIcon = getLessonIcon(lesson.lesson_type);
+                    const canPlay = signedIn && (enrolled || lesson.is_free_preview);
+                    const href = getLessonHref(course.id, lesson.lesson_id, signedIn);
+                    const duration = getDurationLabel(lesson.duration_seconds);
+                    const row = <>
+                      <span className="course-public-lesson-icon" aria-hidden="true">{canPlay ? <LessonIcon /> : <LockKeyhole />}</span>
+                      <span className="course-public-lesson-copy"><strong>{lesson.lesson_title}</strong><small><LessonIcon aria-hidden="true" />{getLessonTypeLabel(lesson.lesson_type)}{duration ? ` · ${duration}` : ""}</small></span>
+                      {lesson.is_free_preview && <span className="course-public-preview-badge">Free preview</span>}
+                      {!canPlay && <span className="course-public-locked-label">{!signedIn && lesson.is_free_preview ? "Sign in to preview" : "Enroll to unlock"}</span>}
+                    </>;
+                    return <li className={!canPlay ? "is-locked" : ""} key={lesson.lesson_id}>{canPlay || lesson.is_free_preview ? <Link href={href}>{row}</Link> : <div aria-label={`${lesson.lesson_title}, locked`}>{row}</div>}</li>;
+                  })}
+                  {chapter.lessons.length === 0 && <li className="course-public-empty-chapter">Lessons coming soon.</li>}
+                </ol>
+              </details>
+            )) : (
+              <div className="course-public-empty"><h3>Course content is being prepared</h3><p>The chapter outline will appear here once it is published.</p></div>
+            )}
+          </div>
+        </section>
+
+        {instructors.length > 0 && (
+          <section className="course-landing-section" id="course-instructors">
+            <header className="course-landing-section-heading"><span className="course-landing-kicker">YOUR INSTRUCTORS</span><h2>Learn with course instructors</h2><p>Meet the people assigned to guide this course.</p></header>
+            <div className="course-landing-instructor-grid">
+              {instructors.map((instructor, index) => <article className="course-landing-instructor" key={`${instructor.full_name}-${index}`}>
+                <span className="course-public-instructor-avatar" aria-hidden="true">{instructor.full_name.trim().charAt(0).toUpperCase() || <UserRound />}</span>
+                <div><strong>{instructor.full_name}</strong><span>{instructor.role === "owner" ? "Course owner" : "Instructor"}</span></div>
+              </article>)}
+            </div>
+          </section>
+        )}
+
+        {(liveClasses.length > 0 || liveClassesError) && (
+          <section className="course-landing-section" id="course-live-classes">
+            <header className="course-landing-section-heading"><span className="course-landing-kicker">LEARN TOGETHER</span><h2>Live class schedule</h2><p>Check upcoming sessions and past class details.</p></header>
+            <div className="course-public-live-classes">
+              {liveClassesError && <p className="course-public-live-classes-error" role="alert">The live-class schedule is temporarily unavailable.</p>}
+              {upcomingClasses.length > 0 && <><h3>Upcoming</h3><ul>{upcomingClasses.map((item) => renderLiveClass(item, false))}</ul></>}
+              {classHistory.length > 0 && <div className="course-public-class-history"><h3>Past sessions</h3><ul>{classHistory.map((item) => renderLiveClass(item, true))}</ul></div>}
+              {!upcomingClasses.length && !classHistory.length && !liveClassesError && <p>No live sessions are scheduled yet.</p>}
+            </div>
+          </section>
+        )}
+
+        <section className="course-landing-section course-landing-faq" id="course-faq">
+          <header className="course-landing-section-heading"><span className="course-landing-kicker">GOOD TO KNOW</span><h2>Frequently asked questions</h2></header>
+          <div className="course-landing-faq-list">
+            <details><summary>What is included in this course?<ChevronDown aria-hidden="true" /></summary><p>The course contains {course.chapter_count} chapters and {course.lesson_count} published lessons. Lesson formats include {formats.length ? formats.join(", ").toLowerCase() : "course content organized by chapter"}.</p></details>
+            <details><summary>How do I access the lessons?<ChevronDown aria-hidden="true" /></summary><p>Sign in and enroll in the course. Once enrollment is confirmed, open the course from your learning space.</p></details>
+            <details><summary>Can I preview a lesson before enrolling?<ChevronDown aria-hidden="true" /></summary><p>{hasPreview ? "Yes. Lessons marked Free preview can be opened before enrollment." : "This course does not currently have a free preview lesson."}</p></details>
+            <details><summary>Can I continue learning later?<ChevronDown aria-hidden="true" /></summary><p>Yes. Sign in to return to your course and continue from your learning space.</p></details>
+          </div>
+        </section>
+
+        <section className="course-landing-bottom-cta">
+          <div><span className="course-landing-kicker">READY TO START?</span><h2>Begin learning with {course.title}</h2><p>Enroll to unlock the published course lessons.</p></div>
+          {enrollmentAction()}
+        </section>
+
+        <div className="course-public-mobile-enroll"><span><small>Course fee</small><strong>{formatCoursePrice(course.price_inr)}</strong></span><div>{enrollmentAction()}</div></div>
+      </main>
+    </div>
+  );
+}
