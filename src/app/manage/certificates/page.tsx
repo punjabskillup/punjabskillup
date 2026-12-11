@@ -59,6 +59,10 @@ export default async function ManageCertificatesPage({
     admin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
     headers(),
   ]);
+  if (coursesResult.error) {
+    console.error("Admin certificate course list lookup failed.", coursesResult.error.message);
+    return <ManagePage><p className="manage-message" role="alert">The admin panel cannot read course names. Apply the latest certificate permission migration and refresh.</p></ManagePage>;
+  }
   const names = new Map((profilesResult.data ?? []).map((item) => [item.id, item.full_name?.trim() || ""]));
   const courseNames = new Map((coursesResult.data ?? []).map((item) => [item.id, item.title]));
   const authUsers = new Map((authUsersResult.data?.users ?? []).map((item) => [item.id, item]));
@@ -73,6 +77,7 @@ export default async function ManageCertificatesPage({
     invalid: "Choose a valid paid purchase.",
     "not-paid": "Certificates can only be issued for a confirmed paid purchase.",
     "missing-name": "We couldn’t read a full name from this learner’s profile or sign-in account. Check the selected student and try again.",
+    "course-lookup-error": "The admin account could not read the course record. Apply the latest certificate permission migration, then try again.",
     "course-not-found": "The course linked to this paid purchase could not be found. Refresh the page and select the purchase again.",
     "already-issued": "A certificate has already been issued for this learner and course.",
     save: "We couldn’t issue the certificate. Please try again.",

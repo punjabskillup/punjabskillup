@@ -57,7 +57,10 @@ export async function issueCertificateAction(formData: FormData) {
   if (!studentName) {
     redirect("/manage/certificates?error=missing-name");
   }
-  if (courseResult.error || !courseResult.data?.title) {
+  if (courseResult.error) {
+    redirect("/manage/certificates?error=course-lookup-error");
+  }
+  if (!courseResult.data?.title) {
     redirect("/manage/certificates?error=course-not-found");
   }
 
