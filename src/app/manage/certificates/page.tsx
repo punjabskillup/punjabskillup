@@ -72,7 +72,8 @@ export default async function ManageCertificatesPage({
   const messages: Record<string, string> = {
     invalid: "Choose a valid paid purchase.",
     "not-paid": "Certificates can only be issued for a confirmed paid purchase.",
-    "missing-details": "Add the learner’s full name to their profile before issuing a certificate.",
+    "missing-name": "We couldn’t read a full name from this learner’s profile or sign-in account. Check the selected student and try again.",
+    "course-not-found": "The course linked to this paid purchase could not be found. Refresh the page and select the purchase again.",
     "already-issued": "A certificate has already been issued for this learner and course.",
     save: "We couldn’t issue the certificate. Please try again.",
     "invalid-file": "Upload a PDF, PNG, or JPG file up to 8 MB.",

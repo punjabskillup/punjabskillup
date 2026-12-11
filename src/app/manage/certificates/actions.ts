@@ -35,18 +35,30 @@ export async function issueCertificateAction(formData: FormData) {
     redirect("/manage/certificates?error=not-paid");
   }
 
-  const [{ data: profile }, { data: course }, { data: authResult }] = await Promise.all([
+  const [profileResult, courseResult, authResult] = await Promise.all([
     admin.from("profiles").select("full_name").eq("id", userId.data).maybeSingle(),
     admin.from("courses").select("title").eq("id", courseId.data).maybeSingle(),
     admin.auth.admin.getUserById(userId.data),
   ]);
-  const metadataName = authResult.user?.user_metadata?.full_name ?? authResult.user?.user_metadata?.name;
+  if (profileResult.error) {
+    console.error("Certificate learner profile lookup failed.", profileResult.error.message);
+  }
+  if (courseResult.error) {
+    console.error("Certificate course lookup failed.", courseResult.error.message);
+  }
+  if (authResult.error) {
+    console.error("Certificate learner account lookup failed.", authResult.error.message);
+  }
+  const metadataName = authResult.data.user?.user_metadata?.full_name ?? authResult.data.user?.user_metadata?.name;
   const studentName =
-    profile?.full_name?.trim() ||
+    profileResult.data?.full_name?.trim() ||
     (typeof metadataName === "string" ? metadataName.trim() : "");
 
-  if (!studentName || !course) {
-    redirect("/manage/certificates?error=missing-details");
+  if (!studentName) {
+    redirect("/manage/certificates?error=missing-name");
+  }
+  if (courseResult.error || !courseResult.data?.title) {
+    redirect("/manage/certificates?error=course-not-found");
   }
 
   const certificateId = `PSU-${new Date().getUTCFullYear()}-${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`;
@@ -55,7 +67,7 @@ export async function issueCertificateAction(formData: FormData) {
     user_id: userId.data,
     course_id: courseId.data,
     student_name: studentName,
-    course_title: course.title,
+    course_title: courseResult.data.title,
   });
 
   if (insertError) {
