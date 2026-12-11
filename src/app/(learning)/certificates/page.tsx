@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata = { title: "My certificates | Punjab Skillup" };
 
@@ -9,9 +9,7 @@ export default async function CertificatesPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/auth");
-  const requestHeaders = await headers();
-  const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ??
-    `${requestHeaders.get("x-forwarded-proto")?.split(",")[0] ?? "https"}://${requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000"}`;
+  const origin = getSiteUrl();
 
   const { data: certificates, error } = await supabase
     .from("course_certificates")

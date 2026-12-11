@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CertificateDownloadButton } from "@/components/certificate-download-button";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "Verify your certificate | Punjab Skillup",
@@ -18,9 +18,7 @@ export default async function VerifyCertificatePage({
 }) {
   const params = await searchParams;
   const submittedId = params.certificateId?.trim().toUpperCase() ?? "";
-  const requestHeaders = await headers();
-  const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ??
-    `${requestHeaders.get("x-forwarded-proto")?.split(",")[0] ?? "https"}://${requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000"}`;
+  const origin = getSiteUrl();
   let certificate: {
     certificate_id: string;
     student_name: string;

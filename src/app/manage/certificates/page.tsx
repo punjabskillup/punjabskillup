@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { headers } from "next/headers";
 import { ManagePage } from "@/components/manage-page";
 import { CopyCertificateLink } from "@/components/copy-certificate-link";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { getSiteUrl } from "@/lib/site-url";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { issueCertificateAction, uploadCertificateFileAction } from "./actions";
 
@@ -53,11 +53,10 @@ export default async function ManageCertificatesPage({
     ...pending.map((item) => item.courseId),
     ...certificates.map((item) => item.course_id),
   ])];
-  const [profilesResult, coursesResult, authUsersResult, requestHeaders] = await Promise.all([
+  const [profilesResult, coursesResult, authUsersResult] = await Promise.all([
     userIds.length ? admin.from("profiles").select("id,full_name").in("id", userIds) : Promise.resolve({ data: [], error: null }),
     courseIds.length ? admin.from("courses").select("id,title").in("id", courseIds) : Promise.resolve({ data: [], error: null }),
     admin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
-    headers(),
   ]);
   if (coursesResult.error) {
     console.error("Admin certificate course list lookup failed.", coursesResult.error.message);
@@ -66,8 +65,7 @@ export default async function ManageCertificatesPage({
   const names = new Map((profilesResult.data ?? []).map((item) => [item.id, item.full_name?.trim() || ""]));
   const courseNames = new Map((coursesResult.data ?? []).map((item) => [item.id, item.title]));
   const authUsers = new Map((authUsersResult.data?.users ?? []).map((item) => [item.id, item]));
-  const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ??
-    `${requestHeaders.get("x-forwarded-proto")?.split(",")[0] ?? "https"}://${requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000"}`;
+  const origin = getSiteUrl();
   const verificationUrl = (certificateId: string) =>
     `${origin}/verify?certificateId=${encodeURIComponent(certificateId)}`;
   const activeCertificateId = params.issued ?? params.uploaded;

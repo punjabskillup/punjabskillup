@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const inter = Inter({
@@ -13,9 +14,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    (process.env.NEXT_PUBLIC_SITE_URL || "https://YOUR-DOMAIN").replace(/\/+$/, ""),
-  ),
+  metadataBase: new URL(getSiteUrl()),
   icons: {
     icon: [{ url: "/punjabskillup_logo.png", type: "image/png" }],
     apple: [{ url: "/punjabskillup_logo.png", type: "image/png" }],

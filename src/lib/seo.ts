@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
+import { getSiteUrl } from "@/lib/site-url";
 
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://YOUR-DOMAIN"
-).replace(/\/+$/, "");
+export const SITE_URL = getSiteUrl();
 
 export function absoluteUrl(path: string) {
   return new URL(path.replace(/^\/+/, ""), `${SITE_URL}/`).toString();
