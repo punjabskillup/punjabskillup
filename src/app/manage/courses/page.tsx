@@ -57,6 +57,9 @@ async function ManageCoursesContent({
         <Link className="manage-primary-link" href="/manage/courses/new">
           Create course
         </Link>
+        <Link className="manage-secondary-link" href="/manage/certificates">
+          Manage certificates
+        </Link>
       </header>
 
       {params.notice === "cleanup" && (

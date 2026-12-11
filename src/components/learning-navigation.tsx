@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { BookOpen, ChevronDown, Compass, FileText, PlayCircle } from "lucide-react";
+import { Award, BookOpen, ChevronDown, Compass, FileText, PlayCircle } from "lucide-react";
 import { SignOutButton } from "@/components/sign-out-button";
 
 const tabs = [
   { href: "/dashboard", label: "My learning", mobileLabel: "My learning", Icon: BookOpen },
   { href: "/explore", label: "Explore courses", mobileLabel: "Explore", Icon: Compass },
   { href: "/notes", label: "Notes", mobileLabel: "Notes", Icon: FileText },
+  { href: "/certificates", label: "Certificates", mobileLabel: "Certificates", Icon: Award },
   { href: "/free-lectures", label: "Free lectures", mobileLabel: "Free", Icon: PlayCircle },
 ] as const;
 
