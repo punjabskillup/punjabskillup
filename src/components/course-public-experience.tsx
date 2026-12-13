@@ -654,12 +654,17 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
             {outlineChapters.length > 0 ? (
               <div className="course-profile-outline-grid">
                 {outlineChapters.map((chapter, index) => (
-                  <article className="course-profile-module" key={chapter.id}>
-                    <header>
-                      <span className="course-profile-module-number">MODULE {String(index + 1).padStart(2, "0")}</span>
-                      <span className="course-profile-module-count">{chapter.lessons.length} {chapter.lessons.length === 1 ? "lesson" : "lessons"}</span>
-                    </header>
-                    <h2>{chapter.title}</h2>
+                  <details className="course-profile-module" key={chapter.id} open={index === 0}>
+                    <summary>
+                      <div className="course-profile-module-meta">
+                        <span className="course-profile-module-number">MODULE {String(index + 1).padStart(2, "0")}</span>
+                        <span className="course-profile-module-count">{chapter.lessons.length} {chapter.lessons.length === 1 ? "lesson" : "lessons"}</span>
+                      </div>
+                      <div className="course-profile-module-title">
+                        <h2>{chapter.title}</h2>
+                        <ChevronDown aria-hidden="true" />
+                      </div>
+                    </summary>
                     <ol>
                       {chapter.lessons.map((lesson, lessonIndex) => lesson.lesson_id && lesson.lesson_title ? (
                         <li key={lesson.lesson_id}>
@@ -668,7 +673,7 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
                         </li>
                       ) : null)}
                     </ol>
-                  </article>
+                  </details>
                 ))}
               </div>
             ) : (

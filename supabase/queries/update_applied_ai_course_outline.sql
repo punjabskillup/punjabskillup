@@ -1,9 +1,9 @@
--- Replace the Applied AI & ML Essentials chapter/topic names using the
--- supplied curriculum. Existing lecture rows are reused by course-wide
--- position, preserving their IDs, video references, lesson types, content,
--- and publication flags.
--- This script requires exactly 100 existing lecture rows. It raises an error
--- and rolls back if the course or lesson count does not match.
+-- Create the Applied AI & ML Essentials outline from the supplied curriculum.
+-- With zero existing lessons, this creates 100 unpublished text-lesson
+-- placeholders with no fabricated lesson content or video references.
+-- With exactly 100 existing lessons, it reuses the rows by course-wide
+-- position, preserving IDs, media, content, lesson types, and publish flags.
+-- Any other count aborts and rolls back.
 -- Review the preview query first, then run the full script in Supabase SQL Editor.
 
 -- Preview the target course and current lesson count before applying changes.
@@ -143,6 +143,7 @@ declare
   v_course_count integer;
   v_lesson_count integer;
   v_updated_lesson_count integer;
+  v_created_lesson_count integer;
 begin
   select count(*), (array_agg(c.id))[1]
     into v_course_count, v_course_id
@@ -160,46 +161,97 @@ begin
   from public.lectures l
   where l.course_id = v_course_id;
 
-  if v_lesson_count <> 100 then
+  if v_lesson_count not in (0, 100) then
     raise exception
-      'Expected exactly 100 existing lesson rows to preserve their media; found %. No outline changes were applied.',
+      'Expected either 0 lessons to create outline placeholders or 100 lessons to preserve; found %. No outline changes were applied.',
       v_lesson_count;
   end if;
 
-  update public.chapters ch
-  set position = ch.position + 1000,
-      updated_at = now()
-  where ch.course_id = v_course_id;
+  if v_lesson_count = 0 then
+    -- No lessons reference these chapters, so replace any empty outline rows.
+    delete from public.chapters ch
+    where ch.course_id = v_course_id;
 
-  insert into public.chapters (course_id, title, description, position)
-  select v_course_id, modules.module_title, '', modules.module_position
-  from (
-    select distinct module_position, module_title
-    from applied_ai_outline_input
-  ) as modules
-  order by modules.module_position;
+    insert into public.chapters (course_id, title, description, position)
+    select v_course_id, modules.module_title, '', modules.module_position
+    from (
+      select distinct module_position, module_title
+      from applied_ai_outline_input
+    ) as modules
+    order by modules.module_position;
 
-  update public.lectures l
-  set title = outline.topic_title,
-      chapter_id = ch.id
-  from applied_ai_outline_input outline
-  join public.chapters ch
-    on ch.course_id = v_course_id
-   and ch.position = outline.module_position
-  where l.course_id = v_course_id
-    and l.position = outline.topic_position;
+    insert into public.lectures (
+      course_id,
+      chapter_id,
+      title,
+      position,
+      lesson_type,
+      video_provider,
+      video_ref,
+      text_content,
+      is_published,
+      is_free
+    )
+    select
+      v_course_id,
+      ch.id,
+      outline.topic_title,
+      outline.topic_position,
+      'text',
+      null,
+      null,
+      null,
+      false,
+      false
+    from applied_ai_outline_input outline
+    join public.chapters ch
+      on ch.course_id = v_course_id
+     and ch.position = outline.module_position
+    order by outline.topic_position;
 
-  get diagnostics v_updated_lesson_count = row_count;
+    get diagnostics v_created_lesson_count = row_count;
 
-  if v_updated_lesson_count <> 100 then
-    raise exception
-      'Expected to update 100 lessons, but updated %. The transaction will roll back.',
-      v_updated_lesson_count;
+    if v_created_lesson_count <> 100 then
+      raise exception
+        'Expected to create 100 outline lessons, but created %. The transaction will roll back.',
+        v_created_lesson_count;
+    end if;
+  else
+    update public.chapters ch
+    set position = ch.position + 1000,
+        updated_at = now()
+    where ch.course_id = v_course_id;
+
+    insert into public.chapters (course_id, title, description, position)
+    select v_course_id, modules.module_title, '', modules.module_position
+    from (
+      select distinct module_position, module_title
+      from applied_ai_outline_input
+    ) as modules
+    order by modules.module_position;
+
+    update public.lectures l
+    set title = outline.topic_title,
+        chapter_id = ch.id
+    from applied_ai_outline_input outline
+    join public.chapters ch
+      on ch.course_id = v_course_id
+     and ch.position = outline.module_position
+    where l.course_id = v_course_id
+      and l.position = outline.topic_position;
+
+    get diagnostics v_updated_lesson_count = row_count;
+
+    if v_updated_lesson_count <> 100 then
+      raise exception
+        'Expected to update 100 lessons, but updated %. The transaction will roll back.',
+        v_updated_lesson_count;
+    end if;
+
+    delete from public.chapters ch
+    where ch.course_id = v_course_id
+      and ch.position >= 1000;
   end if;
-
-  delete from public.chapters ch
-  where ch.course_id = v_course_id
-    and ch.position >= 1000;
 end;
 $$;
 
