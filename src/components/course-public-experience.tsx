@@ -618,6 +618,46 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     );
   }
 
+  if (course.slug === "applied-ai-and-ml-essentials") {
+    return (
+      <div className="course-public-route">
+        {signedIn ? <LearningNavigation name={learnerName || learnerEmail || "Learner"} /> : <PublicCourseHeader returnTo={`/courses/${course.id}`} />}
+        <main className="applied-ai-page">
+          <div className="course-landing-breadcrumbs"><Link href="/explore">Explore courses</Link><span aria-hidden="true">/</span><span>{course.title}</span></div>
+          <section className="applied-ai-hero">
+            <div className="applied-ai-copy">
+              <span className="course-landing-kicker">PUNJAB SKILLUP</span>
+              <h1>{course.title}</h1>
+              <p>Build your understanding of artificial intelligence and machine learning with this focused course.</p>
+              <div className="applied-ai-actions">
+                {enrollmentAction()}
+                <a className="applied-ai-certificate-link" href="#certificate-sample">View certificate sample <ArrowRight aria-hidden="true" /></a>
+              </div>
+            </div>
+            <div className="applied-ai-cover">
+              {thumbnailUrl ? <Image src={thumbnailUrl} alt={`${course.title} course`} fill sizes="(max-width: 760px) 100vw, 45vw" priority unoptimized /> : <BookOpen aria-hidden="true" />}
+            </div>
+          </section>
+          <section className="applied-ai-certificate" id="certificate-sample">
+            <div>
+              <span className="course-landing-kicker">COURSE COMPLETION</span>
+              <h2>A certificate to mark your achievement</h2>
+              <p>Students who complete the course can receive a PunjabSkillUp certificate. Here is a sample of the certificate design.</p>
+              <a className="applied-ai-certificate-link" href="/PunjabSkillUp%20Certificate.png" target="_blank" rel="noreferrer">Open certificate sample <ArrowRight aria-hidden="true" /></a>
+            </div>
+            <a className="applied-ai-certificate-preview" href="/PunjabSkillUp%20Certificate.png" target="_blank" rel="noreferrer" aria-label="Open PunjabSkillUp certificate sample">
+              <Image src="/PunjabSkillUp%20Certificate.png" alt="PunjabSkillUp certificate sample" width={2000} height={1414} unoptimized />
+            </a>
+          </section>
+          <section className="applied-ai-bottom">
+            <div><span className="course-landing-kicker">READY TO BEGIN?</span><h2>Start learning with PunjabSkillUp</h2><p>{formatCoursePrice(course.price_inr)}</p></div>
+            {enrollmentAction()}
+          </section>
+        </main>
+      </div>
+    );
+  }
+
   function renderLiveClass(liveClass: LiveClass, isHistory: boolean) {
     const canJoin = !isHistory && liveClass.status === "scheduled" && Boolean(liveClass.meet_url);
     return (
