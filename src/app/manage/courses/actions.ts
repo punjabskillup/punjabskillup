@@ -106,6 +106,9 @@ function courseSaveErrorCode(error: { code?: string; message?: string } | null, 
   if (error?.message?.includes("Complete course details and price")) {
     return "readiness";
   }
+  if (error?.message?.includes("lectures_published_content_check")) {
+    return "lesson-content";
+  }
   if (error?.code === "PGRST204" || error?.code === "42703" || error?.code === "PGRST202") {
     return "migration";
   }
