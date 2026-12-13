@@ -16,8 +16,8 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   icons: {
-    icon: [{ url: "/punjabskillup_logo.png", type: "image/png" }],
-    apple: [{ url: "/punjabskillup_logo.png", type: "image/png" }],
+    icon: [{ url: "/favicon.ico", type: "image/x-icon" }],
+    apple: [{ url: "/favicon.png", type: "image/png", sizes: "96x96" }],
   },
 };
 
