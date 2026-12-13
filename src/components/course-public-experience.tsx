@@ -630,7 +630,6 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
               <h1>{course.title}</h1>
               <p>Build your understanding of artificial intelligence and machine learning with this focused course.</p>
               <div className="applied-ai-actions">
-                {enrollmentAction()}
                 <a className="applied-ai-certificate-link" href="#certificate-sample">View certificate sample <ArrowRight aria-hidden="true" /></a>
               </div>
             </div>
