@@ -681,6 +681,12 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
               <Image src="/PunjabSkillUp%20C%2B%2B%20Certificate.png" alt="PunjabSkillUp C++ course certificate sample" width={2000} height={1415} unoptimized />
             </a>
           </section>
+          <section className="course-profile-bottom course-profile-cpp-bottom" aria-label="Course price">
+            <div>
+              <span className="course-landing-kicker">COURSE FEE</span>
+              <h2>{formatCoursePrice(course.price_inr)}</h2>
+            </div>
+          </section>
         </main>
       </div>
     );
