@@ -581,6 +581,7 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
   } = props;
   const chapters = getChapters(outline);
   const courseHighlights = chapters.slice(0, 3);
+  const isAiEssentialsCourse = course.slug === "applied-ai-and-ml-essentials";
   const hasCppCertificate = course.title.toLowerCase().includes("c++");
   const nextLesson = outline.find(
     (lesson) => lesson.lesson_id && (enrolled || lesson.is_free_preview),
@@ -623,50 +624,103 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     );
   }
 
-  if (course.slug === "applied-ai-and-ml-essentials") {
+  if (isAiEssentialsCourse || hasCppCertificate) {
+    const courseProfile: {
+      intro: string;
+      why: [string, string][];
+      topics: string[];
+      projectTitle: string;
+      projectDescription: string;
+      certificateImage: string;
+      certificateAlt: string;
+    } = isAiEssentialsCourse
+      ? {
+          intro: "Make sense of artificial intelligence and machine learning—from how models learn from data to where these ideas can be applied.",
+          why: [
+            ["Build a clear foundation", "Understand the ideas behind AI and machine learning, and how they relate."],
+            ["See what data can reveal", "Explore how patterns in data can help a model make predictions or group information."],
+            ["Think beyond the model", "Learn to consider how a result is evaluated and where an AI approach may be useful."],
+          ],
+          topics: ["AI and machine learning foundations", "Learning from data", "Understanding model results"],
+          projectTitle: "A small prediction workflow",
+          projectDescription: "As an illustrative project idea, take a small dataset, define a prediction question, inspect a model’s results, and explain what those results do—and do not—tell you.",
+          certificateImage: "/PunjabSkillUp%20Certificate.png",
+          certificateAlt: "PunjabSkillUp AI and machine learning certificate sample",
+        }
+      : {
+          intro: "Turn programming logic into efficient C++ solutions by learning how to organize data and choose an approach for a problem.",
+          why: [
+            ["Choose how to organize data", "See how different structures support different ways of storing and accessing information."],
+            ["Plan a solution", "Break a problem into steps and select an algorithm that fits the task."],
+            ["Compare trade-offs", "Reason about how an approach affects time, memory, and the clarity of your code."],
+          ],
+          topics: ["Core data structures", "Algorithms and problem solving", "Efficiency and trade-offs"],
+          projectTitle: "A smarter library catalogue",
+          projectDescription: "As an illustrative project idea, organize a small book catalogue, support search and updates, then compare how different data structures change those operations.",
+          certificateImage: "/PunjabSkillUp%20C%2B%2B%20Certificate.png",
+          certificateAlt: "PunjabSkillUp C++ course certificate sample",
+        };
+    const topics = courseHighlights.length
+      ? courseHighlights.map((chapter) => ({
+          title: chapter.title,
+          detail: chapter.lessons.find((lesson) => lesson.lesson_title)?.lesson_title ?? "A key part of the course learning path.",
+        }))
+      : courseProfile.topics.map((title) => ({ title, detail: "A key idea explored in this course." }));
+
     return (
       <div className="course-public-route">
         {signedIn ? <LearningNavigation name={learnerName || learnerEmail || "Learner"} /> : <PublicCourseHeader returnTo={`/courses/${course.id}`} />}
-        <main className="applied-ai-page">
-          <section className="applied-ai-hero">
-            <div className="applied-ai-copy">
-              <span className="course-landing-kicker">PUNJAB SKILLUP</span>
+        <main className="course-profile-page">
+          <section className="course-profile-hero">
+            <div className="course-profile-hero-copy">
+              <span className="course-landing-kicker">PUNJAB SKILLUP COURSE</span>
               <h1>{course.title}</h1>
-              <p>Build your understanding of artificial intelligence and machine learning with this focused course.</p>
-              <div className="applied-ai-actions">
-                <a className="applied-ai-certificate-link" href="#certificate-sample">View certificate sample <ArrowRight aria-hidden="true" /></a>
+              <p>{courseProfile.intro}</p>
+              <div className="course-profile-hero-links">
+                <a href="#course-profile-topics">Explore the course <ArrowRight aria-hidden="true" /></a>
+                <a href="#course-profile-certificate">View certificate <ArrowRight aria-hidden="true" /></a>
               </div>
             </div>
-            <div className="applied-ai-cover">
+            <div className="course-profile-cover">
               {thumbnailUrl ? <Image src={thumbnailUrl} alt={`${course.title} course`} fill sizes="(max-width: 760px) 100vw, 45vw" priority unoptimized /> : <BookOpen aria-hidden="true" />}
             </div>
           </section>
-          {courseHighlights.length > 0 && (
-            <section className="applied-ai-topics" aria-labelledby="applied-ai-topics-title">
-              <header><span className="course-landing-kicker">A LOOK INSIDE</span><h2 id="applied-ai-topics-title">Explore key topics</h2><p>A few highlights from the course learning path.</p></header>
-              <div className="applied-ai-topic-grid">
-                {courseHighlights.map((chapter, index) => (
-                  <article className="applied-ai-topic-card" key={chapter.id}>
-                    <span>0{index + 1}</span><h3>{chapter.title}</h3>
-                    {chapter.lessons[0]?.lesson_title && <p>Starts with {chapter.lessons[0].lesson_title}</p>}
-                  </article>
-                ))}
-              </div>
-            </section>
-          )}
-          <section className="applied-ai-certificate" id="certificate-sample">
-            <div>
-              <span className="course-landing-kicker">COURSE COMPLETION</span>
-              <h2>A certificate to mark your achievement</h2>
-              <p>Students who complete the course can receive a PunjabSkillUp certificate. Here is a sample of the certificate design.</p>
-              <a className="applied-ai-certificate-link" href="/PunjabSkillUp%20Certificate.png" target="_blank" rel="noreferrer">Open certificate sample <ArrowRight aria-hidden="true" /></a>
+          <section className="course-profile-section" id="course-profile-why">
+            <header className="course-profile-section-heading"><span className="course-landing-kicker">WHY THIS COURSE</span><h2>Build skills with purpose</h2><p>A focused introduction to the ideas and ways of thinking behind {isAiEssentialsCourse ? "applied AI and machine learning" : "data structures and algorithms"}.</p></header>
+            <div className="course-profile-why-grid">
+              {courseProfile.why.map(([title, description], index) => <article className="course-profile-why-card" key={title}><span>0{index + 1}</span><h3>{title}</h3><p>{description}</p></article>)}
             </div>
-            <a className="applied-ai-certificate-preview" href="/PunjabSkillUp%20Certificate.png" target="_blank" rel="noreferrer" aria-label="Open PunjabSkillUp certificate sample">
-              <Image src="/PunjabSkillUp%20Certificate.png" alt="PunjabSkillUp certificate sample" width={2000} height={1414} unoptimized />
+          </section>
+          <section className="course-profile-section" id="course-profile-topics">
+            <header className="course-profile-section-heading"><span className="course-landing-kicker">WHAT YOU’LL LEARN</span><h2>Explore the learning path</h2><p>Start with a few course highlights, then open the full outline if you want more detail.</p></header>
+            <div className="course-profile-topic-grid">
+              {topics.map((topic, index) => <article className="course-profile-topic-card" key={`${topic.title}-${index}`}><span>0{index + 1}</span><h3>{topic.title}</h3><p>{topic.detail}</p></article>)}
+            </div>
+            {chapters.length > 0 && (
+              <details className="course-profile-outline">
+                <summary>Browse the full course outline <ChevronDown aria-hidden="true" /></summary>
+                <div>{chapters.map((chapter, index) => <section key={chapter.id}><h3><span>{String(index + 1).padStart(2, "0")}</span>{chapter.title}</h3>{chapter.lessons.length > 0 && <ul>{chapter.lessons.map((lesson) => lesson.lesson_id && lesson.lesson_title ? <li key={lesson.lesson_id}>{lesson.lesson_title}</li> : null)}</ul>}</section>)}</div>
+              </details>
+            )}
+          </section>
+          <section className="course-profile-project" id="course-profile-project">
+            <div className="course-profile-project-copy"><span className="course-landing-kicker">PROJECT IDEA · ILLUSTRATIVE</span><h2>{courseProfile.projectTitle}</h2><p>{courseProfile.projectDescription}</p><small>This is an example concept for the page, not a claim that this exact project is included in the course.</small></div>
+            <div className="course-profile-project-steps" aria-label="Project flow"><span>01 <strong>Understand</strong></span><ArrowRight aria-hidden="true" /><span>02 <strong>Build</strong></span><ArrowRight aria-hidden="true" /><span>03 <strong>Reflect</strong></span></div>
+          </section>
+          <section className="course-profile-certificate" id="course-profile-certificate">
+            <div><span className="course-landing-kicker">CERTIFICATE PREVIEW</span><h2>See the certificate design</h2><p>This is a sample preview. Learner-specific certificate details are added when a certificate is issued.</p><a className="course-profile-certificate-link" href={courseProfile.certificateImage} target="_blank" rel="noreferrer">Open certificate sample <ArrowRight aria-hidden="true" /></a></div>
+            <a className="course-profile-certificate-preview" href={courseProfile.certificateImage} target="_blank" rel="noreferrer" aria-label={`Open ${courseProfile.certificateAlt}`}>
+              <Image src={courseProfile.certificateImage} alt={courseProfile.certificateAlt} width={2000} height={1415} unoptimized />
             </a>
           </section>
-          <section className="applied-ai-bottom">
-            <div><span className="course-landing-kicker">READY TO BEGIN?</span><h2>Start learning with PunjabSkillUp</h2><p>{formatCoursePrice(course.price_inr)}</p></div>
+          <section className="course-profile-faq">
+            <header className="course-profile-section-heading"><span className="course-landing-kicker">GOOD TO KNOW</span><h2>Course questions</h2></header>
+            <details><summary>Can I review the topics before enrolling?<ChevronDown aria-hidden="true" /></summary><p>Yes. Open the course outline above to review the published topics and lessons.</p></details>
+            <details><summary>Is the certificate image a completed certificate?<ChevronDown aria-hidden="true" /></summary><p>No. It is a design sample. Issued certificates display the learner’s details and verification information.</p></details>
+            <details><summary>How do I enroll?<ChevronDown aria-hidden="true" /></summary><p>Use the enrollment button below. If you’re not signed in, you’ll be guided to create or access your account first.</p></details>
+          </section>
+          <section className="course-profile-bottom">
+            <div><span className="course-landing-kicker">READY TO BEGIN?</span><h2>Start learning with PunjabSkillUp</h2><p>Course fee · {formatCoursePrice(course.price_inr)}</p></div>
             {enrollmentAction()}
           </section>
         </main>
@@ -735,20 +789,6 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
             {!courseHighlights.length && <article className="course-landing-feature"><h3>Course overview</h3><p>{course.description}</p></article>}
           </div>
         </section>
-
-        {hasCppCertificate && (
-          <section className="applied-ai-certificate" id="certificate-sample">
-            <div>
-              <span className="course-landing-kicker">COURSE COMPLETION</span>
-              <h2>A certificate to mark your achievement</h2>
-              <p>Students who complete this course can receive a PunjabSkillUp certificate. View the sample design.</p>
-              <a className="applied-ai-certificate-link" href="/PunjabSkillUp%20C%2B%2B%20Certificate.png" target="_blank" rel="noreferrer">Open certificate sample <ArrowRight aria-hidden="true" /></a>
-            </div>
-            <a className="applied-ai-certificate-preview" href="/PunjabSkillUp%20C%2B%2B%20Certificate.png" target="_blank" rel="noreferrer" aria-label="Open C++ course certificate sample">
-              <Image src="/PunjabSkillUp%20C%2B%2B%20Certificate.png" alt="PunjabSkillUp C++ course certificate sample" width={2000} height={1415} unoptimized />
-            </a>
-          </section>
-        )}
 
         <section className="course-landing-section course-landing-curriculum" id="course-curriculum">
           <header className="course-landing-section-heading course-landing-curriculum-heading">
