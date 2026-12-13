@@ -174,6 +174,12 @@ function getDurationLabel(seconds: number | null) {
   return `${minutes} min`;
 }
 
+function getShortDescription(description: string) {
+  const normalized = description.replace(/\s+/g, " ").trim();
+  if (normalized.length <= 200) return normalized;
+  return `${normalized.slice(0, 197).trimEnd()}…`;
+}
+
 function getLessonHref(courseId: string, lessonId: string, signedIn: boolean) {
   const lessonPath = `/courses/${courseId}/lectures/${lessonId}`;
   return signedIn
@@ -574,6 +580,8 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     liveClassesError,
   } = props;
   const chapters = getChapters(outline);
+  const courseHighlights = chapters.slice(0, 3);
+  const hasCppCertificate = course.title.toLowerCase().includes("c++");
   const nextLesson = outline.find(
     (lesson) => lesson.lesson_id && (enrolled || lesson.is_free_preview),
   );
@@ -584,9 +592,6 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
   const nextHref = nextLesson?.lesson_id && signedIn
     ? `/courses/${course.id}/lectures/${nextLesson.lesson_id}`
     : `/auth?mode=login&next=${encodeURIComponent(`/courses/${course.id}`)}`;
-  const formats = [...new Set(
-    chapters.flatMap((chapter) => chapter.lessons.map((lesson) => getLessonTypeLabel(lesson.lesson_type))),
-  )];
   const hasPreview = outline.some((lesson) => lesson.is_free_preview);
   const upcomingClasses = liveClasses
     .filter((liveClass) => liveClass.is_upcoming)
@@ -623,7 +628,6 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
       <div className="course-public-route">
         {signedIn ? <LearningNavigation name={learnerName || learnerEmail || "Learner"} /> : <PublicCourseHeader returnTo={`/courses/${course.id}`} />}
         <main className="applied-ai-page">
-          <div className="course-landing-breadcrumbs"><Link href="/explore">Explore courses</Link><span aria-hidden="true">/</span><span>{course.title}</span></div>
           <section className="applied-ai-hero">
             <div className="applied-ai-copy">
               <span className="course-landing-kicker">PUNJAB SKILLUP</span>
@@ -637,6 +641,19 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
               {thumbnailUrl ? <Image src={thumbnailUrl} alt={`${course.title} course`} fill sizes="(max-width: 760px) 100vw, 45vw" priority unoptimized /> : <BookOpen aria-hidden="true" />}
             </div>
           </section>
+          {courseHighlights.length > 0 && (
+            <section className="applied-ai-topics" aria-labelledby="applied-ai-topics-title">
+              <header><span className="course-landing-kicker">A LOOK INSIDE</span><h2 id="applied-ai-topics-title">Explore key topics</h2><p>A few highlights from the course learning path.</p></header>
+              <div className="applied-ai-topic-grid">
+                {courseHighlights.map((chapter, index) => (
+                  <article className="applied-ai-topic-card" key={chapter.id}>
+                    <span>0{index + 1}</span><h3>{chapter.title}</h3>
+                    {chapter.lessons[0]?.lesson_title && <p>Starts with {chapter.lessons[0].lesson_title}</p>}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
           <section className="applied-ai-certificate" id="certificate-sample">
             <div>
               <span className="course-landing-kicker">COURSE COMPLETION</span>
@@ -675,57 +692,20 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     );
   }
 
-  const features = [
-    {
-      Icon: BookOpen,
-      title: "A clear learning path",
-      description: `${course.chapter_count} chapters and ${course.lesson_count} lessons, organized into a course outline.`,
-    },
-    {
-      Icon: ClipboardList,
-      title: "Learn in different formats",
-      description: formats.length ? `This course includes ${formats.join(", ").toLowerCase()} lessons.` : "Course lessons and materials are grouped by chapter.",
-    },
-    {
-      Icon: Check,
-      title: "Learn at your pace",
-      description: "Study when it works for you and return to your course from your account.",
-    },
-    {
-      Icon: hasPreview ? Play : FileText,
-      title: hasPreview ? "Preview before enrolling" : "See what you will study",
-      description: hasPreview ? "Open the free preview lessons to get a feel for the course." : "Review the chapters and lessons before choosing to enroll.",
-    },
-  ];
-
   return (
     <div className="course-public-route">
       {signedIn ? <LearningNavigation name={learnerName || learnerEmail || "Learner"} /> : <PublicCourseHeader returnTo={`/courses/${course.id}`} />}
       <main className="course-landing-main">
-        <div className="course-landing-breadcrumbs"><Link href="/explore">Explore courses</Link><span aria-hidden="true">/</span><span>{course.title}</span></div>
-
         <section className="course-landing-hero" id="course-overview">
           <div className="course-landing-hero-copy">
             <span className="course-landing-kicker">PUNJAB SKILLUP COURSE</span>
             <h1>{course.title}</h1>
-            <p>{course.description}</p>
-            <div className="course-landing-stats" aria-label="Course facts">
-              <span><BookOpen aria-hidden="true" /><strong>{course.chapter_count}</strong> chapters</span>
-              <span><Play aria-hidden="true" /><strong>{course.lesson_count}</strong> lessons</span>
-              {hasPreview && <span><Check aria-hidden="true" />Free preview available</span>}
-            </div>
+            <p>{getShortDescription(course.description)}</p>
             <a className="course-landing-text-link" href="#course-curriculum">Explore the curriculum <ArrowRight aria-hidden="true" /></a>
           </div>
           <aside className="course-landing-enrollment">
             <div className="course-landing-cover">
               {thumbnailUrl ? <Image src={thumbnailUrl} alt={`${course.title} course`} fill sizes="(max-width: 760px) 100vw, 38vw" priority unoptimized /> : <BookOpen aria-hidden="true" />}
-            </div>
-            <div className="course-landing-enrollment-copy">
-              <span className="eyebrow">COURSE FEE</span>
-              <strong className="course-landing-price">{formatCoursePrice(course.price_inr)}</strong>
-              {enrollmentAction()}
-              {!signedIn && <p className="course-public-login-hint">Already have an account? <Link href={`/auth?mode=login&next=${encodeURIComponent(`/courses/${course.id}`)}`}>Log in</Link></p>}
-              {enrolled && <p className="course-public-login-hint">You’re enrolled in this course.</p>}
             </div>
           </aside>
         </section>
@@ -740,34 +720,46 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
 
         <section className="course-landing-section" id="why-this-course">
           <header className="course-landing-section-heading">
-            <span className="course-landing-kicker">WHY THIS COURSE</span>
-            <h2>A practical way to build your skills</h2>
-            <p>Get a clear view of the learning path, lesson formats, and course access before you enroll.</p>
+            <span className="course-landing-kicker">A LOOK INSIDE</span>
+            <h2>Explore key topics</h2>
+            <p>A few highlights from this course’s learning path.</p>
           </header>
-          <div className="course-landing-feature-grid">
-            {features.map(({ Icon, title, description }, index) => (
-              <article className="course-landing-feature" key={title}>
-                <span className="course-landing-feature-icon"><Icon aria-hidden="true" /></span>
+          <div className="course-landing-feature-grid course-landing-topic-grid">
+            {courseHighlights.map((chapter, index) => (
+              <article className="course-landing-feature" key={chapter.id}>
                 <span className="course-landing-feature-number">0{index + 1}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
+                <h3>{chapter.title}</h3>
+                {chapter.lessons[0]?.lesson_title && <p>Starts with {chapter.lessons[0].lesson_title}</p>}
               </article>
             ))}
+            {!courseHighlights.length && <article className="course-landing-feature"><h3>Course overview</h3><p>{course.description}</p></article>}
           </div>
         </section>
 
+        {hasCppCertificate && (
+          <section className="applied-ai-certificate" id="certificate-sample">
+            <div>
+              <span className="course-landing-kicker">COURSE COMPLETION</span>
+              <h2>A certificate to mark your achievement</h2>
+              <p>Students who complete this course can receive a PunjabSkillUp certificate. View the sample design.</p>
+              <a className="applied-ai-certificate-link" href="/PunjabSkillUp%20C%2B%2B%20Certificate.png" target="_blank" rel="noreferrer">Open certificate sample <ArrowRight aria-hidden="true" /></a>
+            </div>
+            <a className="applied-ai-certificate-preview" href="/PunjabSkillUp%20C%2B%2B%20Certificate.png" target="_blank" rel="noreferrer" aria-label="Open C++ course certificate sample">
+              <Image src="/PunjabSkillUp%20C%2B%2B%20Certificate.png" alt="PunjabSkillUp C++ course certificate sample" width={2000} height={1415} unoptimized />
+            </a>
+          </section>
+        )}
+
         <section className="course-landing-section course-landing-curriculum" id="course-curriculum">
           <header className="course-landing-section-heading course-landing-curriculum-heading">
-            <div><span className="course-landing-kicker">WHAT YOU’LL LEARN</span><h2>Course curriculum</h2><p>Explore the chapters and lessons included in this course.</p></div>
-            <span className="course-landing-count">{course.chapter_count} chapters <i aria-hidden="true">·</i> {course.lesson_count} lessons</span>
+            <div><span className="course-landing-kicker">WHAT YOU’LL LEARN</span><h2>Course curriculum</h2><p>Browse the topics covered in this course.</p></div>
           </header>
           <div className="course-landing-curriculum-list">
             {chapters.length ? chapters.map((chapter, chapterIndex) => (
-              <details className="course-public-chapter" key={chapter.id} open={chapterIndex === 0}>
+              <details className="course-public-chapter" key={chapter.id}>
                 <summary>
                   <ChevronDown aria-hidden="true" />
                   <span><small>CHAPTER {String(chapterIndex + 1).padStart(2, "0")}</small><strong>{chapter.title}</strong></span>
-                  <span className="course-public-chapter-count">{chapter.lessons.length} {chapter.lessons.length === 1 ? "lesson" : "lessons"}</span>
                 </summary>
                 <ol>
                   {chapter.lessons.map((lesson) => {
@@ -820,7 +812,7 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
         <section className="course-landing-section course-landing-faq" id="course-faq">
           <header className="course-landing-section-heading"><span className="course-landing-kicker">GOOD TO KNOW</span><h2>Frequently asked questions</h2></header>
           <div className="course-landing-faq-list">
-            <details><summary>What is included in this course?<ChevronDown aria-hidden="true" /></summary><p>The course contains {course.chapter_count} chapters and {course.lesson_count} published lessons. Lesson formats include {formats.length ? formats.join(", ").toLowerCase() : "course content organized by chapter"}.</p></details>
+            <details><summary>What is included in this course?<ChevronDown aria-hidden="true" /></summary><p>The course includes the topics shown in the published curriculum. You can review the learning path above before enrolling.</p></details>
             <details><summary>How do I access the lessons?<ChevronDown aria-hidden="true" /></summary><p>Sign in and enroll in the course. Once enrollment is confirmed, open the course from your learning space.</p></details>
             <details><summary>Can I preview a lesson before enrolling?<ChevronDown aria-hidden="true" /></summary><p>{hasPreview ? "Yes. Lessons marked Free preview can be opened before enrollment." : "This course does not currently have a free preview lesson."}</p></details>
             <details><summary>Can I continue learning later?<ChevronDown aria-hidden="true" /></summary><p>Yes. Sign in to return to your course and continue from your learning space.</p></details>
@@ -828,7 +820,7 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
         </section>
 
         <section className="course-landing-bottom-cta">
-          <div><span className="course-landing-kicker">READY TO START?</span><h2>Begin learning with {course.title}</h2><p>Enroll to unlock the published course lessons.</p></div>
+          <div><span className="course-landing-kicker">READY TO START?</span><h2>Begin learning with {course.title}</h2><p>Course fee · {formatCoursePrice(course.price_inr)}</p></div>
           {enrollmentAction()}
         </section>
 
