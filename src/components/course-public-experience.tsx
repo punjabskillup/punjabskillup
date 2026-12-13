@@ -625,7 +625,13 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     );
   }
 
-  if (isCppCourse) {
+  if (isCppCourse || isAiEssentialsCourse) {
+    const certificateImage = isCppCourse
+      ? "/PunjabSkillUp%20C%2B%2B%20Certificate.png"
+      : "/PunjabSkillUp%20Certificate.png";
+    const certificateAlt = isCppCourse
+      ? "PunjabSkillUp C++ course certificate sample"
+      : "PunjabSkillUp AI and machine learning certificate sample";
     const outlineChapters = chapters.filter((chapter) =>
       chapter.lessons.some((lesson) => lesson.lesson_id && lesson.lesson_title),
     );
@@ -638,7 +644,7 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     return (
       <div className="course-public-route">
         {signedIn ? <LearningNavigation name={learnerName || learnerEmail || "Learner"} /> : <PublicCourseHeader returnTo={`/courses/${course.id}`} />}
-        <main className="course-profile-page course-profile-cpp-page">
+        <main className="course-profile-page course-profile-outline-page">
           <section className="course-profile-section course-profile-cpp-outline" id="course-profile-topics">
             <header className="course-profile-section-heading">
               <span className="course-landing-kicker">COURSE OUTLINE</span>
@@ -671,21 +677,22 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
               </div>
             )}
           </section>
-          <section className="course-profile-certificate course-profile-cpp-certificate" id="course-profile-certificate">
+          <section className="course-profile-certificate course-profile-outline-certificate" id="course-profile-certificate">
             <div>
               <span className="course-landing-kicker">CERTIFICATE PREVIEW</span>
               <h2>Certificate design</h2>
               <p>This is a sample preview. Learner-specific certificate details are added when a certificate is issued.</p>
             </div>
-            <a className="course-profile-certificate-preview" href="/PunjabSkillUp%20C%2B%2B%20Certificate.png" target="_blank" rel="noreferrer" aria-label="Open C++ course certificate sample">
-              <Image src="/PunjabSkillUp%20C%2B%2B%20Certificate.png" alt="PunjabSkillUp C++ course certificate sample" width={2000} height={1415} unoptimized />
+            <a className="course-profile-certificate-preview" href={certificateImage} target="_blank" rel="noreferrer" aria-label={`Open ${certificateAlt}`}>
+              <Image src={certificateImage} alt={certificateAlt} width={2000} height={1415} unoptimized />
             </a>
           </section>
-          <section className="course-profile-bottom course-profile-cpp-bottom" aria-label="Course price">
+          <section className="course-profile-bottom course-profile-outline-bottom" aria-label="Course enrollment">
             <div>
               <span className="course-landing-kicker">COURSE FEE</span>
               <h2>{formatCoursePrice(course.price_inr)}</h2>
             </div>
+            {enrollmentAction()}
           </section>
         </main>
       </div>

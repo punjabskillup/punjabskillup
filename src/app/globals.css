@@ -10430,11 +10430,16 @@ a.home-social-link:focus-visible {
 .course-profile-module li > div { display: grid; gap: 3px; }
 .course-profile-module li strong { font-size: 11px; font-weight: 650; line-height: 1.4; }
 .course-profile-module li small { color: var(--muted); font-size: 9px; }
-.course-profile-cpp-outline { padding-top: 26px; }
-.course-profile-cpp-outline .course-profile-section-heading h1 { margin: 7px 0; font-family: var(--font-inter), sans-serif; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.8px; line-height: 1.14; }
-.course-profile-cpp-outline .course-profile-section-heading > p { margin-top: 8px; }
+.course-profile-outline-page { padding-top: 0; }
+.course-profile-outline-page .course-profile-section-heading h1 { margin: 7px 0; font-family: var(--font-inter), sans-serif; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.8px; line-height: 1.14; }
+.course-profile-outline-page .course-profile-section-heading > p { margin-top: 8px; }
 .course-profile-empty-outline { border: 1px solid var(--border); border-radius: 14px; background: #fff; padding: 24px; color: var(--muted); font-size: 13px; }
-.course-profile-cpp-certificate { padding-top: 48px; }
+.course-profile-outline-certificate { padding-top: 48px; }
+.course-profile-outline-bottom { margin-top: 38px; }
+.course-profile-outline-bottom .course-public-primary,
+.course-profile-outline-bottom .enroll-control { width: min(240px, 100%); flex: 0 0 auto; }
+.course-profile-outline-bottom .enroll-control { gap: 0; margin: 0; border: 0; border-radius: 0; background: transparent; padding: 0; box-shadow: none; }
+.course-profile-outline-bottom .enroll-control > .primary-action { border: 0; border-radius: 9px; box-shadow: none; }
 .course-profile-faq details > summary { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; padding: 0 17px; font-size: 13px; font-weight: 700; list-style: none; }
 .course-profile-faq details > summary::-webkit-details-marker { display: none; }
 .course-profile-faq details > summary svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--muted); transition: transform .15s ease; }
@@ -10490,6 +10495,9 @@ a.home-social-link:focus-visible {
   .course-profile-certificate { gap: 16px; padding-top: 34px; }
   .course-profile-faq { padding-top: 32px; }
   .course-profile-outline { margin-top: 18px; }
+  .course-profile-outline-bottom { align-items: stretch; margin-top: 24px; }
+  .course-profile-outline-bottom .course-public-primary,
+  .course-profile-outline-bottom .enroll-control { width: 100%; }
   .course-profile-outline-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
   .course-profile-module { padding: 14px; }
   .course-profile-faq details > summary { min-height: 50px; padding: 0 13px; font-size: 12px; }
