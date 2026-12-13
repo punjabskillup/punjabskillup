@@ -10411,16 +10411,29 @@ a.home-social-link:focus-visible {
 .course-profile-why-card > span, .course-profile-topic-card > span { color: var(--red); font-size: 10px; font-weight: 800; letter-spacing: 1px; }
 .course-profile-why-card h3, .course-profile-topic-card h3 { margin: 16px 0 7px; font-family: var(--font-inter), sans-serif; font-size: 15px; line-height: 1.35; }
 .course-profile-why-card p, .course-profile-topic-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
-.course-profile-outline { margin-top: 16px; border: 1px solid var(--border); border-radius: 14px; background: #fff; }
-.course-profile-outline > summary, .course-profile-faq details > summary { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; padding: 0 17px; font-size: 13px; font-weight: 700; list-style: none; }
-.course-profile-outline > summary::-webkit-details-marker, .course-profile-faq details > summary::-webkit-details-marker { display: none; }
-.course-profile-outline > summary svg, .course-profile-faq details > summary svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--muted); transition: transform .15s ease; }
-.course-profile-outline[open] > summary svg, .course-profile-faq details[open] > summary svg { transform: rotate(180deg); }
-.course-profile-outline > div { display: grid; gap: 4px; padding: 0 17px 14px; }
-.course-profile-outline section { border-top: 1px solid var(--border); padding: 13px 0; }
-.course-profile-outline h3 { display: flex; gap: 10px; margin: 0; font-size: 13px; }
-.course-profile-outline h3 span { color: var(--red); font-size: 10px; }
-.course-profile-outline ul { display: grid; gap: 7px; margin: 10px 0 0 22px; padding: 0; color: var(--muted); font-size: 12px; }
+.course-profile-outline { margin-top: 26px; }
+.course-profile-outline-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 13px; }
+.course-profile-outline-heading > div { display: grid; gap: 4px; }
+.course-profile-outline-heading strong { font-family: var(--font-inter), sans-serif; font-size: 16px; }
+.course-profile-outline-heading > div > span, .course-profile-outline-total { color: var(--muted); font-size: 11px; }
+.course-profile-outline-total { flex: 0 0 auto; }
+.course-profile-outline-total i { padding: 0 4px; color: var(--red); font-style: normal; }
+.course-profile-outline-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.course-profile-module { overflow: hidden; border: 1px solid #eee0e1; border-radius: 14px; background: linear-gradient(145deg, #fff 30%, #fff8f8); padding: 16px; }
+.course-profile-module > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.course-profile-module-number { color: var(--red); font-size: 9px; font-weight: 800; letter-spacing: 1px; }
+.course-profile-module-count { border-radius: 99px; background: #fff; padding: 5px 8px; color: var(--muted); font-size: 9px; font-weight: 650; }
+.course-profile-module h3 { margin: 11px 0 10px; font-family: var(--font-inter), sans-serif; font-size: 15px; line-height: 1.35; }
+.course-profile-module ol { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.course-profile-module li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; border-top: 1px solid #f0e8e8; padding: 8px 0; }
+.course-profile-module li > span { padding-top: 1px; color: #a3a0a3; font-size: 9px; font-variant-numeric: tabular-nums; }
+.course-profile-module li > div { display: grid; gap: 3px; }
+.course-profile-module li strong { font-size: 11px; font-weight: 650; line-height: 1.4; }
+.course-profile-module li small { color: var(--muted); font-size: 9px; }
+.course-profile-faq details > summary { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; padding: 0 17px; font-size: 13px; font-weight: 700; list-style: none; }
+.course-profile-faq details > summary::-webkit-details-marker { display: none; }
+.course-profile-faq details > summary svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--muted); transition: transform .15s ease; }
+.course-profile-faq details[open] summary svg { transform: rotate(180deg); }
 .course-profile-project { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 28px; margin-top: 58px; border-radius: 18px; background: #17171d; padding: clamp(22px, 4vw, 34px); color: #fff; }
 .course-profile-project-copy { max-width: 680px; }
 .course-profile-project h2 { margin-top: 8px; }
@@ -10451,6 +10464,7 @@ a.home-social-link:focus-visible {
   .course-profile-cover { min-height: 220px; }
   .course-profile-certificate { grid-template-columns: 1fr; }
   .course-profile-project { grid-template-columns: 1fr; }
+  .course-profile-outline-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
   .course-profile-page { width: calc(100% - 24px); padding: 12px 0 28px; }
@@ -10470,8 +10484,10 @@ a.home-social-link:focus-visible {
   .course-profile-project-steps { justify-content: space-between; gap: 6px; }
   .course-profile-certificate { gap: 16px; padding-top: 34px; }
   .course-profile-faq { padding-top: 32px; }
-  .course-profile-outline > summary, .course-profile-faq details > summary { min-height: 50px; padding: 0 13px; font-size: 12px; }
-  .course-profile-outline > div { padding-right: 13px; padding-left: 13px; }
+  .course-profile-outline { margin-top: 18px; }
+  .course-profile-outline-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .course-profile-module { padding: 14px; }
+  .course-profile-faq details > summary { min-height: 50px; padding: 0 13px; font-size: 12px; }
   .course-profile-faq details p { margin-right: 20px; margin-left: 13px; }
   .course-profile-bottom { align-items: stretch; flex-direction: column; gap: 14px; margin-top: 24px; border-radius: 15px; padding: 19px 16px; }
   .course-profile-bottom .course-public-primary, .course-profile-bottom .enroll-control { width: 100%; }

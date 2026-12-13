@@ -29,7 +29,7 @@ function databaseErrorResponse(
   operation: string,
 ) {
   console.error(`Course ${operation} failed.`, error.message);
-  if (error.message.includes("Complete course details and price")) {
+  if (error.message.includes("Complete course details")) {
     return errorResponse(
       "Before publishing, add a course title, description, and valid price.",
       400,
@@ -314,10 +314,11 @@ async function mutateCourse(
       .from("courses")
       .update({ workflow_status: mutation.workflow_status })
       .eq("id", courseId.data)
-      .select("id,workflow_status,is_published")
+      .select("id,slug,workflow_status,is_published")
       .maybeSingle();
     if (error) return databaseErrorResponse(error, "workflow transition");
     if (!data) return errorResponse("Course not found.", 404);
+    revalidateCourseViews(data.id, data.slug);
     return NextResponse.json(data);
   }
 

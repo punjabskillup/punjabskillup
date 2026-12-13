@@ -692,15 +692,36 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
             </div>
           </section>
           <section className="course-profile-section" id="course-profile-topics">
-            <header className="course-profile-section-heading"><span className="course-landing-kicker">WHAT YOU’LL LEARN</span><h2>Explore the learning path</h2><p>Start with a few course highlights, then open the full outline if you want more detail.</p></header>
+            <header className="course-profile-section-heading"><span className="course-landing-kicker">THE LEARNING PATH</span><h2>See what you’ll learn</h2><p>Explore the modules and lessons in this course before you enroll.</p></header>
             <div className="course-profile-topic-grid">
               {topics.map((topic, index) => <article className="course-profile-topic-card" key={`${topic.title}-${index}`}><span>0{index + 1}</span><h3>{topic.title}</h3><p>{topic.detail}</p></article>)}
             </div>
             {chapters.length > 0 && (
-              <details className="course-profile-outline">
-                <summary>Browse the full course outline <ChevronDown aria-hidden="true" /></summary>
-                <div>{chapters.map((chapter, index) => <section key={chapter.id}><h3><span>{String(index + 1).padStart(2, "0")}</span>{chapter.title}</h3>{chapter.lessons.length > 0 && <ul>{chapter.lessons.map((lesson) => lesson.lesson_id && lesson.lesson_title ? <li key={lesson.lesson_id}>{lesson.lesson_title}</li> : null)}</ul>}</section>)}</div>
-              </details>
+              <div className="course-profile-outline" aria-label="Full course outline">
+                <header className="course-profile-outline-heading">
+                  <div><strong>Full course outline</strong><span>Follow the course from foundations to applied work.</span></div>
+                  <span className="course-profile-outline-total">{chapters.length} modules <i>·</i> {outline.filter((lesson) => lesson.lesson_id).length} lessons</span>
+                </header>
+                <div className="course-profile-outline-grid">
+                  {chapters.map((chapter, index) => (
+                    <article className="course-profile-module" key={chapter.id}>
+                      <header>
+                        <span className="course-profile-module-number">MODULE {String(index + 1).padStart(2, "0")}</span>
+                        <span className="course-profile-module-count">{chapter.lessons.length} {chapter.lessons.length === 1 ? "lesson" : "lessons"}</span>
+                      </header>
+                      <h3>{chapter.title}</h3>
+                      <ol>
+                        {chapter.lessons.map((lesson, lessonIndex) => lesson.lesson_id && lesson.lesson_title ? (
+                          <li key={lesson.lesson_id}>
+                            <span>{String(lessonIndex + 1).padStart(2, "0")}</span>
+                            <div><strong>{lesson.lesson_title}</strong><small>{getLessonTypeLabel(lesson.lesson_type)}{getDurationLabel(lesson.duration_seconds) ? ` · ${getDurationLabel(lesson.duration_seconds)}` : ""}</small></div>
+                          </li>
+                        ) : null)}
+                      </ol>
+                    </article>
+                  ))}
+                </div>
+              </div>
             )}
           </section>
           <section className="course-profile-project" id="course-profile-project">
