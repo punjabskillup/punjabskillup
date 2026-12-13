@@ -10423,13 +10423,18 @@ a.home-social-link:focus-visible {
 .course-profile-module > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .course-profile-module-number { color: var(--red); font-size: 9px; font-weight: 800; letter-spacing: 1px; }
 .course-profile-module-count { border-radius: 99px; background: #fff; padding: 5px 8px; color: var(--muted); font-size: 9px; font-weight: 650; }
-.course-profile-module h3 { margin: 11px 0 10px; font-family: var(--font-inter), sans-serif; font-size: 15px; line-height: 1.35; }
+.course-profile-module h2, .course-profile-module h3 { margin: 11px 0 10px; font-family: var(--font-inter), sans-serif; font-size: 15px; line-height: 1.35; }
 .course-profile-module ol { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .course-profile-module li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; border-top: 1px solid #f0e8e8; padding: 8px 0; }
 .course-profile-module li > span { padding-top: 1px; color: #a3a0a3; font-size: 9px; font-variant-numeric: tabular-nums; }
 .course-profile-module li > div { display: grid; gap: 3px; }
 .course-profile-module li strong { font-size: 11px; font-weight: 650; line-height: 1.4; }
 .course-profile-module li small { color: var(--muted); font-size: 9px; }
+.course-profile-cpp-outline { padding-top: 26px; }
+.course-profile-cpp-outline .course-profile-section-heading h1 { margin: 7px 0; font-family: var(--font-inter), sans-serif; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.8px; line-height: 1.14; }
+.course-profile-cpp-outline .course-profile-section-heading > p { margin-top: 8px; }
+.course-profile-empty-outline { border: 1px solid var(--border); border-radius: 14px; background: #fff; padding: 24px; color: var(--muted); font-size: 13px; }
+.course-profile-cpp-certificate { padding-top: 48px; }
 .course-profile-faq details > summary { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; padding: 0 17px; font-size: 13px; font-weight: 700; list-style: none; }
 .course-profile-faq details > summary::-webkit-details-marker { display: none; }
 .course-profile-faq details > summary svg { width: 16px; height: 16px; flex: 0 0 auto; color: var(--muted); transition: transform .15s ease; }

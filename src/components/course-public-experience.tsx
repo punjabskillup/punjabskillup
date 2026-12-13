@@ -582,7 +582,8 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
   const chapters = getChapters(outline);
   const courseHighlights = chapters.slice(0, 3);
   const isAiEssentialsCourse = course.slug === "applied-ai-and-ml-essentials";
-  const hasCppCertificate = course.title.toLowerCase().includes("c++");
+  const isCppCourse =
+    course.slug === "dsa-in-cpp" || course.title.toLowerCase().includes("c++");
   const nextLesson = outline.find(
     (lesson) => lesson.lesson_id && (enrolled || lesson.is_free_preview),
   );
@@ -624,7 +625,68 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     );
   }
 
-  if (isAiEssentialsCourse || hasCppCertificate) {
+  if (isCppCourse) {
+    const outlineChapters = chapters.filter((chapter) =>
+      chapter.lessons.some((lesson) => lesson.lesson_id && lesson.lesson_title),
+    );
+    const outlineLessonCount = outlineChapters.reduce(
+      (count, chapter) =>
+        count + chapter.lessons.filter((lesson) => lesson.lesson_id && lesson.lesson_title).length,
+      0,
+    );
+
+    return (
+      <div className="course-public-route">
+        {signedIn ? <LearningNavigation name={learnerName || learnerEmail || "Learner"} /> : <PublicCourseHeader returnTo={`/courses/${course.id}`} />}
+        <main className="course-profile-page course-profile-cpp-page">
+          <section className="course-profile-section course-profile-cpp-outline" id="course-profile-topics">
+            <header className="course-profile-section-heading">
+              <span className="course-landing-kicker">COURSE OUTLINE</span>
+              <h1>{course.title}</h1>
+              <p>{outlineChapters.length} modules <span aria-hidden="true">·</span> {outlineLessonCount} lessons</p>
+            </header>
+            {outlineChapters.length > 0 ? (
+              <div className="course-profile-outline-grid">
+                {outlineChapters.map((chapter, index) => (
+                  <article className="course-profile-module" key={chapter.id}>
+                    <header>
+                      <span className="course-profile-module-number">MODULE {String(index + 1).padStart(2, "0")}</span>
+                      <span className="course-profile-module-count">{chapter.lessons.length} {chapter.lessons.length === 1 ? "lesson" : "lessons"}</span>
+                    </header>
+                    <h2>{chapter.title}</h2>
+                    <ol>
+                      {chapter.lessons.map((lesson, lessonIndex) => lesson.lesson_id && lesson.lesson_title ? (
+                        <li key={lesson.lesson_id}>
+                          <span>{String(lessonIndex + 1).padStart(2, "0")}</span>
+                          <div><strong>{lesson.lesson_title}</strong><small>{getLessonTypeLabel(lesson.lesson_type)}{getDurationLabel(lesson.duration_seconds) ? ` · ${getDurationLabel(lesson.duration_seconds)}` : ""}</small></div>
+                        </li>
+                      ) : null)}
+                    </ol>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="course-profile-empty-outline">
+                The course outline is being prepared. Please check back soon.
+              </div>
+            )}
+          </section>
+          <section className="course-profile-certificate course-profile-cpp-certificate" id="course-profile-certificate">
+            <div>
+              <span className="course-landing-kicker">CERTIFICATE PREVIEW</span>
+              <h2>Certificate design</h2>
+              <p>This is a sample preview. Learner-specific certificate details are added when a certificate is issued.</p>
+            </div>
+            <a className="course-profile-certificate-preview" href="/PunjabSkillUp%20C%2B%2B%20Certificate.png" target="_blank" rel="noreferrer" aria-label="Open C++ course certificate sample">
+              <Image src="/PunjabSkillUp%20C%2B%2B%20Certificate.png" alt="PunjabSkillUp C++ course certificate sample" width={2000} height={1415} unoptimized />
+            </a>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  if (isAiEssentialsCourse) {
     const courseProfile: {
       intro: string;
       why: [string, string][];

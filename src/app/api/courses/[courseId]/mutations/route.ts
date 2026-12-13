@@ -35,6 +35,12 @@ function databaseErrorResponse(
       400,
     );
   }
+  if (error.message.includes("lectures_published_content_check")) {
+    return errorResponse(
+      "A lesson is missing required content. Apply the latest course publishing migration, then retry.",
+      400,
+    );
+  }
   if (["PGRST204", "PGRST202", "42703"].includes(error.code ?? "")) {
     return errorResponse(
       "Course database fields are missing. Apply the latest PunjabSkillUp migrations, then retry.",
@@ -55,7 +61,9 @@ function databaseErrorResponse(
       : status === 409
         ? "This change conflicts with existing course content."
         : status === 400
-          ? "The course change is not valid."
+          ? error.code === "23514"
+            ? "A course or lesson field violates a publishing requirement. Check the course details and lesson content, then retry."
+            : "The course change is not valid."
           : "The course could not be updated.";
   return errorResponse(message, status);
 }

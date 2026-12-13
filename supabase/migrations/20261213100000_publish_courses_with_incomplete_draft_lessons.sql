@@ -14,12 +14,12 @@ begin
       set is_published = true
       where course_id = new.id
         and not is_published
-        and case lesson_type
-          when 'video' then video_ref is not null
-          when 'text' then nullif(trim(text_content), '') is not null
-          when 'material' then material_url is not null
-          else true
-        end;
+        and (
+          (lesson_type = 'video' and video_ref is not null)
+          or (lesson_type = 'text' and nullif(trim(text_content), '') is not null)
+          or (lesson_type = 'material' and material_url is not null)
+          or lesson_type in ('quiz', 'assignment')
+        );
     else
       update public.lectures
       set is_published = false
@@ -64,12 +64,15 @@ begin
       where id = new.course_id
         and is_published
     )
-    and case new.lesson_type
-      when 'video' then new.video_ref is not null
-      when 'text' then nullif(trim(new.text_content), '') is not null
-      when 'material' then new.material_url is not null
-      else true
-    end
+    and (
+      (new.lesson_type = 'video' and new.video_ref is not null)
+      or (
+        new.lesson_type = 'text'
+        and nullif(trim(new.text_content), '') is not null
+      )
+      or (new.lesson_type = 'material' and new.material_url is not null)
+      or new.lesson_type in ('quiz', 'assignment')
+    )
   then
     new.is_published := true;
   end if;
