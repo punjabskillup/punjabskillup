@@ -77,7 +77,16 @@ async function InstructorContent() {
   );
   const courseIds = [...courseRoles.keys()];
 
-  if (!canCreateCourse && courseIds.length === 0) redirect("/dashboard");
+  if (!canCreateCourse && courseIds.length === 0) {
+    return (
+      <section className="instructor-content">
+        <div className="database-notice" role="status">
+          <strong>No instructor courses are assigned to this account.</strong>
+          <p>Contact support if you believe you should have access to the instructor workspace.</p>
+        </div>
+      </section>
+    );
+  }
 
   let courses: InstructorCourse[] = [];
   if (isAdmin || courseIds.length > 0) {

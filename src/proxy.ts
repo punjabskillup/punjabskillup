@@ -28,6 +28,9 @@ export async function proxy(request: NextRequest) {
     );
 
     if (!isPlaceholder && !isLocal && !isLocalRequest) {
+      // The canonical redirect below always enforces HTTPS, so its target must
+      // also use HTTPS even if the environment value was configured with http.
+      canonicalSite.protocol = "https:";
       const requestHost = request.headers.get("host");
       const forwardedProtocol = request.headers.get("x-forwarded-proto")?.split(",")[0];
       const requestProtocol = forwardedProtocol || request.nextUrl.protocol.replace(":", "");

@@ -9,6 +9,7 @@ export function getSiteUrl() {
     if (["localhost", "127.0.0.1", "::1"].includes(parsed.hostname) || parsed.hostname.toLowerCase() === "your-domain") {
       return productionSiteUrl;
     }
+    parsed.protocol = "https:";
     return parsed.origin;
   } catch {
     return productionSiteUrl;
