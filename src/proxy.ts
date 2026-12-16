@@ -32,9 +32,9 @@ export async function proxy(request: NextRequest) {
       // also use HTTPS even if the environment value was configured with http.
       canonicalSite.protocol = "https:";
       const requestHost = request.headers.get("host");
-      const forwardedProtocol = request.headers.get("x-forwarded-proto")?.split(",")[0];
-      const requestProtocol = forwardedProtocol || request.nextUrl.protocol.replace(":", "");
-      if (requestHost !== canonicalSite.host || requestProtocol !== "https") {
+      // The hosting proxy owns HTTP-to-HTTPS upgrades. Its forwarded-proto
+      // header can describe the internal hop and cause an HTTPS redirect loop.
+      if (requestHost !== canonicalSite.host) {
         const canonicalUrl = new URL(
           `${request.nextUrl.pathname}${request.nextUrl.search}`,
           canonicalSite.origin,
