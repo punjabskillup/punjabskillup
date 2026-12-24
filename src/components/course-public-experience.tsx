@@ -680,7 +680,7 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
                           <span className="course-info-lesson-number">{String(lessonIndex + 1).padStart(2, "0")}</span>
                           <span className="course-info-lesson-copy">
                             <strong>{lesson.lesson_title}</strong>
-                            <small>{getLessonTypeLabel(lesson.lesson_type)}{duration ? ` · ${duration}` : ""}</small>
+                            {duration && <small>{duration}</small>}
                           </span>
                           {lesson.is_free_preview && <span className="course-public-preview-badge">Free preview</span>}
                           {!canOpen && !lesson.is_free_preview && <LockKeyhole className="course-info-lesson-lock" aria-label="Enroll to unlock" />}
