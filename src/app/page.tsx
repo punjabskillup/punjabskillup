@@ -49,10 +49,6 @@ const homeStructuredData = [
 
 export default async function Home() {
   const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
 
   let courseData: PublishedCourseCatalogEntry[] = [];
   if (process.env.PLAYWRIGHT_TEST_MODE !== "1") {
@@ -67,7 +63,7 @@ export default async function Home() {
   }
   const courses = courseData.slice(0, 3);
   const featuredCourse = courseData[0] ?? null;
-  const [thumbnailResult, outlineResult] = await Promise.all([
+  const [thumbnailResult, outlineResult, instructorResult] = await Promise.all([
     createSignedThumbnailUrls(
       supabase,
       courses.map((course) => course.thumbnail_path),
@@ -75,16 +71,22 @@ export default async function Home() {
     featuredCourse
       ? supabase.rpc("get_published_course_outline", { p_course_id: featuredCourse.id })
       : Promise.resolve({ data: null, error: null }),
+    featuredCourse
+      ? supabase.rpc("get_published_course_instructors", { p_course_id: featuredCourse.id })
+      : Promise.resolve({ data: null, error: null }),
   ]);
   if (outlineResult.error) {
     console.error("Homepage featured course outline failed to load.", outlineResult.error.message);
+  }
+  if (instructorResult.error) {
+    console.error("Homepage featured course instructor failed to load.", instructorResult.error.message);
   }
   const thumbnailUrls = thumbnailResult.urls;
   const featuredCoursePreview = featuredCourse
     ? {
         course: featuredCourse,
-        thumbnailUrl: thumbnailUrls[0] ?? null,
         outline: (outlineResult.data ?? []) as HeroCourseOutlineRow[],
+        instructorName: instructorResult.data?.[0]?.full_name ?? null,
       }
     : null;
 
@@ -98,10 +100,7 @@ export default async function Home() {
       ))}
       <div className="home-hero-frame">
         <Navbar />
-        <Hero
-          showDashboard={Boolean(user && !error)}
-          featuredCourse={featuredCoursePreview}
-        />
+        <Hero featuredCourse={featuredCoursePreview} />
       </div>
       <PopularCoursesSection
         courses={courses.map((course, index) => ({

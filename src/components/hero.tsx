@@ -1,116 +1,167 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Check, CircleHelp, Clock3, Play, Sparkles } from "lucide-react";
-import { CatalogThumbnail } from "@/components/catalog-thumbnail";
+import { ArrowRight, BookOpen, Check, CircleHelp, Clock3, FileText, Play, Sparkles, Video } from "lucide-react";
 import type { PublishedCourseCatalogEntry } from "@/lib/catalog";
 
 export type HeroCourseOutlineRow = {
+  chapter_id: string;
   chapter_title: string;
+  chapter_position: number;
+  lesson_id: string | null;
   lesson_title: string | null;
   lesson_type: string | null;
+  lesson_position: number | null;
   duration_seconds: number | null;
   is_free_preview: boolean;
 };
 
 type HeroCoursePreview = {
   course: PublishedCourseCatalogEntry;
-  thumbnailUrl: string | null;
   outline: HeroCourseOutlineRow[];
+  instructorName: string | null;
 };
 
+function formatDuration(seconds: number | null) {
+  if (!seconds) return null;
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  return `${minutes} min`;
+}
+
 export function Hero({
-  showDashboard = false,
   featuredCourse,
 }: {
-  showDashboard?: boolean;
   featuredCourse: HeroCoursePreview | null;
 }) {
-  const lessons = featuredCourse?.outline.filter((row) => row.lesson_title).slice(0, 3) ?? [];
+  const lessons = featuredCourse?.outline.filter((row) => row.lesson_id && row.lesson_title) ?? [];
+  const selectedLesson =
+    lessons.find((lesson) => lesson.lesson_type === "video" && lesson.is_free_preview) ??
+    lessons.find((lesson) => lesson.lesson_type === "video") ??
+    lessons[0] ??
+    null;
+  const chapterCount = new Set(featuredCourse?.outline.map((row) => row.chapter_id) ?? []).size;
+  const selectedLessonIsVideo = selectedLesson?.lesson_type === "video";
+  const selectedLessonKind = selectedLesson?.lesson_type === "text"
+    ? "LESSON READING"
+    : selectedLesson?.lesson_type === "quiz"
+      ? "LESSON QUIZ"
+      : selectedLesson?.lesson_type === "assignment"
+        ? "LESSON ASSIGNMENT"
+        : selectedLessonIsVideo
+          ? "VIDEO LESSON"
+          : "LESSON CONTENT";
+  const selectedChapterLessons = selectedLesson
+    ? lessons.filter((lesson) => lesson.chapter_id === selectedLesson.chapter_id).slice(0, 4)
+    : [];
 
   return (
     <section className="hero-section" aria-labelledby="home-hero-heading">
       <div className="hero-container">
-        <div className="hero-copy">
+        <div className="hero-desktop-intro">
           <span className="hero-eyebrow"><span /> PRACTICAL LEARNING, MADE CLEAR</span>
           <h1 id="home-hero-heading">Build skills you can <em>use.</em></h1>
-          <p>Explore practical courses, learn from focused lessons, and use built-in study support to keep moving.</p>
-          <div className="hero-copy-actions">
-            <Link className="hero-primary-action" href="/explore">Explore courses <ArrowRight aria-hidden="true" /></Link>
-            {showDashboard ? (
-              <Link className="hero-secondary-action" href="/dashboard">Go to dashboard</Link>
-            ) : (
-              <Link className="hero-secondary-action" href="/auth?mode=signup">Join free</Link>
-            )}
+          <p>Follow the lesson, keep the course outline close, and use study tools when you need to review.</p>
+          <div className="hero-learning-flow" aria-label="How learning works">
+            <span><i>01</i> Watch the lesson</span>
+            <span><i>02</i> Follow the outline</span>
+            <span><i>03</i> Review and practise</span>
           </div>
-          <div className="hero-copy-note"><Check aria-hidden="true" /><span>Learn at your pace, on your schedule.</span></div>
         </div>
 
         {featuredCourse ? (
-          <aside className="hero-workspace" aria-label={`Preview of ${featuredCourse.course.title}`}>
-            <div className="hero-workspace-glow" />
-            <div className="hero-workspace-window">
-              <div className="hero-workspace-bar">
-                <div className="hero-workspace-brand">
-                  <span className="hero-workspace-logo"><Image src="/punjabskillup_logo.png" alt="" width={32} height={32} /></span>
-                  <span>PunjabSkillUp <small>LEARNING SPACE</small></span>
+          <div className="hero-lecture-stage">
+            <div className="hero-lecture-shell">
+              <header className="hero-lecture-topbar">
+                <div className="hero-lecture-brand">
+                  <Image src="/punjabskillup_logo.png" alt="PunjabSkillUp" width={34} height={34} />
+                  <span>PunjabSkillUp</span>
                 </div>
-                <span className="hero-workspace-status"><i /> COURSE OVERVIEW</span>
-              </div>
+                <div className="hero-lecture-crumb"><span>COURSE</span><b>{featuredCourse.course.title}</b></div>
+                <span className="hero-lecture-live-dot" aria-hidden="true" />
+              </header>
 
-              <div className="hero-workspace-course">
-                <CatalogThumbnail
-                  className="hero-workspace-thumbnail"
-                  src={featuredCourse.thumbnailUrl}
-                  title={featuredCourse.course.title}
-                />
-                <div className="hero-workspace-course-copy">
-                  <span className="hero-workspace-kicker">FEATURED COURSE</span>
-                  <h2>{featuredCourse.course.title}</h2>
-                  <p>{featuredCourse.course.description}</p>
-                  <div className="hero-workspace-meta">
-                    {featuredCourse.course.duration_label && <span><Clock3 aria-hidden="true" />{featuredCourse.course.duration_label}</span>}
-                    {featuredCourse.course.medium && <span>{featuredCourse.course.medium}</span>}
-                    <span>{featuredCourse.course.price_inr === 0 ? "Free" : `₹${featuredCourse.course.price_inr.toLocaleString("en-IN")}`}</span>
+              <div className="hero-lecture-layout">
+                <main className="hero-lecture-main">
+                  <div className={`hero-lecture-player${selectedLessonIsVideo ? " is-video" : " is-reading"}`} role="img" aria-label={`${selectedLessonKind.toLowerCase()} preview skeleton`}>
+                    <div className="hero-player-skeleton-top"><span /><span /><span /></div>
+                    <div className="hero-player-skeleton-center">
+                      {selectedLessonIsVideo ? (
+                        <>
+                          <span className="hero-player-play"><Play aria-hidden="true" fill="currentColor" /></span>
+                          <span className="hero-player-bars"><i /><i /><i /><i /></span>
+                        </>
+                      ) : (
+                        <span className="hero-player-reading-lines"><i /><i /><i /><i /></span>
+                      )}
+                    </div>
+                    {selectedLessonIsVideo && <div className="hero-player-skeleton-controls"><span className="hero-player-track"><i /></span><span /><span /><span /></div>}
+                    <span className="hero-player-label">{selectedLessonIsVideo ? <Video aria-hidden="true" /> : <FileText aria-hidden="true" />} {selectedLessonKind}</span>
                   </div>
-                  <Link href={`/courses/${featuredCourse.course.slug}`}>View course details <ArrowRight aria-hidden="true" /></Link>
-                </div>
-              </div>
 
-              <div className="hero-workspace-bottom">
-                <div className="hero-curriculum">
-                  <div className="hero-preview-section-title"><span><BookOpen aria-hidden="true" /> COURSE CONTENT</span><span>{lessons.length ? `${lessons.length} LESSONS SHOWN` : "COURSE OUTLINE"}</span></div>
-                  {lessons.length ? (
-                    <ol>
-                      {lessons.map((lesson, index) => (
-                        <li key={`${lesson.chapter_title}-${lesson.lesson_title}-${index}`}>
-                          <span className="hero-lesson-index">{String(index + 1).padStart(2, "0")}</span>
-                          <span className="hero-lesson-copy"><b>{lesson.lesson_title}</b><small>{lesson.chapter_title}{lesson.is_free_preview ? " · Free preview" : ""}</small></span>
-                          <span className="hero-lesson-type">{lesson.lesson_type === "video" ? <Play aria-hidden="true" /> : <BookOpen aria-hidden="true" />}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  ) : (
-                    <p className="hero-outline-empty">Open the course page to see the current lesson outline.</p>
-                  )}
-                </div>
-                <div className="hero-study-helper">
-                  <span className="hero-study-helper-icon"><Sparkles aria-hidden="true" /></span>
-                  <div><strong>AI study helper</strong><small>Lesson summaries, questions and quizzes</small></div>
-                  <span className="hero-study-helper-go" aria-hidden="true"><CircleHelp /></span>
-                </div>
+                  <div className="hero-current-lesson">
+                    <div className="hero-current-lesson-copy">
+                      <span className="hero-current-course">{featuredCourse.course.title}</span>
+                      <h2>{selectedLesson?.lesson_title ?? "Course outline is being prepared"}</h2>
+                      <div className="hero-current-lesson-meta">
+                        {featuredCourse.instructorName && <span>{featuredCourse.instructorName}</span>}
+                        {selectedLesson && formatDuration(selectedLesson.duration_seconds) && <span><Clock3 aria-hidden="true" />{formatDuration(selectedLesson.duration_seconds)}</span>}
+                        {selectedLesson?.is_free_preview && <span className="hero-preview-access"><Check aria-hidden="true" />Free preview</span>}
+                      </div>
+                    </div>
+                    <Link href={`/courses/${featuredCourse.course.slug}`} className="hero-lecture-course-link" aria-label={`View ${featuredCourse.course.title} course details`}>
+                      <ArrowRight aria-hidden="true" />
+                    </Link>
+                  </div>
+                </main>
+
+                <aside className="hero-lecture-sidebar" aria-label="Course outline and study tools">
+                  <section className="hero-lecture-outline">
+                    <header>
+                      <div><span>YOUR COURSE</span><h3>Course outline</h3></div>
+                      <BookOpen aria-hidden="true" />
+                    </header>
+                    <div className="hero-outline-count"><b>{chapterCount}</b> {chapterCount === 1 ? "chapter" : "chapters"}<span>·</span><b>{lessons.length}</b> {lessons.length === 1 ? "lesson" : "lessons"}</div>
+                    {selectedLesson && selectedChapterLessons.length ? (
+                      <div className="hero-outline-chapter">
+                        <h4><span>{String(selectedLesson.chapter_position).padStart(2, "0")}</span>{selectedLesson.chapter_title}</h4>
+                        <ol>
+                          {selectedChapterLessons.map((lesson, index) => {
+                            const TypeIcon = lesson.lesson_type === "video" ? Play : lesson.lesson_type === "quiz" ? CircleHelp : FileText;
+                            return (
+                              <li className={lesson.lesson_id === selectedLesson.lesson_id ? "is-current" : ""} key={lesson.lesson_id}>
+                                <span className="hero-outline-index">{String(lesson.lesson_position ?? index + 1).padStart(2, "0")}</span>
+                                <span className="hero-outline-lesson-title">{lesson.lesson_title}</span>
+                                {lesson.is_free_preview && <span className="hero-outline-free">PREVIEW</span>}
+                                <TypeIcon aria-hidden="true" />
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      </div>
+                    ) : (
+                      <p className="hero-outline-empty">The published course outline will appear here.</p>
+                    )}
+                  </section>
+
+                  <section className="hero-lecture-tools" aria-labelledby="hero-tools-heading">
+                    <span className="hero-tools-icon"><Sparkles aria-hidden="true" /></span>
+                    <div><span>BUILT INTO THE LESSON</span><h3 id="hero-tools-heading">Study tools</h3></div>
+                    <ul><li>Summaries</li><li>Lesson questions</li><li>Quizzes</li></ul>
+                  </section>
+                </aside>
               </div>
             </div>
-          </aside>
+
+            <div className="hero-floating-note hero-floating-note-lesson"><span>{selectedLesson ? "SELECTED LESSON" : "COURSE PREVIEW"}</span><b>{selectedLesson?.lesson_title ?? featuredCourse.course.title}</b></div>
+            <div className="hero-floating-note hero-floating-note-outline"><BookOpen aria-hidden="true" /><b>{chapterCount} chapters · {lessons.length} lessons</b></div>
+            <div className="hero-floating-note hero-floating-note-tools"><Sparkles aria-hidden="true" /><b>Summaries · Questions · Quizzes</b></div>
+          </div>
         ) : (
-          <aside className="hero-workspace hero-workspace-empty" aria-label="PunjabSkillUp course catalog preview">
-            <div className="hero-empty-card">
-              <span className="hero-empty-icon"><BookOpen aria-hidden="true" /></span>
-              <span className="hero-workspace-kicker">YOUR NEXT LEARNING SPACE</span>
-              <h2>Find a course and make your next move.</h2>
-              <p>Explore the course catalog to see what is currently available.</p>
-              <Link href="/explore">Open course catalog <ArrowRight aria-hidden="true" /></Link>
+          <div className="hero-lecture-stage hero-lecture-stage-empty">
+            <div className="hero-lecture-shell hero-lecture-empty-shell">
+              <div className="hero-empty-player" aria-hidden="true"><span><Play fill="currentColor" /></span><i /><i /><i /></div>
+              <div className="hero-empty-copy"><BookOpen aria-hidden="true" /><p>No published course is available to preview yet.</p><Link href="/explore">Open course catalog <ArrowRight aria-hidden="true" /></Link></div>
             </div>
-          </aside>
+          </div>
         )}
       </div>
     </section>
