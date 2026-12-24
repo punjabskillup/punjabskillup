@@ -3,6 +3,8 @@ import {
   Check,
   Gift,
   MonitorSmartphone,
+  ArrowRight,
+  Sparkles,
   Video,
 } from "lucide-react";
 import Link from "next/link";
@@ -35,8 +37,13 @@ const benefits = [
 
 export function BenefitsSection() {
   return (
-    <section className="home-section benefits-section" aria-label="Learning benefits">
+    <section className="home-section benefits-section" aria-labelledby="home-benefits-heading">
       <div className="home-content">
+        <div className="home-section-heading">
+          <span className="home-section-eyebrow">MADE FOR REAL PROGRESS</span>
+          <h2 id="home-benefits-heading">Good learning should fit your life.</h2>
+          <p>Clear lessons and useful tools help you keep moving, one skill at a time.</p>
+        </div>
         <div className="benefit-card benefit-card-on-load">
           {benefits.map(({ icon: Icon, title, description }) => (
             <div className="benefit-item" key={title}>
@@ -67,7 +74,11 @@ export function HomeSocialSection({
   return (
     <section className="home-social-section" aria-label="Social media">
       <div className="home-content home-social-inner">
-        <h2>Follow us</h2>
+        <div className="home-social-copy">
+          <span className="home-section-eyebrow">STAY CONNECTED</span>
+          <h2>Follow PunjabSkillUp</h2>
+          <p>News, learning ideas and what we are building next.</p>
+        </div>
         <div className="home-social-links">
           {profiles.map(({ name, platform, href }) =>
             href ? (
@@ -131,11 +142,15 @@ export function PopularCoursesSection({
       <div className="home-content">
         <Reveal>
           <div className="home-courses-heading-row">
-            <h2 className="popular-courses-heading" id="popular-courses-heading">
-              Explore courses
-            </h2>
+            <div>
+              <span className="home-section-eyebrow">START WITH A SKILL</span>
+              <h2 className="popular-courses-heading" id="popular-courses-heading">
+                Find your next step.
+              </h2>
+              <p>Explore practical courses made to help you learn by doing.</p>
+            </div>
             <Link className="home-courses-more" href="/explore">
-              Browse all courses
+              Browse all courses <ArrowRight aria-hidden="true" />
             </Link>
           </div>
         </Reveal>
@@ -157,7 +172,7 @@ export function StudySmarterSection() {
       <div className="study-inner home-content">
         <Reveal variant="left" className="study-copy">
           <span className="study-eyebrow">STUDY SMARTER</span>
-          <h2 id="study-heading">Stuck on a topic? Ask the lecture.</h2>
+          <h2 id="study-heading">A little help, right when you need it.</h2>
           <p>
             Every course includes an AI study helper built on your instructor&apos;s own
             lectures.
@@ -170,13 +185,15 @@ export function StudySmarterSection() {
         </Reveal>
         <Reveal variant="right" className="study-example">
           <div className="study-example-heading">
-            <strong>Lecture helper</strong>
-            <span>Example</span>
+            <span className="study-example-icon"><Sparkles aria-hidden="true" /></span>
+            <div><strong>Lecture study helper</strong><span>Based on your lesson</span></div>
+            <span className="study-example-status">READY</span>
           </div>
-          <p className="study-message study-message-user">Summarise this lecture</p>
+          <p className="study-message study-message-user">Can you explain the main idea simply?</p>
           <p className="study-message study-message-answer">
-            Here are the key points from this lesson…
+            Here&apos;s the idea in a few clear steps, with the key points from this lesson…
           </p>
+          <div className="study-example-actions"><span>Summarise</span><span>Ask a question</span><span>Try a quiz</span></div>
         </Reveal>
       </div>
     </section>
@@ -188,11 +205,12 @@ export function TeachBand() {
     <section className="teach-section home-content">
       <Reveal className="teach-card">
         <div>
+          <span className="teach-eyebrow">TEACH ON PUNJABSKILLUP</span>
           <h2>Share your skills. Teach on PunjabSkillUp.</h2>
           <p>Upload your lectures and reach learners across Punjab.</p>
         </div>
         <Link className="teach-button" href="/teach">
-          Become an instructor
+          Become an instructor <ArrowRight aria-hidden="true" />
         </Link>
       </Reveal>
     </section>
