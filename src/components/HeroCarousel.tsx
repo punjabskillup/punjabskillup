@@ -10,7 +10,7 @@ import {
   type PointerEvent,
 } from "react";
 import Link from "next/link";
-import { Pause, Play } from "lucide-react";
+import { ArrowRight, Pause, Play } from "lucide-react";
 
 type Slide = {
   label: string;
@@ -89,7 +89,11 @@ function frames(
   };
 }
 
-export default function HeroCarousel() {
+export default function HeroCarousel({
+  showDashboard = false,
+}: {
+  showDashboard?: boolean;
+}) {
   const [index, setIndex] = useState(0);
   const [leaving, setLeaving] = useState<number | null>(null);
   const [cycle, setCycle] = useState(0);
@@ -372,6 +376,11 @@ export default function HeroCarousel() {
               <Link className="deck-cta deck-in" href={slide.href}>
                 {slide.cta}
               </Link>
+              {showDashboard && (
+                <Link className="deck-dashboard-cta deck-in" href="/dashboard">
+                  Go to your dashboard <ArrowRight aria-hidden="true" />
+                </Link>
+              )}
             </article>
           );
         })}
