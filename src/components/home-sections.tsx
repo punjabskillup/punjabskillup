@@ -172,7 +172,7 @@ export function StudySmarterSection() {
       <div className="study-inner home-content">
         <Reveal variant="left" className="study-copy">
           <span className="study-eyebrow">STUDY SMARTER</span>
-          <h2 id="study-heading">A little help, right when you need it.</h2>
+          <h2 id="study-heading">A little help when you need it.</h2>
           <p>
             Every course includes an AI study helper built on your instructor&apos;s own
             lectures.

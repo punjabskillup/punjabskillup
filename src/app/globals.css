@@ -10921,6 +10921,53 @@ a.home-social-link:focus-visible {
   .home-page .teach-section { padding-top: 8px; }
 }
 
+/* Keep the course card and its controls on one surface. */
+.home-page .home-course-carousel-shell { overflow: hidden; border: 1px solid #e8dfdc; border-radius: 24px; background: rgba(255,255,255,.64); padding: 14px 16px 9px; box-shadow: 0 12px 32px rgba(73,48,43,.045); }
+.home-page .home-course-carousel { width: 100%; margin: 0; padding: 0; }
+.home-page .home-course-slide { display: flex; min-height: 0; padding: 0; }
+.home-page .home-course-card-frame { display: flex; width: 100%; min-height: 490px; border: 0; border-radius: 15px; background: transparent; padding: 0; box-shadow: none; }
+.home-page .home-course-card-frame .catalog-course-card { display: flex; width: 100%; min-height: 0; flex-direction: column; border-radius: 15px; background: transparent; padding: 0; }
+.home-page .home-course-card-frame .catalog-thumbnail { flex: 0 0 auto; aspect-ratio: 16 / 8.5; border-radius: 15px; }
+.home-page .home-course-card-frame .catalog-course-copy { display: flex; flex: 1; flex-direction: column; padding: 15px 8px 5px; }
+.home-page .home-course-card-frame .catalog-course-copy h2 { display: -webkit-box; min-height: 58px; overflow: hidden; align-content: center; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.home-page .home-course-card-frame .catalog-course-meta { min-height: 42px; align-items: center; margin-top: auto; }
+.home-page .home-course-card-frame .catalog-course-start { min-height: 23px; margin-top: 8px; }
+.home-page .home-course-carousel-dots { min-height: 23px; align-items: center; margin: 5px 0 0; }
+
+@media (max-width: 760px) {
+  .home-page .home-course-carousel-shell { border-radius: 18px; padding: 10px 10px 5px; }
+  .home-page .home-course-card-frame { min-height: 0; }
+  .home-page .home-course-card-frame .catalog-course-copy { min-height: 135px; padding: 12px 3px 4px; }
+  .home-page .home-course-card-frame .catalog-course-copy h2 { min-height: 48px; font-size: 20px; }
+  .home-page .home-course-card-frame .catalog-course-meta { min-height: 38px; gap: 17px; margin-top: auto; font-size: 12px; }
+  .home-page .home-course-card-frame .catalog-course-meta svg { width: 17px; height: 17px; }
+  .home-page .home-course-card-frame .catalog-course-start { min-height: 20px; margin-top: 5px; font-size: 12px; }
+  .home-page .home-course-carousel-dots { min-height: 21px; margin-top: 3px; }
+  .home-page .study-section { padding-top: 34px; padding-bottom: 36px; }
+  .home-page .study-inner { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 19px; border-radius: 19px; padding: 23px 18px; }
+  .home-page .study-copy { max-width: none; }
+  .home-page .study-copy h2 { max-width: 340px; margin-top: 9px; font-size: 31px; letter-spacing: -1.2px; line-height: 1.08; }
+  .home-page .study-copy > p { margin-top: 10px; font-size: 12px; line-height: 1.6; }
+  .home-page .study-benefits { gap: 9px; margin-top: 16px; font-size: 11px; }
+  .home-page .study-benefits li { align-items: flex-start; gap: 8px; }
+  .home-page .study-benefits svg { width: 16px; height: 16px; }
+  .home-page .study-example { width: 100%; border-radius: 15px; padding: 14px; }
+  .home-page .study-example-heading { gap: 9px; padding-bottom: 11px; }
+  .home-page .study-example-icon { width: 31px; height: 31px; }
+  .home-page .study-example-heading strong { font-size: 11px; }
+  .home-page .study-example-heading > div span { font-size: 8px; }
+  .home-page .study-example-heading .study-example-status { padding: 4px 6px; font-size: 7px; }
+  .home-page .study-message { max-width: 100%; margin-top: 11px; padding: 10px 11px; font-size: 11px; }
+  .home-page .study-example-actions { gap: 5px; margin-top: 11px; }
+  .home-page .study-example-actions span { padding: 5px 7px; font-size: 8px; }
+}
+
+@media (max-width: 380px) {
+  .home-page .study-inner { padding: 20px 14px; }
+  .home-page .study-copy h2 { font-size: 29px; }
+  .home-page .study-example-heading .study-example-status { display: none; }
+}
+
 .about-experience { width: min(1200px, calc(100% - 64px)); margin: 0 auto; padding: 18px 0 96px; }
 .about-hero { position: relative; display: grid; min-height: 600px; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 38px; overflow: hidden; border: 1px solid #f1e6e4; border-radius: 30px; background: radial-gradient(ellipse at 83% 48%, #fff2ed 0, #fff7f4 34%, #fff 71%); padding: 34px 62px 78px; }
 .about-breadcrumbs { position: absolute; top: 34px; left: 62px; margin: 0; }
