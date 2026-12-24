@@ -72,7 +72,7 @@ export default async function Home() {
   );
 
   return (
-    <main>
+    <main className="home-page">
       <Suspense fallback={null}>
         <AuthFeedback />
       </Suspense>

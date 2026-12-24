@@ -10886,6 +10886,41 @@ a.home-social-link:focus-visible {
   .home-courses-more { margin-top: 0; }
 }
 
+/* Keep the homepage on one warm canvas and use outlined surfaces for focus. */
+.home-page { min-height: 100vh; background: #fbfaf8; }
+.home-page .home-hero-frame { background: #fbfaf8; }
+.home-page .hero-section { background-color: #fbfaf8; background-image: radial-gradient(520px 460px at 76% 62%, rgba(217,26,42,.12), transparent 70%), radial-gradient(ellipse at 50% 100%, rgba(245,225,215,.32), transparent 56%); }
+.home-page .home-social-section { border-top: 1px solid rgba(72,57,52,.08); border-bottom: 1px solid rgba(72,57,52,.08); background: transparent; padding-top: 18px; padding-bottom: 18px; }
+.home-page .courses-section { padding-top: 68px; padding-bottom: 64px; background: radial-gradient(ellipse at 13% 12%, rgba(255,231,219,.5), transparent 43%), radial-gradient(ellipse at 88% 95%, rgba(239,233,247,.4), transparent 45%); }
+.home-page .benefits-section { padding-top: 60px; padding-bottom: 64px; background: transparent; }
+.home-page .study-section { padding-top: 64px; padding-bottom: 64px; background: transparent; }
+.home-page .study-inner { border: 1px solid #e9e4e1; border-radius: 24px; background: radial-gradient(ellipse at 87% 24%, rgba(240,234,251,.64), transparent 48%), rgba(255,255,255,.28); padding: 46px 48px; }
+.home-page .teach-section { padding-top: 8px; padding-bottom: 68px; }
+.home-page .teach-card { border-color: #e7dfdc; background: radial-gradient(ellipse at 84% 35%, rgba(239,231,245,.6), transparent 45%), radial-gradient(ellipse at 15% 100%, rgba(255,234,224,.7), transparent 50%); }
+.home-page .teach-card::before, .home-page .teach-card::after { border-color: rgba(108,76,80,.11); }
+.home-page .teach-card::after { border-color: rgba(108,76,80,.08); }
+.home-page .teach-card h2 { color: #29262d; }
+.home-page .teach-card p { color: #6d6870; }
+.home-page .teach-eyebrow { color: #a23e4b; }
+.home-page .teach-button { background: #d91a2a; color: #fff; }
+.home-page .teach-button:hover { background: #b91524; }
+.home-page .site-footer { border-top-color: #e8e3e0; background: transparent; color: #69656d; }
+.home-page .footer-brand-block .brand { color: #29262d; }
+.home-page .footer-brand-block .brand span { color: #d91a2a; }
+.home-page .footer-link-group h2 { color: #302d33; }
+.home-page .site-footer a { color: #6d6870; }
+.home-page .site-footer a:hover { color: #d91a2a; }
+.home-page .footer-bottom { border-top-color: #e8e3e0; color: #817c82; }
+
+@media (max-width: 760px) {
+  .home-page .courses-section { padding-top: 48px; padding-bottom: 48px; }
+  .home-page .benefits-section { padding-top: 48px; padding-bottom: 50px; }
+  .home-page .study-section { padding-top: 50px; padding-bottom: 50px; }
+  .home-page .teach-section { padding-bottom: 52px; }
+  .home-page .study-inner { gap: 25px; padding: 27px 20px; }
+  .home-page .teach-section { padding-top: 8px; }
+}
+
 .about-experience { width: min(1200px, calc(100% - 64px)); margin: 0 auto; padding: 18px 0 96px; }
 .about-hero { position: relative; display: grid; min-height: 600px; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 38px; overflow: hidden; border: 1px solid #f1e6e4; border-radius: 30px; background: radial-gradient(ellipse at 83% 48%, #fff2ed 0, #fff7f4 34%, #fff 71%); padding: 34px 62px 78px; }
 .about-breadcrumbs { position: absolute; top: 34px; left: 62px; margin: 0; }
