@@ -29,24 +29,30 @@ export default async function NotesPage() {
         </div>
       ) : notes?.length ? (
         <div className="catalog-list">
-          {notes.map((note) => (
-            <article className="note-card" key={note.id}>
-              <span className="catalog-list-icon" aria-hidden="true">
-                <FileText />
-              </span>
-              <div className="catalog-list-copy">
-                <h2><Link href={`/notes/${note.id}`}>{note.title}</Link></h2>
-                <p>{note.courses[0]?.title ?? "General notes"}</p>
-              </div>
-              {note.is_free ? (
-                <span className="catalog-badge">Free</span>
-              ) : (
-                <span className="catalog-lock" aria-label="Premium note">
-                  <LockKeyhole aria-hidden="true" />
+          {notes.map((note) => {
+            const courseRelation = note.courses;
+            const course = Array.isArray(courseRelation)
+              ? courseRelation[0]
+              : courseRelation;
+            return (
+              <article className="note-card" key={note.id}>
+                <span className="catalog-list-icon" aria-hidden="true">
+                  <FileText />
                 </span>
-              )}
-            </article>
-          ))}
+                <div className="catalog-list-copy">
+                  <h2><Link href={`/notes/${note.id}`}>{note.title}</Link></h2>
+                  <p>{course?.title ?? "General notes"}</p>
+                </div>
+                {note.is_free ? (
+                  <span className="catalog-badge">Free</span>
+                ) : (
+                  <span className="catalog-lock" aria-label="Premium note">
+                    <LockKeyhole aria-hidden="true" />
+                  </span>
+                )}
+              </article>
+            );
+          })}
         </div>
       ) : (
         <div className="catalog-empty">

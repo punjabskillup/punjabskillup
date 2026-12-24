@@ -115,7 +115,10 @@ export default async function NotePage({
     );
   }
 
-  const course = note.courses[0] ?? null;
+  const courseRelation = note.courses;
+  const course = Array.isArray(courseRelation)
+    ? courseRelation[0] ?? null
+    : courseRelation;
   if (!allowed) {
     return (
       <section className="catalog-page note-share-auth-page">
