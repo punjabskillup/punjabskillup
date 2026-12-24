@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BreadcrumbJsonLd } from "@/components/json-ld";
-import { PublicPageShell } from "@/components/public-page-shell";
-import Reveal from "@/components/Reveal";
+import { List, MapPin, Radio } from "lucide-react";
+import { PublicFooter } from "@/components/public-footer";
+import { PublicCourseHeader } from "@/components/course-public-experience";
 import { publicMetadata } from "@/lib/seo";
 
 const title = "Teach on PunjabSkillUp";
@@ -13,48 +13,22 @@ export const metadata: Metadata = publicMetadata(title, description, "/teach");
 
 export default function TeachPage() {
   return (
-    <PublicPageShell>
-      <BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: title, path: "/teach" }]} />
-      <article className="public-content">
-        <nav className="breadcrumbs" aria-label="Breadcrumb">
-          <Link href="/">Home</Link><span aria-hidden="true">/</span><span>Teach</span>
-        </nav>
-        <Reveal variant="up">
-          <header className="public-heading">
-            <span className="eyebrow">FOR INSTRUCTORS</span>
-            <h1>Teach on PunjabSkillUp</h1>
-            <p>Share what you know with learners looking for clear, practical lessons.</p>
-          </header>
-        </Reveal>
-        <Reveal variant="up" delay={80}>
-          <section className="public-section">
-            <h2>Why teach here?</h2>
-            <p>
-              Bring your experience to a learning space focused on practical skills and
-              learners across Punjab. Organise your knowledge into focused lessons and
-              help people study at a time and pace that works for them.
-            </p>
-          </section>
-        </Reveal>
-        <Reveal variant="up" delay={160}>
-          <section className="public-section">
-            <h2>How uploading works</h2>
-            <p>
-              Start by creating an account and requesting instructor access. In the
-              instructor workspace, add a course description and thumbnail, then arrange
-              your lectures in a clear sequence. Review your lesson details before
-              publishing so learners know what each course covers.
-            </p>
-          </section>
-        </Reveal>
-        <Reveal variant="up" delay={240} className="public-cta">
-          <div>
-            <Link className="primary-button" href="/teach/apply">
-              Become an instructor
-            </Link>
-          </div>
-        </Reveal>
+    <main className="teach-public-page">
+      <PublicCourseHeader returnTo="/teach/apply" joinFree />
+      <article className="teach-public-content">
+        <header className="teach-public-hero">
+          <span className="teach-public-badge">FOR INSTRUCTORS</span>
+          <h1>Your knowledge deserves a bigger classroom.</h1>
+          <p>Upload your lectures, teach live and reach learners across Punjab.</p>
+          <ul className="teach-public-benefits" aria-label="Instructor features">
+            <li><span><Radio aria-hidden="true" /></span><strong>Teach live online and share recordings</strong></li>
+            <li><span><List aria-hidden="true" /></span><strong>Build chapters, lessons, quizzes and assignments</strong></li>
+            <li><span><MapPin aria-hidden="true" /></span><strong>Reach learners across Punjab</strong></li>
+          </ul>
+          <Link className="teach-public-cta" href="/teach/apply">Apply to teach</Link>
+        </header>
       </article>
-    </PublicPageShell>
+      <PublicFooter />
+    </main>
   );
 }

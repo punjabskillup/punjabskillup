@@ -99,7 +99,7 @@ export function PublicCourseHeader({
   const signupUrl = `/auth?mode=signup&next=${encodeURIComponent(returnTo)}`;
 
   return (
-    <header className="course-public-header">
+    <header className={`course-public-header${joinFree ? " course-public-header-join-free" : ""}`}>
       <Link className="course-public-brand" href="/" aria-label="PunjabSkillUp home">
         Punjab<span>SkillUp</span>
       </Link>
