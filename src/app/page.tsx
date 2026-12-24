@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AuthFeedback } from "@/components/auth-feedback";
 import { JsonLd } from "@/components/json-ld";
 import { Navbar } from "@/components/navbar";
-import { Hero } from "@/components/hero";
+import { Hero, type HeroCourseOutlineRow } from "@/components/hero";
 import {
   BenefitsSection,
   HomeSocialSection,
@@ -66,10 +66,27 @@ export default async function Home() {
     }
   }
   const courses = courseData.slice(0, 3);
-  const { urls: thumbnailUrls } = await createSignedThumbnailUrls(
-    supabase,
-    courses.map((course) => course.thumbnail_path),
-  );
+  const featuredCourse = courseData[0] ?? null;
+  const [thumbnailResult, outlineResult] = await Promise.all([
+    createSignedThumbnailUrls(
+      supabase,
+      courses.map((course) => course.thumbnail_path),
+    ),
+    featuredCourse
+      ? supabase.rpc("get_published_course_outline", { p_course_id: featuredCourse.id })
+      : Promise.resolve({ data: null, error: null }),
+  ]);
+  if (outlineResult.error) {
+    console.error("Homepage featured course outline failed to load.", outlineResult.error.message);
+  }
+  const thumbnailUrls = thumbnailResult.urls;
+  const featuredCoursePreview = featuredCourse
+    ? {
+        course: featuredCourse,
+        thumbnailUrl: thumbnailUrls[0] ?? null,
+        outline: (outlineResult.data ?? []) as HeroCourseOutlineRow[],
+      }
+    : null;
 
   return (
     <main className="home-page">
@@ -81,7 +98,10 @@ export default async function Home() {
       ))}
       <div className="home-hero-frame">
         <Navbar />
-        <Hero showDashboard={Boolean(user && !error)} />
+        <Hero
+          showDashboard={Boolean(user && !error)}
+          featuredCourse={featuredCoursePreview}
+        />
       </div>
       <PopularCoursesSection
         courses={courses.map((course, index) => ({
