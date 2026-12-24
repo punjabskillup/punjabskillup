@@ -48,6 +48,17 @@ export function Hero({ featuredCourse }: HeroProps) {
         </div>
 
         <div className="hero-lecture-stage">
+          <div className="hero-orbit-bubbles" aria-hidden="true">
+            <span className="hero-orbit-track hero-orbit-track-inner">
+              <i className="hero-orbit-dot hero-orbit-dot-small" />
+            </span>
+            <span className="hero-orbit-track hero-orbit-track-inner hero-orbit-track-inner-offset">
+              <i className="hero-orbit-dot hero-orbit-dot-medium" />
+            </span>
+            <span className="hero-orbit-track hero-orbit-track-outer">
+              <i className="hero-orbit-dot hero-orbit-dot-large" />
+            </span>
+          </div>
           <div className="hero-lecture-shell">
             <div className="hero-lecture-topbar">
               <span className="hero-lecture-brand">
