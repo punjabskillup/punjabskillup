@@ -10894,7 +10894,12 @@ a.home-social-link:focus-visible {
 .home-page .courses-section { padding-top: 68px; padding-bottom: 64px; background: radial-gradient(ellipse at 13% 12%, rgba(255,231,219,.5), transparent 43%), radial-gradient(ellipse at 88% 95%, rgba(239,233,247,.4), transparent 45%); }
 .home-page .benefits-section { padding-top: 60px; padding-bottom: 64px; background: transparent; }
 .home-page .study-section { padding-top: 64px; padding-bottom: 64px; background: transparent; }
-.home-page .study-inner { border: 1px solid #e3dcd7; border-radius: 24px; background: #efebe8; padding: 46px 48px; }
+.home-page .study-inner { border: 1px solid #ddcabb; border-radius: 24px; background: radial-gradient(ellipse at 88% 15%, rgba(255,250,241,.55), transparent 48%), #e9d9cb; padding: 46px 48px; }
+.home-page .study-example { border-color: #e4d4c7; background: #fffaf4; box-shadow: 0 18px 42px rgba(75,49,37,.1); }
+.home-page .study-example-icon { background: #f0e1d4; color: #79543f; }
+.home-page .study-message-user { background: #eee3d9; color: #604938; }
+.home-page .study-message-answer { background: #f7eee5; color: #59473d; }
+.home-page .study-example-actions span { border-color: #e7d8cc; color: #775a47; }
 .home-page .teach-section { padding-top: 8px; padding-bottom: 68px; }
 .home-page .teach-card { border-color: #523b35; background: #49332e; }
 .home-page .teach-card::before, .home-page .teach-card::after { border-color: rgba(255,255,255,.09); }
@@ -10904,13 +10909,14 @@ a.home-social-link:focus-visible {
 .home-page .teach-eyebrow { color: #f0a8af; }
 .home-page .teach-button { background: #fff; color: #29262d; }
 .home-page .teach-button:hover { background: #f8e9e9; }
-.home-page .site-footer { border-top-color: #e8e3e0; background: transparent; color: #69656d; }
-.home-page .footer-brand-block .brand { color: #29262d; }
-.home-page .footer-brand-block .brand span { color: #d91a2a; }
-.home-page .footer-link-group h2 { color: #302d33; }
-.home-page .site-footer a { color: #6d6870; }
-.home-page .site-footer a:hover { color: #d91a2a; }
-.home-page .footer-bottom { border-top-color: #e8e3e0; color: #817c82; }
+.home-page .site-footer { border-top-color: #60483e; background: #49332e; color: #e8dcd4; }
+.home-page .footer-brand-block .brand { color: #fff8f1; }
+.home-page .footer-brand-block .brand span { color: #e9a39b; }
+.home-page .footer-brand-block .footer-tagline { color: #d7c5bb; }
+.home-page .footer-link-group h2 { color: #fff4eb; }
+.home-page .site-footer a { color: #dfcec3; }
+.home-page .site-footer a:hover { color: #fff; }
+.home-page .footer-bottom { border-top-color: rgba(255,244,235,.16); color: #cfbdb2; }
 .js .home-courses-reveal { transition-duration: 320ms; }
 .js .home-courses-reveal.reveal-up { transform: translateY(12px); }
 
