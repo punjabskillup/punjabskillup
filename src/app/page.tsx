@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { AuthFeedback } from "@/components/auth-feedback";
 import { JsonLd } from "@/components/json-ld";
 import { Navbar } from "@/components/navbar";
@@ -55,10 +54,6 @@ export default async function Home() {
     error,
   } = await supabase.auth.getUser();
 
-  if (user && !error) {
-    redirect("/explore");
-  }
-
   let courseData: PublishedCourseCatalogEntry[] = [];
   if (process.env.PLAYWRIGHT_TEST_MODE !== "1") {
     const { data, error: catalogError } = await supabase.rpc(
@@ -86,7 +81,7 @@ export default async function Home() {
       ))}
       <div className="home-hero-frame">
         <Navbar />
-        <Hero />
+        <Hero showDashboard={Boolean(user && !error)} />
       </div>
       <HomeSocialSection
         links={{

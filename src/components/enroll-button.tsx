@@ -7,9 +7,10 @@ import { createClient } from "@/lib/supabase/client";
 type EnrollButtonProps = {
   courseId: string;
   firstLessonHref?: string;
+  label?: string;
 };
 
-export function EnrollButton({ courseId, firstLessonHref }: EnrollButtonProps) {
+export function EnrollButton({ courseId, firstLessonHref, label = "Enroll free" }: EnrollButtonProps) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -50,7 +51,7 @@ export function EnrollButton({ courseId, firstLessonHref }: EnrollButtonProps) {
   return (
     <form className="enroll-control" onSubmit={enroll}>
       <button className="primary-action" type="submit" disabled={isLoading}>
-        {isLoading ? "Enrolling..." : "Enroll free"}
+        {isLoading ? "Enrolling..." : label}
       </button>
       {message && <p className="form-feedback form-feedback-error" role="alert">{message}</p>}
     </form>

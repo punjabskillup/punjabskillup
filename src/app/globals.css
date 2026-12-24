@@ -6974,6 +6974,36 @@ summary:focus-visible,
   display: none;
 }
 
+.hero-dashboard-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--red);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--red);
+  padding: 0 17px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hero-dashboard-link:hover {
+  background: var(--red);
+  color: #fff;
+}
+
+.hero-dashboard-link-desktop {
+  position: absolute;
+  z-index: 3;
+  top: 616px;
+  left: 9.4%;
+}
+
+.hero-dashboard-link-mobile {
+  display: none;
+}
+
 .professor-visual {
   --prof: url("/professor/hero-professor-mobile.webp");
   --end: 320px;
@@ -7799,6 +7829,9 @@ a.home-social-link:focus-visible {
   .hero-mobile-copy .hero-actions > span {
     font-size: 12px;
   }
+
+  .hero-dashboard-link-desktop { display: none; }
+  .hero-dashboard-link-mobile { display: inline-flex; min-height: 38px; margin-top: 10px; padding: 0 10px; font-size: 12px; }
 
   .professor-visual {
     --end: 320px;
@@ -10570,6 +10603,11 @@ a.home-social-link:focus-visible {
 .course-info-cta .course-public-primary, .course-info-cta .enroll-control, .course-info-cta .primary-action { width: 100%; }
 .course-info-cta .course-public-primary, .course-info-cta .primary-action { min-height: 56px; justify-content: center; border-radius: 999px; background: #e51427; box-shadow: 0 12px 25px rgba(229, 20, 39, .2); font-size: 16px; }
 .course-info-cta .course-public-primary:hover, .course-info-cta .primary-action:hover { background: #cf1022; }
+.course-info-bottom-enrollment { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 42px; border-top: 1px solid var(--border); padding-top: 20px; }
+.course-info-bottom-enrollment > strong { color: var(--ink); font-family: var(--font-inter), sans-serif; font-size: 22px; font-weight: 650; }
+.course-info-bottom-enrollment > .course-public-primary { display: inline-flex; min-width: 190px; min-height: 48px; align-items: center; justify-content: center; border-radius: 10px; background: var(--red); color: #fff; font-size: 14px; font-weight: 700; }
+.course-info-bottom-enrollment > .enroll-control { width: min(230px, 100%); gap: 0; margin: 0; border: 0; border-radius: 0; background: transparent; padding: 0; box-shadow: none; }
+.course-info-bottom-enrollment .primary-action { width: 100%; min-height: 48px; border-radius: 10px; font-size: 14px; }
 .course-info-outline { margin-top: 54px; }
 .course-info-outline-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .course-info-outline-heading h2 { margin: 0; color: var(--ink); font-family: var(--font-inter), sans-serif; font-size: 25px; letter-spacing: -.6px; }
@@ -10616,6 +10654,12 @@ a.home-social-link:focus-visible {
   .course-info-benefits { gap: 18px; margin: 31px 0 35px; }
   .course-info-benefits strong { font-size: 14px; }
   .course-info-cta .course-public-primary, .course-info-cta .primary-action { min-height: 52px; font-size: 14px; }
+  .course-info-page { padding-bottom: 110px; }
+  .course-info-bottom-enrollment { position: fixed; z-index: 40; right: 0; bottom: 0; left: 0; min-height: 78px; margin: 0; border-top: 1px solid var(--border); background: rgba(255,255,255,.98); padding: 10px 16px max(10px, env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(17,17,24,.08); }
+  .course-info-bottom-enrollment > strong { font-size: 18px; }
+  .course-info-bottom-enrollment > .course-public-primary { min-width: 140px; min-height: 46px; }
+  .course-info-bottom-enrollment > .enroll-control { width: min(170px, 52%); }
+  .course-info-bottom-enrollment .primary-action { min-height: 46px; }
   .course-info-outline { margin-top: 46px; }
   .course-info-outline-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
   .course-info-outline-heading h2 { font-size: 23px; }

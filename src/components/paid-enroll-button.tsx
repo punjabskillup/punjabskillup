@@ -37,6 +37,7 @@ type PaidEnrollButtonProps = {
   initialEmail: string;
   initialName: string;
   initialPhone: string;
+  buttonLabel?: string;
 };
 
 function loadRazorpayCheckout() {
@@ -62,6 +63,7 @@ export function PaidEnrollButton({
   initialEmail,
   initialName,
   initialPhone,
+  buttonLabel,
 }: PaidEnrollButtonProps) {
   const router = useRouter();
   const [message, setMessage] = useState("");
@@ -165,7 +167,7 @@ export function PaidEnrollButton({
         type="submit"
         disabled={isLoading}
       >
-        {isLoading ? "Preparing checkout..." : `Buy course · ₹${new Intl.NumberFormat("en-IN").format(priceInr)}`}
+        {isLoading ? "Preparing checkout..." : buttonLabel ?? `Buy course · ₹${new Intl.NumberFormat("en-IN").format(priceInr)}`}
       </button>
       {message && (
         <p className={message.startsWith("Payment successful") ? "form-feedback" : "form-feedback form-feedback-error"} role="status">

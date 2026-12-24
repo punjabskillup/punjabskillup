@@ -600,7 +600,7 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     ? `/courses/${course.id}/lectures/${nextLesson.lesson_id}`
     : `/auth?mode=login&next=${encodeURIComponent(`/courses/${course.id}`)}`;
 
-  function enrollmentAction() {
+  function enrollmentAction(bottom = false) {
     if (enrolled) {
       return <Link className="course-public-primary" href={nextHref}>Continue learning</Link>;
     }
@@ -610,12 +610,12 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
           className="course-public-primary"
           href={`/auth?mode=signup&next=${encodeURIComponent(`/courses/${course.id}`)}`}
         >
-          Join free to view courses
+          {bottom ? "Enroll now" : "Join free to view courses"}
         </Link>
       );
     }
     if (course.price_inr === 0) {
-      return <EnrollButton courseId={course.id} firstLessonHref={firstLessonHref} />;
+      return <EnrollButton courseId={course.id} firstLessonHref={firstLessonHref} label={bottom ? "Enroll now" : undefined} />;
     }
     return (
       <PaidEnrollButton
@@ -626,6 +626,7 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
         initialEmail={learnerEmail}
         initialName={learnerName}
         initialPhone={learnerPhone}
+        buttonLabel={bottom ? "Enroll now" : undefined}
       />
     );
   }
@@ -709,6 +710,10 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
           <a href={certificateImage} target="_blank" rel="noreferrer" aria-label={`Open ${certificateAlt}`}>
             <Image src={certificateImage} alt={certificateAlt} width={2000} height={1415} unoptimized />
           </a>
+        </section>
+        <section className="course-info-bottom-enrollment" aria-label="Course price and enrollment">
+          <strong>{formatCoursePrice(course.price_inr)}</strong>
+          {enrollmentAction(true)}
         </section>
       </main>
     </div>
