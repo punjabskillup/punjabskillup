@@ -581,6 +581,13 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     learnerPhone,
   } = props;
   const chapters = getChapters(outline);
+  const isCppCourse = course.slug === "dsa-in-cpp" || course.title.toLowerCase().includes("c++");
+  const certificateImage = isCppCourse
+    ? "/PunjabSkillUp%20C%2B%2B%20Certificate.png"
+    : "/PunjabSkillUp%20Certificate.png";
+  const certificateAlt = isCppCourse
+    ? "PunjabSkillUp C++ course certificate sample"
+    : "PunjabSkillUp course certificate sample";
   const lessonCount = outline.filter((lesson) => lesson.lesson_id && lesson.lesson_title).length;
   const firstLesson = outline.find((lesson) => lesson.lesson_id);
   const firstLessonHref = firstLesson?.lesson_id
@@ -658,21 +665,19 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
                     <span className="course-info-chapter-number">{String(chapterIndex + 1).padStart(2, "0")}</span>
                     <span className="course-info-chapter-name">
                       <strong>{chapter.title}</strong>
-                      <small>{chapter.lessons.length} {chapter.lessons.length === 1 ? "lesson" : "lessons"}</small>
                     </span>
+                    <span className="course-info-chapter-count">{chapter.lessons.length} {chapter.lessons.length === 1 ? "lesson" : "lessons"}</span>
                     <ChevronDown aria-hidden="true" />
                   </summary>
                   <ol>
                     {chapter.lessons.map((lesson, lessonIndex) => {
                       if (!lesson.lesson_id || !lesson.lesson_title) return null;
-                      const LessonIcon = getLessonIcon(lesson.lesson_type);
                       const canOpen = signedIn && (enrolled || lesson.is_free_preview);
                       const href = getLessonHref(course.id, lesson.lesson_id, signedIn);
                       const duration = getDurationLabel(lesson.duration_seconds);
                       const content = (
                         <>
                           <span className="course-info-lesson-number">{String(lessonIndex + 1).padStart(2, "0")}</span>
-                          <span className="course-info-lesson-icon"><LessonIcon aria-hidden="true" /></span>
                           <span className="course-info-lesson-copy">
                             <strong>{lesson.lesson_title}</strong>
                             <small>{getLessonTypeLabel(lesson.lesson_type)}{duration ? ` · ${duration}` : ""}</small>
@@ -695,6 +700,15 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
           ) : (
             <div className="course-info-empty-outline">The course outline is being prepared. Please check back soon.</div>
           )}
+        </section>
+        <section className="course-info-certificate" aria-labelledby="course-certificate-title">
+          <div>
+            <h2 id="course-certificate-title">Certificate preview</h2>
+            <p>This is a sample design. Learner details are added when a certificate is issued.</p>
+          </div>
+          <a href={certificateImage} target="_blank" rel="noreferrer" aria-label={`Open ${certificateAlt}`}>
+            <Image src={certificateImage} alt={certificateAlt} width={2000} height={1415} unoptimized />
+          </a>
         </section>
       </main>
     </div>
