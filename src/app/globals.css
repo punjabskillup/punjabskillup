@@ -10894,9 +10894,9 @@ a.home-social-link:focus-visible {
 .home-page .courses-section { padding-top: 68px; padding-bottom: 64px; background: radial-gradient(ellipse at 13% 12%, rgba(255,231,219,.5), transparent 43%), radial-gradient(ellipse at 88% 95%, rgba(239,233,247,.4), transparent 45%); }
 .home-page .benefits-section { padding-top: 60px; padding-bottom: 64px; background: transparent; }
 .home-page .study-section { padding-top: 64px; padding-bottom: 64px; background: transparent; }
-.home-page .study-inner { border: 1px solid #e9e4e1; border-radius: 24px; background: #f7f6f5; padding: 46px 48px; }
+.home-page .study-inner { border: 1px solid #e3dcd7; border-radius: 24px; background: #efebe8; padding: 46px 48px; }
 .home-page .teach-section { padding-top: 8px; padding-bottom: 68px; }
-.home-page .teach-card { border-color: #302c34; background: #211e25; }
+.home-page .teach-card { border-color: #523b35; background: #49332e; }
 .home-page .teach-card::before, .home-page .teach-card::after { border-color: rgba(255,255,255,.09); }
 .home-page .teach-card::after { border-color: rgba(255,255,255,.07); }
 .home-page .teach-card h2 { color: #fff; }
@@ -10911,6 +10911,8 @@ a.home-social-link:focus-visible {
 .home-page .site-footer a { color: #6d6870; }
 .home-page .site-footer a:hover { color: #d91a2a; }
 .home-page .footer-bottom { border-top-color: #e8e3e0; color: #817c82; }
+.js .home-courses-reveal { transition-duration: 320ms; }
+.js .home-courses-reveal.reveal-up { transform: translateY(12px); }
 
 @media (max-width: 760px) {
   .home-page .courses-section { padding-top: 48px; padding-bottom: 48px; }

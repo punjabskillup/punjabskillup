@@ -140,7 +140,7 @@ export function PopularCoursesSection({
   return (
     <section className="home-section courses-section" aria-labelledby="popular-courses-heading">
       <div className="home-content">
-        <Reveal>
+        <Reveal className="home-courses-reveal" threshold={0.03}>
           <div className="home-courses-heading-row">
             <div>
               <span className="home-section-eyebrow">START WITH A SKILL</span>
@@ -154,7 +154,7 @@ export function PopularCoursesSection({
             </Link>
           </div>
         </Reveal>
-        <Reveal>
+        <Reveal className="home-courses-reveal" threshold={0.03}>
           {courses.length ? <HomeCourseCarousel courses={courses} /> : (
             <div className="home-courses-empty">
               <p>New courses are on the way. Visit the catalog for the latest updates.</p>
