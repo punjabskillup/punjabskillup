@@ -11292,18 +11292,22 @@ a.home-social-link:focus-visible {
 .hero-desktop-intro .hero-eyebrow { color: #b43f4b; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
 .hero-desktop-intro h1 { margin: 18px 0 14px; color: #29262d; font-family: var(--font-space-grotesk), sans-serif; font-size: clamp(48px, 5.5vw, 72px); font-weight: 650; letter-spacing: -.055em; line-height: 1.02; }
 .hero-desktop-intro > p { max-width: 365px; margin: 0; color: #706a72; font-size: 16px; line-height: 1.65; }
-.hero-lecture-stage { position: relative; min-width: 0; isolation: isolate; padding: 26px 16px 30px 0; }
-.hero-lecture-stage::before, .hero-lecture-stage::after { position: absolute; z-index: 0; top: 50%; left: 48%; width: 112%; aspect-ratio: 1; border: 1px solid rgba(173,126,115,.12); border-radius: 50%; content: ""; pointer-events: none; transform: translate(-50%,-50%); }
-.hero-lecture-stage::after { width: 126%; border-color: rgba(173,126,115,.075); }
+.hero-lecture-stage { --hero-inner-ring: 112%; --hero-inner-orbit: 56%; --hero-outer-ring: 126%; --hero-outer-orbit: 63%; position: relative; min-width: 0; isolation: isolate; padding: 26px 16px 30px 0; }
+.hero-lecture-stage::before, .hero-lecture-stage::after { position: absolute; z-index: 0; top: 50%; left: 48%; width: var(--hero-inner-ring); aspect-ratio: 1; border: 1px solid rgba(163,111,103,.19); border-radius: 50%; content: ""; pointer-events: none; transform: translate(-50%,-50%); }
+.hero-lecture-stage::after { width: var(--hero-outer-ring); border-color: rgba(163,111,103,.12); }
 .hero-orbit-bubbles { position: absolute; z-index: 0; inset: 0; overflow: visible; pointer-events: none; }
 .hero-orbit-track { position: absolute; top: 50%; left: 48%; display: block; height: 0; transform-origin: 0 50%; animation: hero-orbit-spin 36s linear infinite; }
-.hero-orbit-track-inner { width: 56%; }
+.hero-orbit-track-inner { width: var(--hero-inner-orbit); }
 .hero-orbit-track-inner-offset { animation-delay: -18s; }
-.hero-orbit-track-outer { width: 63%; animation-duration: 46s; animation-direction: reverse; }
-.hero-orbit-dot { position: absolute; top: 50%; right: 0; display: block; border: 1px solid rgba(172,111,107,.26); border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(227,190,179,.8)); box-shadow: 0 2px 9px rgba(119,78,71,.1); transform: translate(50%,-50%); }
-.hero-orbit-dot-small { width: 5px; height: 5px; }
-.hero-orbit-dot-medium { width: 8px; height: 8px; }
-.hero-orbit-dot-large { width: 11px; height: 11px; }
+.hero-orbit-track-inner-quarter { animation-delay: -9s; }
+.hero-orbit-track-outer { width: var(--hero-outer-orbit); animation-duration: 46s; animation-direction: reverse; }
+.hero-orbit-track-outer-offset { animation-delay: -23s; }
+.hero-orbit-dot { position: absolute; top: 50%; right: 0; display: block; border: 1px solid rgba(255,255,255,.74); border-radius: 50%; box-shadow: 0 2px 9px rgba(119,78,71,.18); transform: translate(50%,-50%); }
+.hero-orbit-dot-small { width: 6px; height: 6px; background: #bd6868; }
+.hero-orbit-dot-medium { width: 9px; height: 9px; background: #c9877c; }
+.hero-orbit-dot-large { width: 12px; height: 12px; background: #b9505c; }
+.hero-orbit-dot-plum { background: #9d768f; }
+.hero-orbit-dot-rose { background: #d39583; }
 @keyframes hero-orbit-spin { to { transform: rotate(360deg); } }
 .hero-lecture-shell { position: relative; z-index: 1; overflow: hidden; border: 1px solid #e7dfdc; border-radius: 23px; background: #fffdfb; box-shadow: 0 26px 68px rgba(65,48,44,.13), 0 3px 12px rgba(65,48,44,.04); transform: rotate(-1.35deg); }
 .hero-lecture-topbar { display: flex; min-height: 57px; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #eee8e5; padding: 0 18px; }
@@ -11359,8 +11363,7 @@ a.home-social-link:focus-visible {
   .home-page .hero-container { display: block; width: calc(100% - 32px); min-height: 0; height: auto; padding: 79px 0 31px; }
   .hero-desktop-intro { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%); white-space: nowrap; }
   .hero-lecture-stage { padding: 8px 3px 14px; }
-  .hero-lecture-stage::before { width: 118%; }
-  .hero-lecture-stage::after { width: 132%; }
+  .hero-lecture-stage { --hero-inner-ring: 118%; --hero-inner-orbit: 59%; --hero-outer-ring: 132%; --hero-outer-orbit: 66%; }
   .hero-lecture-shell { border-radius: 16px; transform: rotate(-.45deg); }
   .hero-lecture-topbar { min-height: 45px; padding: 0 10px; }
   .hero-brand-mark { width: 26px; height: 26px; border-radius: 8px; }
