@@ -630,7 +630,7 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     );
   }
 
-  if (isCppCourse || isAiEssentialsCourse) {
+  if (isCppCourse) {
     const certificateImage = isCppCourse
       ? "/PunjabSkillUp%20C%2B%2B%20Certificate.png"
       : "/PunjabSkillUp%20Certificate.png";
