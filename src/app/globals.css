@@ -10560,13 +10560,13 @@ a.home-social-link:focus-visible {
 /* Shared course info layout */
 .course-info-page { width: min(760px, calc(100% - 44px)); margin: 0 auto; padding: 30px 0 64px; }
 .course-info-hero { max-width: 720px; }
-.course-info-hero h1 { max-width: 680px; margin: 0 0 18px; color: var(--ink); font-family: var(--font-inter), sans-serif; font-size: clamp(38px, 5vw, 48px); font-weight: 600; letter-spacing: -1.8px; line-height: 1.02; }
-.course-info-hero > p { max-width: 620px; margin: 0; color: var(--muted); font-size: 20px; line-height: 1.5; }
+.course-info-hero h1 { max-width: 680px; margin: 0 0 18px; color: var(--ink); font-family: var(--font-inter), sans-serif; font-size: clamp(34px, 4.5vw, 42px); font-weight: 600; letter-spacing: -1.4px; line-height: 1.08; }
+.course-info-hero > p { max-width: 620px; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.6; }
 .course-info-benefits { display: grid; gap: 18px; margin: 31px 0 35px; padding: 0; list-style: none; }
 .course-info-benefits li { display: grid; min-height: 46px; grid-template-columns: 42px 1fr; align-items: center; gap: 14px; color: #30303a; }
 .course-info-benefits li > span { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: #f7d8dc; color: #e51427; }
 .course-info-benefits svg { width: 19px; height: 19px; stroke-width: 2; }
-.course-info-benefits strong { max-width: 440px; font-family: var(--font-inter), sans-serif; font-size: 17px; font-weight: 750; line-height: 1.35; }
+.course-info-benefits strong { max-width: 440px; font-family: var(--font-inter), sans-serif; font-size: 15px; font-weight: 650; line-height: 1.4; }
 .course-info-cta .course-public-primary, .course-info-cta .enroll-control, .course-info-cta .primary-action { width: 100%; }
 .course-info-cta .course-public-primary, .course-info-cta .primary-action { min-height: 56px; justify-content: center; border-radius: 999px; background: #e51427; box-shadow: 0 12px 25px rgba(229, 20, 39, .2); font-size: 16px; }
 .course-info-cta .course-public-primary:hover, .course-info-cta .primary-action:hover { background: #cf1022; }
@@ -10611,11 +10611,11 @@ a.home-social-link:focus-visible {
   .course-public-header-join-free .course-public-brand { font-size: 20px; }
   .course-public-header-join-free .course-public-signup { display: inline-flex; min-height: 42px; border-radius: 11px; padding: 0 19px; font-size: 14px; }
   .course-info-page { width: auto; margin: 0; padding: 30px 22px 36px; }
-  .course-info-hero h1 { margin-bottom: 18px; font-size: clamp(36px, 9.5vw, 40px); letter-spacing: -1.5px; line-height: 1; }
-  .course-info-hero > p { font-size: 20px; line-height: 1.5; }
+  .course-info-hero h1 { margin-bottom: 16px; font-size: clamp(30px, 8vw, 34px); letter-spacing: -1.1px; line-height: 1.08; }
+  .course-info-hero > p { font-size: 16px; line-height: 1.55; }
   .course-info-benefits { gap: 18px; margin: 31px 0 35px; }
-  .course-info-benefits strong { font-size: 16px; }
-  .course-info-cta .course-public-primary, .course-info-cta .primary-action { min-height: 56px; font-size: 16px; }
+  .course-info-benefits strong { font-size: 14px; }
+  .course-info-cta .course-public-primary, .course-info-cta .primary-action { min-height: 52px; font-size: 14px; }
   .course-info-outline { margin-top: 46px; }
   .course-info-outline-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
   .course-info-outline-heading h2 { font-size: 23px; }
