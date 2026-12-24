@@ -10894,16 +10894,16 @@ a.home-social-link:focus-visible {
 .home-page .courses-section { padding-top: 68px; padding-bottom: 64px; background: radial-gradient(ellipse at 13% 12%, rgba(255,231,219,.5), transparent 43%), radial-gradient(ellipse at 88% 95%, rgba(239,233,247,.4), transparent 45%); }
 .home-page .benefits-section { padding-top: 60px; padding-bottom: 64px; background: transparent; }
 .home-page .study-section { padding-top: 64px; padding-bottom: 64px; background: transparent; }
-.home-page .study-inner { border: 1px solid #e9e4e1; border-radius: 24px; background: radial-gradient(ellipse at 87% 24%, rgba(240,234,251,.64), transparent 48%), rgba(255,255,255,.28); padding: 46px 48px; }
+.home-page .study-inner { border: 1px solid #e9e4e1; border-radius: 24px; background: #f7f6f5; padding: 46px 48px; }
 .home-page .teach-section { padding-top: 8px; padding-bottom: 68px; }
-.home-page .teach-card { border-color: #e7dfdc; background: radial-gradient(ellipse at 84% 35%, rgba(239,231,245,.6), transparent 45%), radial-gradient(ellipse at 15% 100%, rgba(255,234,224,.7), transparent 50%); }
-.home-page .teach-card::before, .home-page .teach-card::after { border-color: rgba(108,76,80,.11); }
-.home-page .teach-card::after { border-color: rgba(108,76,80,.08); }
-.home-page .teach-card h2 { color: #29262d; }
-.home-page .teach-card p { color: #6d6870; }
-.home-page .teach-eyebrow { color: #a23e4b; }
-.home-page .teach-button { background: #d91a2a; color: #fff; }
-.home-page .teach-button:hover { background: #b91524; }
+.home-page .teach-card { border-color: #302c34; background: #211e25; }
+.home-page .teach-card::before, .home-page .teach-card::after { border-color: rgba(255,255,255,.09); }
+.home-page .teach-card::after { border-color: rgba(255,255,255,.07); }
+.home-page .teach-card h2 { color: #fff; }
+.home-page .teach-card p { color: #c8c3ca; }
+.home-page .teach-eyebrow { color: #f0a8af; }
+.home-page .teach-button { background: #fff; color: #29262d; }
+.home-page .teach-button:hover { background: #f8e9e9; }
 .home-page .site-footer { border-top-color: #e8e3e0; background: transparent; color: #69656d; }
 .home-page .footer-brand-block .brand { color: #29262d; }
 .home-page .footer-brand-block .brand span { color: #d91a2a; }

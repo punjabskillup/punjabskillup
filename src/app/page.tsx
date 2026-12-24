@@ -83,18 +83,18 @@ export default async function Home() {
         <Navbar />
         <Hero showDashboard={Boolean(user && !error)} />
       </div>
+      <PopularCoursesSection
+        courses={courses.map((course, index) => ({
+          course,
+          thumbnailUrl: thumbnailUrls[index] || null,
+        }))}
+      />
       <HomeSocialSection
         links={{
           instagram: "https://instagram.com/punjabskillup",
           youtube: "https://youtube.com/@punjabskillup",
           linkedin: "https://linkedin.com/company/punjabskillup",
         }}
-      />
-      <PopularCoursesSection
-        courses={courses.map((course, index) => ({
-          course,
-          thumbnailUrl: thumbnailUrls[index] || null,
-        }))}
       />
       <BenefitsSection />
       <StudySmarterSection />
