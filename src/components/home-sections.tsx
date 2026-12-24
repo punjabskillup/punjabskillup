@@ -41,7 +41,7 @@ export function BenefitsSection() {
       <div className="home-content">
         <div className="home-section-heading">
           <span className="home-section-eyebrow">MADE FOR REAL PROGRESS</span>
-          <h2 id="home-benefits-heading">Good learning should fit your life.</h2>
+          <h2 id="home-benefits-heading">Learn with the tools that work for you.</h2>
           <p>Clear lessons and useful tools help you keep moving, one skill at a time.</p>
         </div>
         <div className="benefit-card benefit-card-on-load">
