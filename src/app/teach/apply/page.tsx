@@ -106,7 +106,11 @@ export default async function InstructorApplicationPage() {
                   {application.reviewer_notes ? ` Review note: ${application.reviewer_notes}` : ""}
                 </p>
               )}
-              <InstructorApplicationForm applicantId={user.id} />
+              <InstructorApplicationForm
+                applicantId={user.id}
+                initialEmail={user.email ?? ""}
+                initialName={String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? "")}
+              />
             </>
           )}
         </div>

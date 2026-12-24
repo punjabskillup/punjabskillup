@@ -16,7 +16,7 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   icons: {
-    icon: [{ url: "/favicon.ico", type: "image/x-icon" }],
+    icon: [{ url: "/favicon.png", type: "image/png", sizes: "96x96" }],
     apple: [{ url: "/favicon.png", type: "image/png", sizes: "96x96" }],
   },
 };

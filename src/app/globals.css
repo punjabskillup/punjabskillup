@@ -2384,6 +2384,51 @@ summary:focus-visible,
   margin-top: 28px;
 }
 
+.lms-application-section {
+  display: grid;
+  gap: 15px;
+  border-top: 1px solid #ececf0;
+  padding-top: 20px;
+}
+
+.lms-application-section h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 18px;
+}
+
+.lms-application-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lms-application-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.lms-application-choice legend {
+  margin-bottom: 10px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.lms-application-choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 550;
+}
+
+.lms-application-choice input { accent-color: var(--red); }
+
 .lms-application-form label {
   display: grid;
   gap: 7px;
@@ -2396,6 +2441,10 @@ summary:focus-visible,
   min-height: 112px;
   padding: 12px 14px;
   resize: vertical;
+}
+
+@media (max-width: 560px) {
+  .lms-application-fields { grid-template-columns: 1fr; }
 }
 
 .lms-application-review-note {
