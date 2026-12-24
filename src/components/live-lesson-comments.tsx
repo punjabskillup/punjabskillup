@@ -6,8 +6,6 @@ import { useState } from "react";
 const comments = [
   "Wait, that makes sense!",
   "Can you share the notes?",
-  "Replaying this part",
-  "Clear explanation 👏",
 ];
 
 export function LiveLessonComments() {

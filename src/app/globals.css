@@ -11292,7 +11292,9 @@ a.home-social-link:focus-visible {
 .hero-desktop-intro .hero-eyebrow { color: #b43f4b; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
 .hero-desktop-intro h1 { margin: 18px 0 14px; color: #29262d; font-family: var(--font-space-grotesk), sans-serif; font-size: clamp(48px, 5.5vw, 72px); font-weight: 650; letter-spacing: -.055em; line-height: 1.02; }
 .hero-desktop-intro > p { max-width: 365px; margin: 0; color: #706a72; font-size: 16px; line-height: 1.65; }
-.hero-lecture-stage { min-width: 0; padding: 26px 16px 30px 0; }
+.hero-lecture-stage { position: relative; min-width: 0; isolation: isolate; padding: 26px 16px 30px 0; }
+.hero-lecture-stage::before, .hero-lecture-stage::after { position: absolute; z-index: 0; top: 50%; left: 48%; width: 112%; aspect-ratio: 1; border: 1px solid rgba(173,126,115,.12); border-radius: 50%; content: ""; pointer-events: none; transform: translate(-50%,-50%); }
+.hero-lecture-stage::after { width: 126%; border-color: rgba(173,126,115,.075); }
 .hero-lecture-shell { position: relative; z-index: 1; overflow: hidden; border: 1px solid #e7dfdc; border-radius: 23px; background: #fffdfb; box-shadow: 0 26px 68px rgba(65,48,44,.13), 0 3px 12px rgba(65,48,44,.04); transform: rotate(-1.35deg); }
 .hero-lecture-topbar { display: flex; min-height: 57px; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #eee8e5; padding: 0 18px; }
 .hero-lecture-brand { display: inline-flex; align-items: center; gap: 10px; color: #403941; font-size: 10px; font-weight: 800; letter-spacing: .075em; }
@@ -11310,11 +11312,9 @@ a.home-social-link:focus-visible {
 .hero-player-progress i { display: block; width: 31%; height: 100%; border-radius: inherit; background: #ca5962; }
 .hero-teacher-image { position: absolute; right: 1%; bottom: -4%; width: auto; height: 95%; max-width: 50%; object-fit: contain; object-position: bottom right; }
 .hero-live-comments { position: absolute; z-index: 2; inset: 43% 0 0; overflow: hidden; pointer-events: none; }
-.hero-live-comment { position: absolute; bottom: -34px; left: 5%; display: block; width: max-content; max-width: 47%; border: 1px solid rgba(225,211,205,.95); border-radius: 16px 16px 16px 5px; background: rgba(255,253,251,.94); padding: 7px 10px; color: #594f55; font-size: 9px; font-weight: 650; line-height: 1.2; box-shadow: 0 5px 16px rgba(72,53,47,.09); opacity: 0; animation: hero-comment-rise 6.4s linear infinite; }
-.hero-live-comment-1 { left: 4%; animation-delay: -5.1s; }
-.hero-live-comment-2 { left: 12%; border-radius: 16px 16px 5px 16px; animation-delay: -3.4s; }
-.hero-live-comment-3 { left: 7%; animation-delay: -1.8s; }
-.hero-live-comment-4 { left: 15%; border-radius: 16px 16px 5px 16px; animation-delay: -.2s; }
+.hero-live-comment { --comment-rise: -88px; position: absolute; bottom: -34px; left: 5%; display: block; width: max-content; max-width: 47%; border: 1px solid rgba(225,211,205,.95); border-radius: 16px 16px 16px 5px; background: rgba(255,253,251,.94); padding: 7px 10px; color: #594f55; font-size: 9px; font-weight: 650; line-height: 1.2; box-shadow: 0 5px 16px rgba(72,53,47,.09); opacity: 0; animation: hero-comment-rise 9s ease-in-out infinite; }
+.hero-live-comment-1 { left: 4%; animation-delay: 0s; }
+.hero-live-comment-2 { left: 12%; border-radius: 16px 16px 5px 16px; animation-delay: .3s; }
 .hero-live-comments.is-paused .hero-live-comment { animation-play-state: paused; }
 .hero-comments-toggle { position: absolute; z-index: 4; top: 12px; right: 12px; display: grid; width: 29px; height: 29px; place-items: center; border: 1px solid rgba(255,255,255,.9); border-radius: 50%; background: rgba(255,253,251,.9); color: #a74650; cursor: pointer; box-shadow: 0 3px 10px rgba(65,48,44,.1); }
 .hero-comments-toggle:hover { background: #fff; color: #c32233; }
@@ -11324,7 +11324,7 @@ a.home-social-link:focus-visible {
   0% { opacity: 0; transform: translate3d(0, 8px, 0); }
   12% { opacity: 1; }
   72% { opacity: .9; }
-  100% { opacity: 0; transform: translate3d(0, -150px, 0); }
+  100% { opacity: 0; transform: translate3d(0, var(--comment-rise), 0); }
 }
 .hero-current-lesson { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 15px; }
 .hero-current-lesson > div { min-width: 0; }
@@ -11348,6 +11348,8 @@ a.home-social-link:focus-visible {
   .home-page .hero-container { display: block; width: calc(100% - 32px); min-height: 0; height: auto; padding: 79px 0 31px; }
   .hero-desktop-intro { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%); white-space: nowrap; }
   .hero-lecture-stage { padding: 8px 3px 14px; }
+  .hero-lecture-stage::before { width: 118%; }
+  .hero-lecture-stage::after { width: 132%; }
   .hero-lecture-shell { border-radius: 16px; transform: rotate(-.45deg); }
   .hero-lecture-topbar { min-height: 45px; padding: 0 10px; }
   .hero-brand-mark { width: 26px; height: 26px; border-radius: 8px; }
@@ -11360,7 +11362,7 @@ a.home-social-link:focus-visible {
   .hero-skeleton-long { height: 9px; }
   .hero-player-progress { margin-top: 13px; }
   .hero-teacher-image { right: 0; bottom: -2%; height: 92%; max-width: 46%; }
-  .hero-live-comment { max-width: 48%; padding: 6px 8px; font-size: 7px; }
+  .hero-live-comment { --comment-rise: -58px; max-width: 48%; padding: 6px 8px; font-size: 7px; }
   .hero-comments-toggle { top: 8px; right: 8px; width: 25px; height: 25px; }
   .hero-comments-toggle svg { width: 10px; height: 10px; }
   .hero-current-lesson { padding: 11px 12px 10px; }
