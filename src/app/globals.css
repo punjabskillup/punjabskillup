@@ -10557,25 +10557,69 @@ a.home-social-link:focus-visible {
   }
 }
 
-/* Course info hero matching the supplied mobile reference. */
-.course-profile-ai-page { width: min(760px, calc(100% - 44px)); padding-top: 30px; }
-.course-profile-ai-hero { display: block; border: 0; border-radius: 0; background: transparent; padding: 0; }
-.course-profile-ai-hero .course-profile-hero-copy { max-width: 100%; }
-.course-profile-ai-badge { display: inline-flex; min-height: 46px; align-items: center; border: 1px solid #f1b5bc; border-radius: 999px; background: #f7d8dc; padding: 0 18px; color: #a20f20; font-size: 13px; font-weight: 800; letter-spacing: 1.1px; }
-.course-profile-ai-hero .course-profile-hero-copy h1 { max-width: 680px; margin: 24px 0 16px; font-family: var(--font-inter), sans-serif; font-size: clamp(38px, 5vw, 48px); font-weight: 750; letter-spacing: -1.8px; line-height: 1.02; }
-.course-profile-ai-hero .course-profile-hero-copy > p { max-width: 620px; margin: 0; font-size: 20px; line-height: 1.5; }
-.course-profile-ai-benefits { display: grid; gap: 18px; margin: 30px 0 34px; padding: 0; list-style: none; }
-.course-profile-ai-benefits li { display: grid; min-height: 46px; grid-template-columns: 42px 1fr; align-items: center; gap: 14px; color: #30303a; }
-.course-profile-ai-benefits li > span { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: #f7d8dc; color: #e51427; }
-.course-profile-ai-benefits svg { width: 19px; height: 19px; stroke-width: 2; }
-.course-profile-ai-benefits strong { max-width: 390px; font-family: var(--font-inter), sans-serif; font-size: 17px; font-weight: 750; line-height: 1.35; }
-.course-profile-ai-cta .course-public-primary, .course-profile-ai-cta .enroll-control, .course-profile-ai-cta .primary-action { width: 100%; }
-.course-profile-ai-cta .course-public-primary, .course-profile-ai-cta .primary-action { min-height: 56px; justify-content: center; border-radius: 999px; background: #e51427; box-shadow: 0 12px 25px rgba(229, 20, 39, .2); font-size: 16px; }
-.course-profile-ai-cta .course-public-primary svg { display: none; }
-.course-public-header:has(+ .course-profile-ai-page) { min-height: 60px; grid-template-columns: 1fr auto; padding: 0 20px; }
-.course-public-header:has(+ .course-profile-ai-page) .course-public-signup { min-height: 42px; padding: 0 19px; font-size: 14px; }
+/* Shared course info layout */
+.course-info-page { width: min(760px, calc(100% - 44px)); margin: 0 auto; padding: 30px 0 64px; }
+.course-info-hero { max-width: 720px; }
+.course-info-hero h1 { max-width: 680px; margin: 0 0 18px; color: var(--ink); font-family: var(--font-inter), sans-serif; font-size: clamp(38px, 5vw, 48px); font-weight: 750; letter-spacing: -1.8px; line-height: 1.02; }
+.course-info-hero > p { max-width: 620px; margin: 0; color: var(--muted); font-size: 20px; line-height: 1.5; }
+.course-info-benefits { display: grid; gap: 18px; margin: 31px 0 35px; padding: 0; list-style: none; }
+.course-info-benefits li { display: grid; min-height: 46px; grid-template-columns: 42px 1fr; align-items: center; gap: 14px; color: #30303a; }
+.course-info-benefits li > span { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: #f7d8dc; color: #e51427; }
+.course-info-benefits svg { width: 19px; height: 19px; stroke-width: 2; }
+.course-info-benefits strong { max-width: 440px; font-family: var(--font-inter), sans-serif; font-size: 17px; font-weight: 750; line-height: 1.35; }
+.course-info-cta .course-public-primary, .course-info-cta .enroll-control, .course-info-cta .primary-action { width: 100%; }
+.course-info-cta .course-public-primary, .course-info-cta .primary-action { min-height: 56px; justify-content: center; border-radius: 999px; background: #e51427; box-shadow: 0 12px 25px rgba(229, 20, 39, .2); font-size: 16px; }
+.course-info-cta .course-public-primary:hover, .course-info-cta .primary-action:hover { background: #cf1022; }
+.course-info-outline { margin-top: 54px; }
+.course-info-outline-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.course-info-outline-heading h2 { margin: 0; color: var(--ink); font-family: var(--font-inter), sans-serif; font-size: 25px; letter-spacing: -.6px; }
+.course-info-outline-heading p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+.course-info-outline-heading > span { flex: 0 0 auto; color: var(--muted); font-size: 12px; }
+.course-info-outline-heading i { color: var(--red); font-style: normal; }
+.course-info-chapters { display: grid; gap: 10px; }
+.course-info-chapter { overflow: hidden; border: 1px solid #eee0e1; border-radius: 14px; background: #fff; }
+.course-info-chapter > summary { display: grid; min-height: 72px; grid-template-columns: 42px minmax(0, 1fr) 20px; align-items: center; gap: 12px; cursor: pointer; padding: 12px 16px; list-style: none; }
+.course-info-chapter > summary::-webkit-details-marker { display: none; }
+.course-info-chapter-number { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #f7d8dc; color: #a20f20; font-size: 12px; font-weight: 750; }
+.course-info-chapter-name { display: grid; gap: 4px; }
+.course-info-chapter-name strong { color: var(--ink); font-size: 15px; line-height: 1.35; }
+.course-info-chapter-name small { color: var(--muted); font-size: 11px; }
+.course-info-chapter > summary > svg { width: 18px; height: 18px; color: var(--muted); transition: transform .15s ease; }
+.course-info-chapter[open] > summary > svg { transform: rotate(180deg); }
+.course-info-chapter ol { display: grid; margin: 0; padding: 0 16px 12px; list-style: none; }
+.course-info-chapter li { border-top: 1px solid #f0e8e8; }
+.course-info-chapter li > a, .course-info-chapter li > div { display: grid; min-height: 58px; grid-template-columns: 24px 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 0; color: inherit; }
+.course-info-chapter li > a:hover .course-info-lesson-copy strong { color: var(--red); }
+.course-info-lesson-number { color: #a3a0a3; font-size: 10px; font-variant-numeric: tabular-nums; }
+.course-info-lesson-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 9px; background: #fff1f2; color: var(--red); }
+.course-info-lesson-icon svg { width: 16px; height: 16px; }
+.course-info-lesson-copy { display: grid; gap: 4px; }
+.course-info-lesson-copy strong { color: var(--ink); font-size: 12px; font-weight: 650; line-height: 1.4; }
+.course-info-lesson-copy small { color: var(--muted); font-size: 10px; }
+.course-info-lesson-lock { width: 15px; height: 15px; color: #96939a; }
+.course-info-empty-chapter { padding: 14px 0; color: var(--muted); font-size: 12px; }
+.course-info-empty-outline { border: 1px solid var(--border); border-radius: 14px; background: #fff; padding: 24px; color: var(--muted); font-size: 13px; }
 .course-public-header-join-free { min-height: 60px; grid-template-columns: 1fr auto; padding: 0 20px; }
 .course-public-header-join-free .course-public-signup { min-height: 42px; padding: 0 19px; font-size: 14px; }
+@media (max-width: 760px) {
+  .course-public-header-join-free { min-height: 60px; padding: 0 20px; }
+  .course-public-header-join-free .course-public-brand { font-size: 20px; }
+  .course-public-header-join-free .course-public-signup { display: inline-flex; min-height: 42px; border-radius: 11px; padding: 0 19px; font-size: 14px; }
+  .course-info-page { width: auto; margin: 0; padding: 30px 22px 36px; }
+  .course-info-hero h1 { margin-bottom: 18px; font-size: clamp(36px, 9.5vw, 40px); letter-spacing: -1.5px; line-height: 1; }
+  .course-info-hero > p { font-size: 20px; line-height: 1.5; }
+  .course-info-benefits { gap: 18px; margin: 31px 0 35px; }
+  .course-info-benefits strong { font-size: 16px; }
+  .course-info-cta .course-public-primary, .course-info-cta .primary-action { min-height: 56px; font-size: 16px; }
+  .course-info-outline { margin-top: 46px; }
+  .course-info-outline-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .course-info-outline-heading h2 { font-size: 23px; }
+  .course-info-chapter > summary { grid-template-columns: 38px minmax(0, 1fr) 18px; gap: 10px; padding: 11px 12px; }
+  .course-info-chapter ol { padding: 0 12px 10px; }
+  .course-info-chapter li > a, .course-info-chapter li > div { grid-template-columns: 20px 30px minmax(0, 1fr) auto; gap: 8px; }
+  .course-info-lesson-copy strong { font-size: 11px; }
+  .course-info-chapter .course-public-preview-badge { font-size: 9px; }
+}
 .teach-public-page { min-height: 100vh; background: #fff; }
 .teach-public-content { width: min(760px, calc(100% - 44px)); margin: 0 auto; padding: 30px 0 56px; }
 .teach-public-hero { max-width: 720px; }
@@ -10600,18 +10644,4 @@ a.home-social-link:focus-visible {
   .teach-public-benefits { gap: 18px; margin: 31px 0 35px; }
   .teach-public-benefits strong { font-size: 16px; }
   .teach-public-cta { min-height: 56px; font-size: 16px; }
-}
-@media (max-width: 760px) {
-  .course-public-header:has(+ .course-profile-ai-page) { min-height: 60px; padding: 0 20px; }
-  .course-public-header:has(+ .course-profile-ai-page) .course-public-brand { font-size: 20px; }
-  .course-public-header:has(+ .course-profile-ai-page) .course-public-signup { display: inline-flex; min-height: 42px; border-radius: 11px; padding: 0 19px; font-size: 14px; }
-  .course-profile-ai-page { width: auto; margin: 0; padding: 30px 22px 28px; }
-  .course-profile-ai-hero { display: block; gap: 0; padding: 0; }
-  .course-profile-ai-badge { min-height: 46px; padding: 0 18px; }
-  .course-profile-ai-hero .course-profile-hero-copy h1 { margin: 27px 0 18px; font-size: clamp(36px, 9.5vw, 40px); letter-spacing: -1.5px; line-height: 1; }
-  .course-profile-ai-hero .course-profile-hero-copy > p { font-size: 20px; line-height: 1.5; }
-  .course-profile-ai-benefits { gap: 18px; margin: 31px 0 35px; }
-  .course-profile-ai-benefits li { grid-template-columns: 42px 1fr; gap: 14px; }
-  .course-profile-ai-benefits strong { font-size: 16px; }
-  .course-profile-ai-cta .course-public-primary, .course-profile-ai-cta .primary-action { min-height: 56px; font-size: 16px; }
 }
