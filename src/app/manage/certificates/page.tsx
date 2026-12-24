@@ -29,13 +29,12 @@ export default async function ManageCertificatesPage({
       .order("issued_at", { ascending: false }),
   ]);
 
-  if (enrollmentsResult.error || certificatesResult.error) {
-    if (enrollmentsResult.error) {
-      console.error("Admin certificate enrollment list failed.", enrollmentsResult.error.message);
-    }
-    if (certificatesResult.error) {
-      console.error("Admin certificate records query failed.", certificatesResult.error.message);
-    }
+  if (enrollmentsResult.error) {
+    console.error("Admin certificate enrollment list failed.", enrollmentsResult.error.message);
+    return <ManagePage><p className="manage-message" role="alert">The admin service cannot read course enrollments. Apply the latest certificate enrollment access migration, then refresh this page.</p></ManagePage>;
+  }
+  if (certificatesResult.error) {
+    console.error("Admin certificate records query failed.", certificatesResult.error.message);
     return <ManagePage><p className="manage-message" role="alert">Certificate records are unavailable. Apply the latest certificate schema repair migration, then refresh this page.</p></ManagePage>;
   }
 

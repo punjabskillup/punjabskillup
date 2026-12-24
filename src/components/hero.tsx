@@ -77,6 +77,13 @@ export function Hero({ featuredCourse, socialLinks }: HeroProps) {
               <span className="hero-lecture-label">PICK UP WHERE YOU LEFT OFF</span>
             </div>
             <div className="hero-lecture-player">
+              <svg className="hero-player-diagram" viewBox="0 0 220 72" aria-hidden="true">
+                <path d="M4 12.5h212M4 35.5h212M4 58.5h212" />
+                <path className="hero-player-chart-line" d="m8 53 31-12 27 7 31-25 28 12 30-18 27 7 29-15" />
+                <circle cx="39" cy="41" r="2.5" />
+                <circle cx="97" cy="23" r="2.5" />
+                <circle cx="155" cy="17" r="2.5" />
+              </svg>
               <div className="hero-player-copy">
                 <span className="hero-player-kicker">LECTURE PREVIEW</span>
                 <span className="hero-player-skeleton hero-skeleton-long" />
