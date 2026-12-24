@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { CourseLandingExperience } from "@/components/course-public-experience";
+import { JsonLd } from "@/components/json-ld";
 import { isAuthSessionMissingError } from "@/lib/auth/session";
 import { createSignedThumbnailUrls } from "@/lib/catalog";
+import { absoluteUrl } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({
@@ -23,6 +25,7 @@ export async function generateMetadata({
     title: `${course.title} | Punjab Skillup`,
     description: course.description,
     robots: { index: true, follow: true },
+    alternates: { canonical: absoluteUrl(`/courses/${course.slug}`) },
   };
 }
 
@@ -136,19 +139,49 @@ async function CourseContent({ params }: { params: Promise<{ id: string }> }) {
   const thumbnailUrl = urls[0] || null;
 
   return (
-    <CourseLandingExperience
-      course={course}
-      outline={outline ?? []}
-      instructors={instructors ?? []}
-      thumbnailUrl={thumbnailUrl}
-      signedIn={Boolean(user && !isAuthSessionMissingError(authError))}
-      enrolled={Boolean(enrollmentResult.data)}
-      learnerName={learnerName}
-      learnerEmail={user?.email ?? ""}
-      learnerPhone={profileResult.data?.contact_phone ?? ""}
-      liveClasses={liveClassesResult.error ? [] : liveClassesResult.data ?? []}
-      liveClassesError={Boolean(liveClassesResult.error)}
-    />
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Course",
+          name: course.title,
+          description: course.description,
+          url: absoluteUrl(`/courses/${course.slug}`),
+          provider: {
+            "@type": "Organization",
+            name: "PunjabSkillUp",
+            url: absoluteUrl("/"),
+          },
+          hasCourseInstance: {
+            "@type": "CourseInstance",
+            courseMode: "online",
+            ...(course.price_inr > 0
+              ? {
+                  offers: {
+                    "@type": "Offer",
+                    price: course.price_inr,
+                    priceCurrency: "INR",
+                    url: absoluteUrl(`/courses/${course.slug}`),
+                  },
+                }
+              : {}),
+          },
+        }}
+      />
+      <CourseLandingExperience
+        course={course}
+        outline={outline ?? []}
+        instructors={instructors ?? []}
+        thumbnailUrl={thumbnailUrl}
+        signedIn={Boolean(user && !isAuthSessionMissingError(authError))}
+        enrolled={Boolean(enrollmentResult.data)}
+        learnerName={learnerName}
+        learnerEmail={user?.email ?? ""}
+        learnerPhone={profileResult.data?.contact_phone ?? ""}
+        liveClasses={liveClassesResult.error ? [] : liveClassesResult.data ?? []}
+        liveClassesError={Boolean(liveClassesResult.error)}
+      />
+    </>
   );
 }
 

@@ -3,6 +3,8 @@ import { BreadcrumbJsonLd } from "@/components/json-ld";
 import { PublicPageShell } from "@/components/public-page-shell";
 import { SignInTrigger } from "@/components/navbar";
 import Reveal from "@/components/Reveal";
+import { JsonLd } from "@/components/json-ld";
+import { absoluteUrl } from "@/lib/seo";
 
 export type TopicPageContent = {
   title: string;
@@ -11,12 +13,26 @@ export type TopicPageContent = {
   learning: string[];
   audience: string;
   faqs: { question: string; answer: string }[];
+  courses?: { slug: string; title: string; description: string; price_inr: number; duration_label: string | null; medium: string | null }[];
 };
 
 export function TopicPage({ content }: { content: TopicPageContent }) {
   return (
     <PublicPageShell>
       <BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: content.title, path: content.path }]} />
+      {content.courses && content.courses.length > 0 && (
+        <JsonLd data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: content.title,
+          itemListElement: content.courses.map((course, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: absoluteUrl(`/courses/${course.slug}`),
+            name: course.title,
+          })),
+        }} />
+      )}
       <article className="public-content topic-content">
         <nav className="breadcrumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
@@ -31,6 +47,30 @@ export function TopicPage({ content }: { content: TopicPageContent }) {
           </header>
         </Reveal>
         <Reveal variant="up" delay={80}>
+          {content.courses && content.courses.length > 0 && (
+            <section className="public-section topic-course-list" aria-labelledby="topic-courses-heading">
+              <h2 id="topic-courses-heading">AI and machine learning courses</h2>
+              <p>Explore published courses and open a course page for its full description and curriculum.</p>
+              <div className="topic-course-list-items">
+                {content.courses.map((course) => (
+                  <article className="topic-course-list-item" key={course.slug}>
+                    <div>
+                      <h3><Link href={`/courses/${course.slug}`}>{course.title}</Link></h3>
+                      <p>{course.description}</p>
+                      <ul aria-label="Course details">
+                        {course.duration_label && <li>{course.duration_label}</li>}
+                        {course.medium && <li>{course.medium}</li>}
+                        <li>{course.price_inr === 0 ? "Free" : `₹${course.price_inr.toLocaleString("en-IN")}`}</li>
+                      </ul>
+                    </div>
+                    <Link className="topic-course-link" href={`/courses/${course.slug}`}>View course</Link>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+        </Reveal>
+        <Reveal variant="up" delay={120}>
           <section className="public-section" aria-labelledby="topic-learning-heading">
             <h2 id="topic-learning-heading">What you will learn</h2>
             <ul className="public-check-list">

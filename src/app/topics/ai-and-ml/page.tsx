@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { TopicPage, type TopicPageContent } from "@/components/topic-page";
+import type { PublishedCourseCatalogEntry } from "@/lib/catalog";
 import { publicMetadata } from "@/lib/seo";
+import { createClient } from "@/lib/supabase/server";
 
 const description =
-  "Learn machine learning, Python and real-world AI skills with video lessons and an AI study helper. Join PunjabSkillUp free to explore courses.";
+  "Explore AI and machine learning courses on PunjabSkillUp. See course descriptions, curriculum, teaching medium and fees, then learn with video lessons and AI study support.";
 
 export const metadata: Metadata = publicMetadata(
-  "AI and ML Courses | PunjabSkillUp",
+  "AI & Machine Learning Courses | PunjabSkillUp",
   description,
   "/topics/ai-and-ml",
 );
@@ -42,6 +45,27 @@ const content: TopicPageContent = {
   ],
 };
 
-export default function AiAndMlTopicPage() {
-  return <TopicPage content={content} />;
+export default async function AiAndMlTopicPage() {
+  await connection();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_published_course_catalog");
+  const publishedCourses = (data ?? []) as PublishedCourseCatalogEntry[];
+  const courses = error
+    ? []
+    : publishedCourses
+        .filter((course) => /\b(ai|ml)\b|machine learning|artificial intelligence/i.test(`${course.title} ${course.description}`))
+        .map(({ slug, title, description: courseDescription, price_inr, duration_label, medium }) => ({
+          slug,
+          title,
+          description: courseDescription,
+          price_inr,
+          duration_label,
+          medium,
+        }));
+
+  if (error) {
+    console.error("Could not load AI and ML courses for the topic page.", error.message);
+  }
+
+  return <TopicPage content={{ ...content, courses }} />;
 }
