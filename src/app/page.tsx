@@ -6,7 +6,6 @@ import { Navbar } from "@/components/navbar";
 import { Hero, type HeroCourseOutlineRow } from "@/components/hero";
 import {
   BenefitsSection,
-  HomeSocialSection,
   PopularCoursesSection,
   StudySmarterSection,
   TeachBand,
@@ -100,20 +99,20 @@ export default async function Home() {
       ))}
       <div className="home-hero-frame">
         <Navbar />
-        <Hero featuredCourse={featuredCoursePreview} />
+        <Hero
+          featuredCourse={featuredCoursePreview}
+          socialLinks={{
+            instagram: "https://instagram.com/punjabskillup",
+            youtube: "https://youtube.com/@punjabskillup",
+            linkedin: "https://linkedin.com/company/punjabskillup",
+          }}
+        />
       </div>
       <PopularCoursesSection
         courses={courses.map((course, index) => ({
           course,
           thumbnailUrl: thumbnailUrls[index] || null,
         }))}
-      />
-      <HomeSocialSection
-        links={{
-          instagram: "https://instagram.com/punjabskillup",
-          youtube: "https://youtube.com/@punjabskillup",
-          linkedin: "https://linkedin.com/company/punjabskillup",
-        }}
       />
       <BenefitsSection />
       <StudySmarterSection />
