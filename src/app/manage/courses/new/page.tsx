@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 import { ManagePage } from "@/components/manage-page";
 import { createCourseAction } from "@/app/manage/courses/actions";
@@ -36,9 +35,6 @@ async function NewCourseContent({
 
   return (
     <ManagePage>
-      <Link className="manage-secondary-link" href="/manage/courses">
-        Back to courses
-      </Link>
       <header className="manage-heading">
         <span className="manage-eyebrow">NEW COURSE</span>
         <h1>Create a course</h1>

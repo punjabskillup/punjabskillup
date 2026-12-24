@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ManagePage } from "@/components/manage-page";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -69,7 +68,6 @@ export default async function ManageEnrollmentRequestsPage({
         <span className="manage-eyebrow">ADMINISTRATION</span>
         <h1>Enrollment requests</h1>
         <p>Review learner contact details, then match an account email to grant course access.</p>
-        <Link className="manage-secondary-link" href="/manage/courses">Manage courses</Link>
       </header>
 
       {params.error && errorMessages[params.error] && (

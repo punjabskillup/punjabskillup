@@ -16,11 +16,10 @@ export function ManageSidebar() {
 
   return (
     <aside className="manage-sidebar">
-      <Link className="manage-sidebar-brand" href="/manage/courses" aria-label="PunjabSkillUp admin home">
+      <Link className="manage-sidebar-brand" href="/manage/courses" prefetch aria-label="PunjabSkillUp admin home">
         <Image src="/punjabskillup_logo.png" alt="" width={38} height={38} priority />
         <span><strong>PunjabSkillUp</strong><small>ADMIN WORKSPACE</small></span>
       </Link>
-      <div className="manage-sidebar-caption">WORKSPACE</div>
       <nav className="manage-sidebar-nav" aria-label="Admin workspace">
         {sections.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || (href === "/manage/courses" && pathname.startsWith("/manage/courses/"));
@@ -30,6 +29,7 @@ export function ManageSidebar() {
               className={`manage-sidebar-link${active ? " is-active" : ""}`}
               href={href}
               key={href}
+              prefetch
             >
               <Icon aria-hidden="true" />
               <span>{label}</span>

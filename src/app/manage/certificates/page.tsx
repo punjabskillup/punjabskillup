@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ManagePage } from "@/components/manage-page";
 import { CopyCertificateLink } from "@/components/copy-certificate-link";
 import { requireAdmin } from "@/lib/auth/require-admin";
@@ -31,7 +30,13 @@ export default async function ManageCertificatesPage({
   ]);
 
   if (enrollmentsResult.error || certificatesResult.error) {
-    return <ManagePage><p className="manage-message" role="alert">Certificate records are unavailable. Apply the certificate migration and try again.</p></ManagePage>;
+    if (enrollmentsResult.error) {
+      console.error("Admin certificate enrollment list failed.", enrollmentsResult.error.message);
+    }
+    if (certificatesResult.error) {
+      console.error("Admin certificate records query failed.", certificatesResult.error.message);
+    }
+    return <ManagePage><p className="manage-message" role="alert">Certificate records are unavailable. Apply the latest certificate schema repair migration, then refresh this page.</p></ManagePage>;
   }
 
   const certificates = certificatesResult.data ?? [];
@@ -89,7 +94,6 @@ export default async function ManageCertificatesPage({
         <span className="manage-eyebrow">ADMINISTRATION</span>
         <h1>Certificates</h1>
         <p>Issue certificates for enrolled learners. Each one gets a unique ID and QR code that opens its certificate and verification result.</p>
-        <Link className="manage-secondary-link" href="/manage/courses">Manage courses</Link>
       </header>
 
       {params.error && messages[params.error] && <p className="manage-message" role="alert">{messages[params.error]}</p>}

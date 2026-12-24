@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { CourseThumbnailMediaField } from "@/components/course-thumbnail-media-field";
@@ -68,9 +67,6 @@ async function EditCourseContent({
 
   return (
     <ManagePage>
-      <Link className="manage-secondary-link" href="/manage/courses">
-        Back to courses
-      </Link>
       <header className="manage-heading">
         <span className="manage-eyebrow">EDIT COURSE</span>
         <h1>{course.title}</h1>

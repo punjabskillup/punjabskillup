@@ -1889,30 +1889,31 @@ summary:focus-visible,
 }
 
 .manage-shell {
-  display: grid;
+  display: block;
   min-height: 100vh;
-  grid-template-columns: 256px minmax(0, 1fr);
   background: #f7f7f8;
 }
 
 .manage-sidebar {
   position: sticky;
   top: 0;
+  z-index: 20;
   display: flex;
-  height: 100vh;
-  min-height: 620px;
-  flex-direction: column;
-  border-right: 1px solid #34333a;
+  min-height: 72px;
+  align-items: center;
+  gap: 22px;
+  border-bottom: 1px solid #34333a;
   background: #24232a;
-  padding: 25px 16px 18px;
+  padding: 10px clamp(18px, 3.2vw, 54px);
   color: #fff;
+  box-shadow: 0 5px 18px rgba(30,27,34,.12);
 }
 
 .manage-sidebar-brand {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 4px 6px 24px;
+  padding: 0;
   color: inherit;
   text-decoration: none;
 }
@@ -1921,14 +1922,14 @@ summary:focus-visible,
 .manage-sidebar-brand span { display: grid; gap: 3px; }
 .manage-sidebar-brand strong { font-family: var(--font-space-grotesk), sans-serif; font-size: 15px; letter-spacing: -.2px; }
 .manage-sidebar-brand small { color: #aaa7b0; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
-.manage-sidebar-caption { border-top: 1px solid rgba(255,255,255,.1); padding: 22px 10px 10px; color: #9996a0; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
-.manage-sidebar-nav { display: grid; gap: 5px; }
-.manage-sidebar-link, .manage-sidebar-site-link { display: flex; min-height: 44px; align-items: center; gap: 11px; border: 1px solid transparent; border-radius: 10px; padding: 0 11px; color: #c9c6ce; font-size: 12px; font-weight: 650; text-decoration: none; transition: background .16s ease, color .16s ease, border-color .16s ease; }
+.manage-sidebar-caption { display: none; }
+.manage-sidebar-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.manage-sidebar-link, .manage-sidebar-site-link { display: flex; min-height: 42px; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 9px; padding: 0 12px; color: #c9c6ce; font-size: 12px; font-weight: 650; text-decoration: none; transition: background .16s ease, color .16s ease, border-color .16s ease; }
 .manage-sidebar-link:hover, .manage-sidebar-site-link:hover { background: rgba(255,255,255,.07); color: #fff; }
 .manage-sidebar-link.is-active { border-color: rgba(235,82,96,.2); background: rgba(217,26,42,.16); color: #fff; }
 .manage-sidebar-link.is-active svg { color: #ff7885; }
-.manage-sidebar-link svg, .manage-sidebar-site-link svg { width: 17px; height: 17px; flex: 0 0 auto; color: #a9a5af; stroke-width: 1.8; }
-.manage-sidebar-site-link { min-height: 42px; margin-top: auto; border-top: 1px solid rgba(255,255,255,.1); border-radius: 0; padding-top: 13px; }
+.manage-sidebar-link svg, .manage-sidebar-site-link svg { width: 16px; height: 16px; flex: 0 0 auto; color: #a9a5af; stroke-width: 1.8; }
+.manage-sidebar-site-link { min-height: 38px; margin-left: 8px; border-left-color: rgba(255,255,255,.13); border-radius: 0; padding-left: 18px; }
 
 .manage-workspace { min-width: 0; }
 
@@ -2876,11 +2877,11 @@ summary:focus-visible,
 
 @media (max-width: 767px) {
   .manage-shell { display: block; }
-  .manage-sidebar { position: relative; z-index: 5; display: block; width: 100%; height: auto; min-height: 0; border-right: 0; border-bottom: 1px solid #34333a; padding: 10px 12px 9px; }
-  .manage-sidebar-brand { padding: 2px 5px 10px; }
+  .manage-sidebar { position: sticky; z-index: 20; display: grid; width: 100%; min-height: 0; grid-template-columns: 1fr; gap: 8px; padding: 9px 12px 8px; }
+  .manage-sidebar-brand { padding: 0 4px; }
   .manage-sidebar-brand img { width: 32px; height: 32px; }
   .manage-sidebar-caption, .manage-sidebar-site-link { display: none; }
-  .manage-sidebar-nav { display: flex; overflow-x: auto; gap: 5px; padding-bottom: 1px; scrollbar-width: none; }
+  .manage-sidebar-nav { display: flex; overflow-x: auto; gap: 5px; margin-left: 0; padding-bottom: 1px; scrollbar-width: none; }
   .manage-sidebar-nav::-webkit-scrollbar { display: none; }
   .manage-sidebar-link { min-height: 37px; flex: 0 0 auto; gap: 7px; border-radius: 8px; padding: 0 9px; font-size: 10px; white-space: nowrap; }
   .manage-sidebar-link svg { width: 14px; height: 14px; }
