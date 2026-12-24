@@ -18,9 +18,8 @@ import {
   Video,
   Radio,
 } from "lucide-react";
-import { EnrollButton } from "@/components/enroll-button";
+import { CourseEnrollmentRequestButton } from "@/components/course-enrollment-request-button";
 import { LearningNavigation } from "@/components/learning-navigation";
-import { PaidEnrollButton } from "@/components/paid-enroll-button";
 import { formatCoursePrice } from "@/lib/courses";
 
 type CourseDetails = {
@@ -216,10 +215,6 @@ export function CoursePublicExperience({
     nextLesson?.lesson_id && signedIn
       ? `/courses/${course.id}/lectures/${nextLesson.lesson_id}`
       : `/auth?mode=login&next=${encodeURIComponent(`/courses/${course.id}`)}`;
-  const firstLesson = outline.find((lesson) => lesson.lesson_id);
-  const firstLessonHref = firstLesson?.lesson_id
-    ? `/courses/${course.id}/lectures/${firstLesson.lesson_id}`
-    : undefined;
   const upcomingClasses = liveClasses
     .filter((liveClass) => liveClass.is_upcoming)
     .sort(
@@ -275,23 +270,10 @@ export function CoursePublicExperience({
         </Link>
       );
     }
-    if (!signedIn) {
-      return (
-        <Link className="course-public-primary" href={`/auth?mode=signup&next=${encodeURIComponent(`/courses/${course.id}`)}`}>
-          {course.price_inr === 0 ? "Enroll free" : "Enroll now"}
-        </Link>
-      );
-    }
-    if (course.price_inr === 0) {
-      return <EnrollButton courseId={course.id} firstLessonHref={firstLessonHref} />;
-    }
     return (
-      <PaidEnrollButton
+      <CourseEnrollmentRequestButton
         courseId={course.id}
         courseTitle={course.title}
-        priceInr={course.price_inr}
-        firstLessonHref={firstLessonHref}
-        initialEmail={learnerEmail}
         initialName={learnerName}
         initialPhone={learnerPhone}
       />
@@ -589,10 +571,6 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     ? "PunjabSkillUp C++ course certificate sample"
     : "PunjabSkillUp course certificate sample";
   const lessonCount = outline.filter((lesson) => lesson.lesson_id && lesson.lesson_title).length;
-  const firstLesson = outline.find((lesson) => lesson.lesson_id);
-  const firstLessonHref = firstLesson?.lesson_id
-    ? `/courses/${course.id}/lectures/${firstLesson.lesson_id}`
-    : undefined;
   const nextLesson = outline.find(
     (lesson) => lesson.lesson_id && (enrolled || lesson.is_free_preview),
   );
@@ -604,29 +582,13 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     if (enrolled) {
       return <Link className="course-public-primary" href={nextHref}>Continue learning</Link>;
     }
-    if (!signedIn) {
-      return (
-        <Link
-          className="course-public-primary"
-          href={`/auth?mode=signup&next=${encodeURIComponent(`/courses/${course.id}`)}`}
-        >
-          {bottom ? "Enroll now" : "Join free to view courses"}
-        </Link>
-      );
-    }
-    if (course.price_inr === 0) {
-      return <EnrollButton courseId={course.id} firstLessonHref={firstLessonHref} label={bottom ? "Enroll now" : undefined} />;
-    }
     return (
-      <PaidEnrollButton
+      <CourseEnrollmentRequestButton
         courseId={course.id}
         courseTitle={course.title}
-        priceInr={course.price_inr}
-        firstLessonHref={firstLessonHref}
-        initialEmail={learnerEmail}
         initialName={learnerName}
         initialPhone={learnerPhone}
-        buttonLabel={bottom ? "Enroll now" : undefined}
+        label={bottom ? "Request enrollment" : undefined}
       />
     );
   }

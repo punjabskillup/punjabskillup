@@ -15,8 +15,20 @@ export type InstructorCourse = {
   role: "owner" | "instructor" | "assistant" | "admin";
 };
 
+export type InstructorEnrollmentRequest = {
+  id: string;
+  course_id: string;
+  course_title: string;
+  learner_name: string;
+  phone: string;
+  status: "pending" | "approved" | "enrolled";
+  created_at: string;
+};
+
 type InstructorWorkspaceProps = {
   courses: InstructorCourse[];
+  enrollmentRequests: InstructorEnrollmentRequest[];
+  enrollmentRequestsUnavailable: boolean;
   canCreateCourse: boolean;
   canUploadNotes: boolean;
 };
@@ -27,6 +39,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function InstructorWorkspace({
   courses,
+  enrollmentRequests,
+  enrollmentRequestsUnavailable,
   canCreateCourse,
   canUploadNotes,
 }: InstructorWorkspaceProps) {
@@ -131,6 +145,43 @@ export function InstructorWorkspace({
               ? "Your courses will appear here after you create one."
               : "You have not been added to a course yet."}
           </p>
+        )}
+      </section>
+
+      <section className="instructor-enrollment-requests" aria-labelledby="instructor-enrollment-requests-heading">
+        <header>
+          <div>
+            <span className="eyebrow">LEARNER INTEREST</span>
+            <h2 id="instructor-enrollment-requests-heading">Enrollment requests</h2>
+            <p>Review the course and contact details learners shared. An admin matches their account email to grant access.</p>
+          </div>
+        </header>
+        {enrollmentRequestsUnavailable ? (
+          <p className="instructor-empty" role="alert">Enrollment requests are unavailable. Apply the course enrollment request migration, then refresh.</p>
+        ) : enrollmentRequests.length ? (
+          <ul>
+            {enrollmentRequests.map((request) => (
+              <li key={request.id}>
+                <div className="instructor-request-student">
+                  <strong>{request.learner_name}</strong>
+                  <a href={`tel:${request.phone}`}>{request.phone}</a>
+                </div>
+                <div className="instructor-request-course">
+                  <span>APPLIED FOR</span>
+                  <strong>{request.course_title}</strong>
+                </div>
+                <span className={`instructor-request-status is-${request.status}`}>
+                  {request.status === "pending"
+                    ? "Needs review"
+                    : request.status === "approved"
+                      ? "Email added · awaiting account"
+                      : "Enrolled"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="instructor-empty">No learners have requested enrollment in your courses yet.</p>
         )}
       </section>
 

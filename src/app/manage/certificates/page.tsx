@@ -23,28 +23,28 @@ export default async function ManageCertificatesPage({
   await requireAdmin();
   const admin = createAdminClient();
   const params = await searchParams;
-  const [paymentsResult, certificatesResult] = await Promise.all([
-    admin.from("course_payments").select("user_id,course_id,paid_at")
-      .eq("status", "paid").order("paid_at", { ascending: false }),
+  const [enrollmentsResult, certificatesResult] = await Promise.all([
+    admin.from("enrollments").select("user_id,course_id,created_at")
+      .order("created_at", { ascending: false }),
     admin.from("course_certificates").select("certificate_id,user_id,course_id,student_name,course_title,issued_at,certificate_file_path,certificate_file_name")
       .order("issued_at", { ascending: false }),
   ]);
 
-  if (paymentsResult.error || certificatesResult.error) {
+  if (enrollmentsResult.error || certificatesResult.error) {
     return <ManagePage><p className="manage-message" role="alert">Certificate records are unavailable. Apply the certificate migration and try again.</p></ManagePage>;
   }
 
   const certificates = certificatesResult.data ?? [];
   const issuedPairs = new Set(certificates.map((item) => `${item.user_id}:${item.course_id}`));
-  const paidPurchases = new Map<string, { userId: string; courseId: string; paidAt: string | null }>();
-  for (const payment of paymentsResult.data ?? []) {
-    const key = `${payment.user_id}:${payment.course_id}`;
-    if (!issuedPairs.has(key) && !paidPurchases.has(key)) {
-      paidPurchases.set(key, { userId: payment.user_id, courseId: payment.course_id, paidAt: payment.paid_at });
+  const enrolledLearners = new Map<string, { userId: string; courseId: string; enrolledAt: string | null }>();
+  for (const enrollment of enrollmentsResult.data ?? []) {
+    const key = `${enrollment.user_id}:${enrollment.course_id}`;
+    if (!issuedPairs.has(key) && !enrolledLearners.has(key)) {
+      enrolledLearners.set(key, { userId: enrollment.user_id, courseId: enrollment.course_id, enrolledAt: enrollment.created_at });
     }
   }
 
-  const pending = [...paidPurchases.values()];
+  const pending = [...enrolledLearners.values()];
   const userIds = [...new Set([
     ...pending.map((item) => item.userId),
     ...certificates.map((item) => item.user_id),
@@ -72,11 +72,11 @@ export default async function ManageCertificatesPage({
   const issuedCertificate = certificates.find((item) => item.certificate_id === activeCertificateId);
 
   const messages: Record<string, string> = {
-    invalid: "Choose a valid paid purchase.",
-    "not-paid": "Certificates can only be issued for a confirmed paid purchase.",
+    invalid: "Choose a valid learner and course.",
+    "not-enrolled": "Certificates can only be issued for a learner enrolled in that course.",
     "missing-name": "We couldn’t read a full name from this learner’s profile or sign-in account. Check the selected student and try again.",
     "course-lookup-error": "The admin account could not read the course record. Apply the latest certificate permission migration, then try again.",
-    "course-not-found": "The course linked to this paid purchase could not be found. Refresh the page and select the purchase again.",
+    "course-not-found": "The selected course could not be found. Refresh the page and select the enrollment again.",
     "already-issued": "A certificate has already been issued for this learner and course.",
     save: "We couldn’t issue the certificate. Please try again.",
     "invalid-file": "Upload a PDF, PNG, or JPG file up to 8 MB.",
@@ -88,7 +88,7 @@ export default async function ManageCertificatesPage({
       <header className="manage-heading">
         <span className="manage-eyebrow">ADMINISTRATION</span>
         <h1>Certificates</h1>
-        <p>Issue certificates for confirmed course purchases. Each one gets a unique ID and QR code that opens its certificate and verification result.</p>
+        <p>Issue certificates for enrolled learners. Each one gets a unique ID and QR code that opens its certificate and verification result.</p>
         <Link className="manage-secondary-link" href="/manage/courses">Manage courses</Link>
       </header>
 
@@ -126,23 +126,23 @@ export default async function ManageCertificatesPage({
         {pending.length ? (
           <form action={issueCertificateAction} className="manage-form">
             <label className="manage-field">
-              <span>Paid student and course</span>
+              <span>Enrolled student and course</span>
               <select name="purchase" required>
-                <option value="">Select a paid purchase</option>
+                <option value="">Select an enrollment</option>
                 {pending.map((item) => {
                   const authUser = authUsers.get(item.userId);
                   const name = names.get(item.userId) ||
                     (typeof authUser?.user_metadata?.full_name === "string" ? authUser.user_metadata.full_name : "Learner");
                   const email = authUser?.email ? ` · ${authUser.email}` : "";
-                  const paidDate = item.paidAt ? ` · ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(item.paidAt))}` : "";
-                  return <option key={`${item.userId}:${item.courseId}`} value={`${item.userId}:${item.courseId}`}>{name}{email} — {courseNames.get(item.courseId) ?? "Course"}{paidDate}</option>;
+                  const enrolledDate = item.enrolledAt ? ` · ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(item.enrolledAt))}` : "";
+                  return <option key={`${item.userId}:${item.courseId}`} value={`${item.userId}:${item.courseId}`}>{name}{email} — {courseNames.get(item.courseId) ?? "Course"}{enrolledDate}</option>;
                 })}
               </select>
             </label>
             <button className="manage-primary-button" type="submit">Issue certificate</button>
           </form>
         ) : (
-          <p className="manage-muted">There are no paid purchases waiting for certificates.</p>
+          <p className="manage-muted">There are no enrollments waiting for certificates.</p>
         )}
       </section>
 

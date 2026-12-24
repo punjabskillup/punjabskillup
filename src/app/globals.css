@@ -10795,7 +10795,7 @@ a.home-social-link:focus-visible {
 .home-courses-more:hover { color: #9f1321; text-decoration: none; }
 .home-courses-more:hover svg { transform: translateX(3px); }
 .home-course-carousel-shell { max-width: 780px; }
-.home-course-card-frame { border: 1px solid #eee3e1; border-radius: 25px; background: rgba(255,255,255,.94); padding: 19px; box-shadow: 0 17px 45px rgba(77,42,40,.08); }
+.home-course-card-frame { border: 1px solid #eee3e1; border-radius: 25px; background: rgba(255,255,255,.94); padding: 19px; box-shadow: 0 17px 45px rgba(45,39,47,.07); }
 .home-course-card-frame .catalog-course-card { border-radius: 15px; }
 .home-course-carousel-dots { margin-top: 20px; }
 .home-course-carousel-dots button { background: #e8cacc; }
@@ -10890,7 +10890,7 @@ a.home-social-link:focus-visible {
 .home-page { min-height: 100vh; background: #fbfaf8; }
 .home-page .home-hero-frame { background: #fbfaf8; }
 .home-page .hero-section { background-color: #fbfaf8; background-image: radial-gradient(520px 460px at 76% 62%, rgba(217,26,42,.12), transparent 70%), radial-gradient(ellipse at 50% 100%, rgba(245,225,215,.32), transparent 56%); }
-.home-page .home-social-section { border-top: 1px solid rgba(72,57,52,.08); border-bottom: 1px solid rgba(72,57,52,.08); background: transparent; padding-top: 18px; padding-bottom: 18px; }
+.home-page .home-social-section { border-top: 1px solid rgba(58,53,61,.09); border-bottom: 1px solid rgba(58,53,61,.09); background: transparent; padding-top: 18px; padding-bottom: 18px; }
 .home-page .courses-section { padding-top: 68px; padding-bottom: 64px; background: radial-gradient(ellipse at 13% 12%, rgba(255,231,219,.5), transparent 43%), radial-gradient(ellipse at 88% 95%, rgba(239,233,247,.4), transparent 45%); }
 .home-page .benefits-section { padding-top: 60px; padding-bottom: 64px; background: transparent; }
 .home-page .study-section { padding-top: 64px; padding-bottom: 64px; background: transparent; }
@@ -10930,7 +10930,7 @@ a.home-social-link:focus-visible {
 }
 
 /* Keep the course card and its controls on one surface. */
-.home-page .home-course-carousel-shell { overflow: hidden; border: 1px solid #e8dfdc; border-radius: 24px; background: rgba(255,255,255,.64); padding: 14px 16px 9px; box-shadow: 0 12px 32px rgba(73,48,43,.045); }
+.home-page .home-course-carousel-shell { overflow: hidden; border: 1px solid #e8dfdc; border-radius: 24px; background: rgba(255,255,255,.64); padding: 14px 16px 9px; box-shadow: 0 12px 32px rgba(44,39,47,.05); }
 .home-page .home-course-carousel { width: 100%; margin: 0; padding: 0; }
 .home-page .home-course-slide { display: flex; min-height: 0; padding: 0; }
 .home-page .home-course-card-frame { display: flex; width: 100%; min-height: 490px; border: 0; border-radius: 15px; background: transparent; padding: 0; box-shadow: none; }
@@ -11418,4 +11418,72 @@ a.home-social-link:focus-visible {
   .hero-current-lesson p { font-size: 7px; }
   .hero-lecture-tools { gap: 5px; padding: 8px 10px 9px; }
   .hero-lecture-tools > span { min-height: 28px; padding: 0 9px; font-size: 8px; }
+}
+
+.course-enrollment-dialog {
+  position: fixed;
+  width: min(92vw, 480px);
+  max-width: none;
+  max-height: min(88vh, 720px);
+  overflow: auto;
+  border: 1px solid #efdfdc;
+  border-radius: 20px;
+  background: #fffdfb;
+  padding: 30px;
+  color: #29262d;
+  box-shadow: 0 28px 90px rgba(32,26,34,.24);
+}
+.course-enrollment-dialog::backdrop { background: rgba(34,30,37,.54); backdrop-filter: blur(3px); }
+.course-enrollment-dialog-eyebrow { display: block; padding-right: 38px; color: #ae4d58; font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+.course-enrollment-dialog h2 { margin: 10px 38px 0 0; color: #29262d; font-family: var(--font-space-grotesk), sans-serif; font-size: clamp(24px, 6vw, 31px); letter-spacing: -.7px; line-height: 1.12; }
+.course-enrollment-dialog-description { margin: 10px 0 22px; color: #706a72; font-size: 13px; line-height: 1.6; }
+.course-enrollment-dialog-close { position: absolute; top: 16px; right: 16px; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #eee3e1; border-radius: 50%; background: #fff; color: #6c6269; cursor: pointer; }
+.course-enrollment-dialog-close:hover { border-color: #e6bdc0; color: #c32233; }
+.course-enrollment-dialog-close svg { width: 17px; height: 17px; }
+.course-enrollment-request-form { display: grid; gap: 9px; }
+.course-enrollment-request-form > label:not(.course-enrollment-honeypot) { margin-top: 6px; color: #403941; font-size: 12px; font-weight: 700; }
+.course-enrollment-request-form input:not([type="hidden"]) { width: 100%; min-height: 46px; border: 1px solid #e5dadd; border-radius: 10px; background: #fff; padding: 0 12px; color: #29262d; font: inherit; font-size: 14px; }
+.course-enrollment-request-form input:focus { border-color: #d66b72; outline: 3px solid rgba(217,26,42,.11); }
+.course-enrollment-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.course-enrollment-dialog-submit { display: inline-flex; min-height: 47px; align-items: center; justify-content: center; margin-top: 10px; border: 0; border-radius: 10px; background: #d91a2a; padding: 0 16px; color: #fff; cursor: pointer; font: inherit; font-size: 13px; font-weight: 750; }
+.course-enrollment-dialog-submit:hover { background: #b91524; }
+.course-enrollment-dialog-submit:disabled { cursor: wait; opacity: .72; }
+.course-enrollment-error { margin: 5px 0 0; color: #a51d2a; font-size: 12px; line-height: 1.5; }
+@media (max-width: 480px) { .course-enrollment-dialog { width: calc(100vw - 28px); border-radius: 17px; padding: 25px 20px 20px; } }
+
+.instructor-enrollment-requests {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+}
+.instructor-enrollment-requests > header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 14px;
+}
+.instructor-enrollment-requests > header h2 { margin: 5px 0 0; color: #29262d; font-size: 24px; letter-spacing: -.5px; }
+.instructor-enrollment-requests > header p { max-width: 620px; margin: 7px 0 0; color: #706a72; font-size: 13px; line-height: 1.55; }
+.instructor-enrollment-requests > ul { margin: 0; border: 1px solid #e8e3e5; border-radius: 15px; background: rgba(255,255,255,.82); padding: 0; list-style: none; box-shadow: 0 8px 24px rgba(17,17,24,.04); }
+.instructor-enrollment-requests > ul > li { display: grid; grid-template-columns: minmax(150px, .8fr) minmax(180px, 1.3fr) auto; align-items: center; gap: 16px; padding: 15px 17px; }
+.instructor-enrollment-requests > ul > li + li { border-top: 1px solid #eee9eb; }
+.instructor-request-student, .instructor-request-course { display: grid; gap: 4px; min-width: 0; }
+.instructor-request-student strong, .instructor-request-course strong { overflow: hidden; color: #37323a; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.instructor-request-student a { color: #786e76; font-size: 12px; text-decoration: none; }
+.instructor-request-student a:hover { color: #c32233; }
+.instructor-request-course > span { color: #a24e57; font-size: 8px; font-weight: 800; letter-spacing: .1em; }
+.instructor-request-status { justify-self: end; border: 1px solid #ecdedd; border-radius: 999px; background: #fff8f6; padding: 6px 9px; color: #91626a; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.instructor-request-status.is-enrolled { border-color: #dcebdc; background: #f5fbf4; color: #477449; }
+.instructor-request-status.is-approved { border-color: #f0dfc4; background: #fffaf0; color: #866a3a; }
+.enrollment-request-admin-table th { vertical-align: top; }
+.manage-table-subtext { display: block; margin-top: 5px; color: #77737a; font-size: 11px; font-weight: 400; }
+.enrollment-request-admin-form { display: grid; min-width: 200px; gap: 7px; }
+.enrollment-request-admin-form input { width: 100%; min-height: 38px; border: 1px solid #ded9dd; border-radius: 8px; background: #fff; padding: 7px 9px; color: #29262d; font: inherit; font-size: 12px; }
+.enrollment-request-admin-form input:focus { border-color: #d66b72; outline: 3px solid rgba(217,26,42,.1); }
+.enrollment-request-admin-form button { width: fit-content; min-height: 32px; border: 0; background: transparent; padding: 0; cursor: pointer; text-align: left; }
+@media (max-width: 760px) {
+  .instructor-enrollment-requests > header { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .instructor-enrollment-requests > ul > li { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .instructor-request-status { justify-self: start; }
+  .enrollment-request-admin-table { min-width: 720px; }
 }

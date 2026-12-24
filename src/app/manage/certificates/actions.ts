@@ -22,17 +22,16 @@ export async function issueCertificateAction(formData: FormData) {
   }
 
   const admin = createAdminClient();
-  const { data: paidPurchase, error: paymentError } = await admin
-    .from("course_payments")
-    .select("id")
+  const { data: enrollment, error: enrollmentError } = await admin
+    .from("enrollments")
+    .select("user_id")
     .eq("user_id", userId.data)
     .eq("course_id", courseId.data)
-    .eq("status", "paid")
     .limit(1)
     .maybeSingle();
 
-  if (paymentError || !paidPurchase) {
-    redirect("/manage/certificates?error=not-paid");
+  if (enrollmentError || !enrollment) {
+    redirect("/manage/certificates?error=not-enrolled");
   }
 
   const [profileResult, courseResult, authResult] = await Promise.all([

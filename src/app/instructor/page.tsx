@@ -2,7 +2,11 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { InstructorWorkspace, type InstructorCourse } from "@/components/instructor-workspace";
+import {
+  InstructorWorkspace,
+  type InstructorCourse,
+  type InstructorEnrollmentRequest,
+} from "@/components/instructor-workspace";
 import { Navbar } from "@/components/navbar";
 import { createClient } from "@/lib/supabase/server";
 
@@ -129,6 +133,33 @@ async function InstructorContent() {
     });
   }
 
+  let enrollmentRequests: InstructorEnrollmentRequest[] = [];
+  let enrollmentRequestsUnavailable = false;
+  if (isAdmin || courseIds.length > 0) {
+    let requestQuery = supabase
+      .from("course_enrollment_requests")
+      .select("id,course_id,learner_name,phone,status,created_at")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (!isAdmin) requestQuery = requestQuery.in("course_id", courseIds);
+    const { data: requestRows, error: requestError } = await requestQuery;
+    if (requestError) {
+      console.error("Instructor enrollment request list load failed.", requestError.message);
+      enrollmentRequestsUnavailable = true;
+    } else {
+      const courseTitles = new Map(courses.map((course) => [course.id, course.title]));
+      enrollmentRequests = (requestRows ?? []).map((request) => ({
+        id: request.id,
+        course_id: request.course_id,
+        course_title: courseTitles.get(request.course_id) ?? "Course",
+        learner_name: request.learner_name,
+        phone: request.phone,
+        status: request.status,
+        created_at: request.created_at,
+      }));
+    }
+  }
+
   const canUploadNotes = courses.some((course) => course.role !== "assistant");
 
   return (
@@ -140,6 +171,8 @@ async function InstructorContent() {
       </div>
       <InstructorWorkspace
         courses={courses}
+        enrollmentRequests={enrollmentRequests}
+        enrollmentRequestsUnavailable={enrollmentRequestsUnavailable}
         canCreateCourse={canCreateCourse}
         canUploadNotes={canUploadNotes}
       />
