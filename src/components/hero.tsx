@@ -1,4 +1,5 @@
 import { ArrowUpRight, BookOpen, Check, Play, Sparkles } from "lucide-react";
+import Image from "next/image";
 import HeroCarousel from "@/components/HeroCarousel";
 
 export function Hero({ showDashboard = false }: { showDashboard?: boolean }) {
@@ -10,7 +11,14 @@ export function Hero({ showDashboard = false }: { showDashboard?: boolean }) {
           <div className="hero-preview-glow" />
           <div className="hero-preview-card">
             <div className="hero-preview-topline">
-              <span className="hero-preview-brand-mark">p</span>
+              <span className="hero-preview-brand-mark">
+                <Image
+                  src="/punjabskillup_logo.png"
+                  alt=""
+                  width={35}
+                  height={35}
+                />
+              </span>
               <div><strong>YOUR LEARNING SPACE</strong><small>Pick up where you left off</small></div>
               <span className="hero-preview-menu" aria-hidden="true">•••</span>
             </div>

@@ -10,7 +10,7 @@ import {
   type PointerEvent,
 } from "react";
 import Link from "next/link";
-import { ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 type Slide = {
   label: string;
@@ -99,7 +99,6 @@ export default function HeroCarousel({
   const [cycle, setCycle] = useState(0);
   const [started, setStarted] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [autoPaused, setAutoPaused] = useState(false);
   const [hold, setHold] = useState({
     hover: false,
     focus: false,
@@ -121,7 +120,6 @@ export default function HeroCarousel({
 
   const paused =
     reducedMotion ||
-    autoPaused ||
     hold.hover ||
     hold.focus ||
     hold.touch ||
@@ -384,10 +382,6 @@ export default function HeroCarousel({
             </article>
           );
         })}
-        <div className="deck-count" aria-hidden="true">
-          {String(index + 1).padStart(2, "0")} /{" "}
-          {String(SLIDES.length).padStart(2, "0")}
-        </div>
       </div>
 
       <div className="deck-dots" role="tablist" aria-label="Choose slide">
@@ -421,15 +415,6 @@ export default function HeroCarousel({
         ))}
       </div>
 
-      <button
-        className="deck-rotation-toggle"
-        type="button"
-        aria-label={autoPaused ? "Resume slide rotation" : "Pause slide rotation"}
-        aria-pressed={autoPaused}
-        onClick={() => setAutoPaused((paused) => !paused)}
-      >
-        {autoPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-      </button>
     </section>
   );
 }
