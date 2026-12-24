@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { CircleHelp, FileText, Sparkles } from "lucide-react";
+import { LiveLessonComments } from "@/components/live-lesson-comments";
 import type { PublishedCourseCatalogEntry } from "@/lib/catalog";
 
 export type HeroCourseOutlineRow = {
@@ -49,7 +50,12 @@ export function Hero({ featuredCourse }: HeroProps) {
         <div className="hero-lecture-stage">
           <div className="hero-lecture-shell">
             <div className="hero-lecture-topbar">
-              <span className="hero-lecture-brand"><span className="hero-brand-mark">p</span> YOUR LEARNING SPACE</span>
+              <span className="hero-lecture-brand">
+                <span className="hero-brand-mark">
+                  <Image src="/punjabskillup_logo.png" alt="PunjabSkillUp" width={128} height={128} />
+                </span>
+                YOUR LEARNING SPACE
+              </span>
               <span className="hero-lecture-label">PICK UP WHERE YOU LEFT OFF</span>
             </div>
             <div className="hero-lecture-player">
@@ -68,7 +74,7 @@ export function Hero({ featuredCourse }: HeroProps) {
                 height={1284}
                 priority
               />
-              <span className="hero-player-play" aria-hidden="true">▶</span>
+              <LiveLessonComments />
             </div>
             <div className="hero-current-lesson">
               <div>
