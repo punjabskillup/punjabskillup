@@ -10556,3 +10556,35 @@ a.home-social-link:focus-visible {
     flex-direction: column;
   }
 }
+
+/* Course info hero matching the supplied mobile reference. */
+.course-profile-ai-page { width: min(760px, calc(100% - 44px)); padding-top: 30px; }
+.course-profile-ai-hero { display: block; border: 0; border-radius: 0; background: transparent; padding: 0; }
+.course-profile-ai-hero .course-profile-hero-copy { max-width: 100%; }
+.course-profile-ai-badge { display: inline-flex; min-height: 46px; align-items: center; border: 1px solid #f1b5bc; border-radius: 999px; background: #f7d8dc; padding: 0 18px; color: #a20f20; font-size: 13px; font-weight: 800; letter-spacing: 1.1px; }
+.course-profile-ai-hero .course-profile-hero-copy h1 { max-width: 680px; margin: 24px 0 16px; font-family: var(--font-inter), sans-serif; font-size: clamp(38px, 5vw, 48px); font-weight: 750; letter-spacing: -1.8px; line-height: 1.02; }
+.course-profile-ai-hero .course-profile-hero-copy > p { max-width: 620px; margin: 0; font-size: 20px; line-height: 1.5; }
+.course-profile-ai-benefits { display: grid; gap: 18px; margin: 30px 0 34px; padding: 0; list-style: none; }
+.course-profile-ai-benefits li { display: grid; min-height: 46px; grid-template-columns: 42px 1fr; align-items: center; gap: 14px; color: #30303a; }
+.course-profile-ai-benefits li > span { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: #f7d8dc; color: #e51427; }
+.course-profile-ai-benefits svg { width: 19px; height: 19px; stroke-width: 2; }
+.course-profile-ai-benefits strong { max-width: 390px; font-family: var(--font-inter), sans-serif; font-size: 17px; font-weight: 750; line-height: 1.35; }
+.course-profile-ai-cta .course-public-primary, .course-profile-ai-cta .enroll-control, .course-profile-ai-cta .primary-action { width: 100%; }
+.course-profile-ai-cta .course-public-primary, .course-profile-ai-cta .primary-action { min-height: 56px; justify-content: center; border-radius: 999px; background: #e51427; box-shadow: 0 12px 25px rgba(229, 20, 39, .2); font-size: 16px; }
+.course-profile-ai-cta .course-public-primary svg { display: none; }
+.course-public-header:has(+ .course-profile-ai-page) { min-height: 60px; grid-template-columns: 1fr auto; padding: 0 20px; }
+.course-public-header:has(+ .course-profile-ai-page) .course-public-signup { min-height: 42px; padding: 0 19px; font-size: 14px; }
+@media (max-width: 760px) {
+  .course-public-header:has(+ .course-profile-ai-page) { min-height: 60px; padding: 0 20px; }
+  .course-public-header:has(+ .course-profile-ai-page) .course-public-brand { font-size: 20px; }
+  .course-public-header:has(+ .course-profile-ai-page) .course-public-signup { display: inline-flex; min-height: 42px; border-radius: 11px; padding: 0 19px; font-size: 14px; }
+  .course-profile-ai-page { width: auto; margin: 0; padding: 30px 22px 28px; }
+  .course-profile-ai-hero { display: block; gap: 0; padding: 0; }
+  .course-profile-ai-badge { min-height: 46px; padding: 0 18px; }
+  .course-profile-ai-hero .course-profile-hero-copy h1 { margin: 27px 0 18px; font-size: clamp(36px, 9.5vw, 40px); letter-spacing: -1.5px; line-height: 1; }
+  .course-profile-ai-hero .course-profile-hero-copy > p { font-size: 20px; line-height: 1.5; }
+  .course-profile-ai-benefits { gap: 18px; margin: 31px 0 35px; }
+  .course-profile-ai-benefits li { grid-template-columns: 42px 1fr; gap: 14px; }
+  .course-profile-ai-benefits strong { font-size: 16px; }
+  .course-profile-ai-cta .course-public-primary, .course-profile-ai-cta .primary-action { min-height: 56px; font-size: 16px; }
+}

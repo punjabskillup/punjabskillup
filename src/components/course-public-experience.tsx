@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   ArrowRight,
   BookOpen,
+  ChartNoAxesColumn,
   Check,
   ChevronDown,
   CircleHelp,
@@ -14,6 +15,8 @@ import {
   LockKeyhole,
   Play,
   UserRound,
+  Video,
+  Radio,
 } from "lucide-react";
 import { EnrollButton } from "@/components/enroll-button";
 import { LearningNavigation } from "@/components/learning-navigation";
@@ -86,9 +89,11 @@ function liveClassTime(value: string, timeZone: string) {
 export function PublicCourseHeader({
   activePage,
   returnTo = "/explore",
+  joinFree = false,
 }: {
   activePage?: "explore" | "free-lectures";
   returnTo?: string;
+  joinFree?: boolean;
 }) {
   const loginUrl = `/auth?mode=login&next=${encodeURIComponent(returnTo)}`;
   const signupUrl = `/auth?mode=signup&next=${encodeURIComponent(returnTo)}`;
@@ -96,7 +101,7 @@ export function PublicCourseHeader({
   return (
     <header className="course-public-header">
       <Link className="course-public-brand" href="/" aria-label="PunjabSkillUp home">
-        Punjab<span>Skill</span>Up
+        Punjab<span>SkillUp</span>
       </Link>
       <nav aria-label="Course navigation">
         <Link href="/explore" aria-current={activePage === "explore" ? "page" : undefined}>
@@ -110,8 +115,8 @@ export function PublicCourseHeader({
         </Link>
       </nav>
       <div className="course-public-header-actions">
-        <Link className="course-public-login" href={loginUrl}>Log in</Link>
-        <Link className="course-public-signup" href={signupUrl}>Sign up</Link>
+        {!joinFree && <Link className="course-public-login" href={loginUrl}>Log in</Link>}
+        <Link className="course-public-signup" href={signupUrl}>{joinFree ? "Join free" : "Sign up"}</Link>
       </div>
     </header>
   );
@@ -607,7 +612,7 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
       return <Link className="course-public-primary" href={nextHref}>Continue learning <ArrowRight aria-hidden="true" /></Link>;
     }
     if (!signedIn) {
-      return <Link className="course-public-primary" href={`/auth?mode=signup&next=${encodeURIComponent(`/courses/${course.id}`)}`}>{course.price_inr === 0 ? "Enroll free" : "Enroll now"}<ArrowRight aria-hidden="true" /></Link>;
+      return <Link className="course-public-primary" href={`/auth?mode=signup&next=${encodeURIComponent(`/courses/${course.id}`)}`}>{isAiEssentialsCourse ? "Join free to view courses" : course.price_inr === 0 ? "Enroll free" : "Enroll now"}<ArrowRight aria-hidden="true" /></Link>;
     }
     if (course.price_inr === 0) {
       return <EnrollButton courseId={course.id} firstLessonHref={firstLessonHref} />;
@@ -643,7 +648,7 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
 
     return (
       <div className="course-public-route">
-        {signedIn ? <LearningNavigation name={learnerName || learnerEmail || "Learner"} /> : <PublicCourseHeader returnTo={`/courses/${course.id}`} />}
+        {signedIn ? <LearningNavigation name={learnerName || learnerEmail || "Learner"} /> : <PublicCourseHeader returnTo={`/courses/${course.id}`} joinFree={isAiEssentialsCourse} />}
         <main className="course-profile-page course-profile-outline-page">
           <section className="course-profile-section course-profile-cpp-outline" id="course-profile-topics">
             <header className="course-profile-section-heading">
@@ -750,20 +755,31 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     return (
       <div className="course-public-route">
         {signedIn ? <LearningNavigation name={learnerName || learnerEmail || "Learner"} /> : <PublicCourseHeader returnTo={`/courses/${course.id}`} />}
-        <main className="course-profile-page">
-          <section className="course-profile-hero">
+        <main className={`course-profile-page${isAiEssentialsCourse ? " course-profile-ai-page" : ""}`}>
+          <section className={`course-profile-hero${isAiEssentialsCourse ? " course-profile-ai-hero" : ""}`}>
             <div className="course-profile-hero-copy">
-              <span className="course-landing-kicker">PUNJAB SKILLUP COURSE</span>
-              <h1>{course.title}</h1>
-              <p>{courseProfile.intro}</p>
-              <div className="course-profile-hero-links">
-                <a href="#course-profile-topics">Explore the course <ArrowRight aria-hidden="true" /></a>
-                <a href="#course-profile-certificate">View certificate <ArrowRight aria-hidden="true" /></a>
-              </div>
+              {isAiEssentialsCourse ? <span className="course-profile-ai-badge">COURSE TOPIC</span> : <span className="course-landing-kicker">PUNJAB SKILLUP COURSE</span>}
+              <h1>{isAiEssentialsCourse ? "Learn AI and machine learning, step by step." : course.title}</h1>
+              <p>{isAiEssentialsCourse ? "From Python basics to building and using real models." : courseProfile.intro}</p>
+              {isAiEssentialsCourse ? (
+                <>
+                  <ul className="course-profile-ai-benefits" aria-label="Course features">
+                    <li><span><Video aria-hidden="true" /></span><strong>Video lessons you can watch anytime</strong></li>
+                    <li><span><Radio aria-hidden="true" /></span><strong>Live classes</strong></li>
+                    <li><span><ChartNoAxesColumn aria-hidden="true" /></span><strong>Quizzes and assignments to track progress</strong></li>
+                  </ul>
+                  <div className="course-profile-ai-cta">{enrollmentAction()}</div>
+                </>
+              ) : (
+                <div className="course-profile-hero-links">
+                  <a href="#course-profile-topics">Explore the course <ArrowRight aria-hidden="true" /></a>
+                  <a href="#course-profile-certificate">View certificate <ArrowRight aria-hidden="true" /></a>
+                </div>
+              )}
             </div>
-            <div className="course-profile-cover">
+            {!isAiEssentialsCourse && <div className="course-profile-cover">
               {thumbnailUrl ? <Image src={thumbnailUrl} alt={`${course.title} course`} fill sizes="(max-width: 760px) 100vw, 45vw" priority unoptimized /> : <BookOpen aria-hidden="true" />}
-            </div>
+            </div>}
           </section>
           <section className="course-profile-section" id="course-profile-why">
             <header className="course-profile-section-heading"><span className="course-landing-kicker">WHY THIS COURSE</span><h2>Build skills with purpose</h2><p>A focused introduction to the ideas and ways of thinking behind {isAiEssentialsCourse ? "applied AI and machine learning" : "data structures and algorithms"}.</p></header>
