@@ -45,7 +45,12 @@ export function InstructorApplicationForm({
       });
 
       if (error) {
-        console.error("Instructor application submission failed.", { code: error.code });
+        console.error("Instructor application submission failed.", {
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+        });
         setErrorMessage(
           error.code === "23505"
             ? "An application is already being reviewed for this account."

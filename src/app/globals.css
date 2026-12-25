@@ -11567,6 +11567,12 @@ a.home-social-link:focus-visible {
 .instructor-request-status.is-enrolled { border-color: #dcebdc; background: #f5fbf4; color: #477449; }
 .instructor-request-status.is-approved { border-color: #f0dfc4; background: #fffaf0; color: #866a3a; }
 .enrollment-request-admin-table th { vertical-align: top; }
+.teaching-application-admin-table { min-width: 900px; }
+.teaching-application-admin-table th,
+.teaching-application-admin-table td { vertical-align: top; }
+.teaching-application-fit { min-width: 340px; white-space: pre-wrap; }
+.teaching-application-fit p { margin: 8px 0 0; color: #5f5b63; font-size: 12px; line-height: 1.55; }
+.teaching-application-fit p b { color: #38343b; }
 .manage-table-subtext { display: block; margin-top: 5px; color: #77737a; font-size: 11px; font-weight: 400; }
 
 /* Cycle a quiet red focus around the four homepage benefit cards. */
