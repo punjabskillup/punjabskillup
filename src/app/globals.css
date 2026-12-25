@@ -11576,10 +11576,9 @@ a.home-social-link:focus-visible {
 .manage-table-subtext { display: block; margin-top: 5px; color: #77737a; font-size: 11px; font-weight: 400; }
 
 /* Cycle a quiet red focus around the four homepage benefit cards. */
-@property --benefit-orbit-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .home-page .benefit-item { position: relative; }
 .home-page .benefit-item::before { position: absolute; z-index: 1; inset: -1px; border: 1px solid rgba(217,26,42,.2); border-radius: 18px; content: ""; pointer-events: none; }
-.home-page .benefit-item::after { position: absolute; z-index: 2; inset: -1px; border-radius: 18px; padding: 1px; background: conic-gradient(from var(--benefit-orbit-angle), transparent 0deg 225deg, rgba(217,26,42,.08) 242deg, rgba(217,26,42,.22) 270deg, rgba(217,26,42,.58) 305deg, rgba(255,151,158,.98) 333deg, rgba(217,26,42,.9) 360deg); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; filter: drop-shadow(0 0 7px rgba(217,26,42,.32)); content: ""; opacity: 0; pointer-events: none; animation: benefit-card-focus 16s ease-in-out infinite both, benefit-card-orbit 3s linear infinite; }
+.home-page .benefit-item::after { position: absolute; z-index: 2; inset: -1px; border-radius: 18px; padding: 1px; background: linear-gradient(115deg, transparent 0%, rgba(217,26,42,.08) 35%, rgba(255,255,255,.95) 46%, rgba(255,151,158,1) 51%, rgba(217,26,42,.24) 57%, transparent 72%); background-size: 250% 100%; background-position: 100% 50%; -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; filter: drop-shadow(0 0 7px rgba(217,26,42,.32)); content: ""; opacity: 0; pointer-events: none; animation: benefit-card-focus 16s ease-in-out infinite both, benefit-border-shine 2.8s ease-in-out infinite; }
 .home-page .benefit-item:nth-child(2)::after { animation-delay: 4s; }
 .home-page .benefit-item:nth-child(3)::after { animation-delay: 8s; }
 .home-page .benefit-item:nth-child(4)::after { animation-delay: 12s; }
@@ -11588,10 +11587,12 @@ a.home-social-link:focus-visible {
   3%, 20% { opacity: 1; }
   22%, 100% { opacity: 0; }
 }
-@keyframes benefit-card-orbit { to { --benefit-orbit-angle: 360deg; } }
+@keyframes benefit-border-shine {
+  from { background-position: 100% 50%; }
+  to { background-position: 0% 50%; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .home-page .benefit-item::after { animation: none; --benefit-orbit-angle: 0deg; }
-  .home-page .benefit-item:first-child::after { opacity: 1; }
+  .home-page .benefit-item::after { animation: none; }
 }
 @media (max-width: 760px) {
   .home-page .benefit-item::before,
