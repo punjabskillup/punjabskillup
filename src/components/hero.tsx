@@ -97,7 +97,7 @@ export function Hero({ featuredCourse, socialLinks }: HeroProps) {
                 alt=""
                 width={1225}
                 height={1284}
-                priority
+                preload
               />
               <LiveLessonComments />
             </div>
