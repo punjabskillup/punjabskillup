@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type InstructorApplicationFormProps = {
-  applicantId: string;
+  applicantId: string | null;
   initialEmail: string;
   initialName: string;
 };

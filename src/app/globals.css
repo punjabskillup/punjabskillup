@@ -11391,7 +11391,7 @@ a.home-social-link:focus-visible {
 .hero-player-copy { position: absolute; z-index: 1; top: 24px; left: 24px; display: grid; width: 48%; gap: 12px; }
 .hero-player-kicker { margin-bottom: 4px; color: #aa4c58; font-size: 8px; font-weight: 850; letter-spacing: .14em; }
 .hero-player-skeleton { display: block; height: 9px; border: 1px solid rgba(196,112,115,.1); border-radius: 9px; background: rgba(205,131,127,.2); }
-.hero-player-diagram { position: absolute; z-index: 0; bottom: 7%; left: 4%; width: 39%; height: auto; overflow: visible; fill: none; stroke: rgba(155,78,88,.2); stroke-width: 1; }
+.hero-player-diagram { position: absolute; z-index: 0; bottom: 35%; left: 4%; width: 39%; height: auto; overflow: visible; fill: none; stroke: rgba(155,78,88,.2); stroke-width: 1; }
 .hero-player-diagram .hero-player-chart-line { stroke: rgba(155,78,88,.32); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 .hero-player-diagram circle { fill: rgba(155,78,88,.34); stroke: none; }
 .hero-skeleton-long { width: 91%; height: 13px; background: rgba(193,74,87,.25); }

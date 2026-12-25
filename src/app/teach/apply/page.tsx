@@ -17,14 +17,13 @@ export default async function InstructorApplicationPage() {
     error: authError,
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    if (authError && authError.name !== "AuthSessionMissingError") {
-      console.error("Could not verify instructor applicant.", authError);
-    }
-    redirect("/auth?mode=signup&next=%2Fteach%2Fapply");
+  if (!user && authError && authError.name !== "AuthSessionMissingError") {
+    console.error("Could not verify instructor applicant.", authError);
   }
 
-  const { data: roles, error: roleError } = await supabase.rpc("get_my_roles");
+  const { data: roles, error: roleError } = user
+    ? await supabase.rpc("get_my_roles")
+    : { data: [], error: null };
   if (roleError || !Array.isArray(roles)) {
     console.error("Could not load roles for instructor applicant.", roleError);
     return (
@@ -59,13 +58,15 @@ export default async function InstructorApplicationPage() {
     );
   }
 
-  const { data: application, error: applicationError } = await supabase
-    .from("instructor_applications")
-    .select("status,reviewer_notes")
-    .eq("applicant_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: application, error: applicationError } = user
+    ? await supabase
+        .from("instructor_applications")
+        .select("status,reviewer_notes")
+        .eq("applicant_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle()
+    : { data: null, error: null };
 
   if (applicationError) {
     console.error("Could not load instructor application.", applicationError);
@@ -107,9 +108,9 @@ export default async function InstructorApplicationPage() {
                 </p>
               )}
               <InstructorApplicationForm
-                applicantId={user.id}
-                initialEmail={user.email ?? ""}
-                initialName={String(user.user_metadata?.full_name ?? user.user_metadata?.name ?? "")}
+                applicantId={user?.id ?? null}
+                initialEmail={user?.email ?? ""}
+                initialName={String(user?.user_metadata?.full_name ?? user?.user_metadata?.name ?? "")}
               />
             </>
           )}
