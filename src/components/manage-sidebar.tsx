@@ -3,12 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, BookOpen, ClipboardList, ExternalLink, GraduationCap } from "lucide-react";
+import { Award, BookOpen, ClipboardList, ExternalLink, GraduationCap, Mail } from "lucide-react";
 
 const sections = [
   { href: "/manage/courses", label: "Courses", icon: BookOpen },
   { href: "/manage/enrollment-requests", label: "Enrollment requests", icon: ClipboardList },
   { href: "/manage/teaching-applications", label: "Teaching applications", icon: GraduationCap },
+  { href: "/manage/contact-messages", label: "Contact messages", icon: Mail },
   { href: "/manage/certificates", label: "Certificates", icon: Award },
 ];
 

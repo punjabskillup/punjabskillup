@@ -27,9 +27,9 @@ export default function ContactPage() {
         <div className="contact-layout">
           <ContactForm />
           <aside className="contact-aside">
-            <h2>Prefer email?</h2>
-            {/* TODO: Replace the placeholder support address with the active support email. */}
-            <p>Email <a href="mailto:support@YOUR-DOMAIN">support@YOUR-DOMAIN</a> (TODO: update this address).</p>
+            <h2>What can we help with?</h2>
+            <p>Send questions about courses, teaching, or your account using this form. For account help, include the email address linked to your account.</p>
+            <p>We use the details you provide to respond. See our <Link href="/privacy">Privacy Policy</Link>.</p>
           </aside>
         </div>
       </article>

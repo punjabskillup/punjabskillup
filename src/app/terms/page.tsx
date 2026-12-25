@@ -23,7 +23,7 @@ export default function TermsPage() {
           <h2>Acceptable use</h2>
           <p>Do not attempt to disrupt the service, access another person’s account, submit harmful or unlawful material, or interfere with platform security. We may limit access when needed to protect users and the service.</p>
           <h2>Service changes</h2>
-          <p>Features may change as PunjabSkillUp develops. These terms should be reviewed and replaced with approved legal terms before public launch.</p>
+          <p>Course availability, lesson materials and platform features may change as the service develops. Updated terms will be published on this page. If you have a question about using PunjabSkillUp, contact the team through the <Link href="/contact">contact form</Link>.</p>
         </div>
       </article>
     </PublicPageShell>

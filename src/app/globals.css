@@ -11573,6 +11573,8 @@ a.home-social-link:focus-visible {
 .teaching-application-fit { min-width: 340px; white-space: pre-wrap; }
 .teaching-application-fit p { margin: 8px 0 0; color: #5f5b63; font-size: 12px; line-height: 1.55; }
 .teaching-application-fit p b { color: #38343b; }
+.contact-message-admin-table th { vertical-align: top; }
+.contact-message-body { min-width: 320px; max-width: 760px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .manage-table-subtext { display: block; margin-top: 5px; color: #77737a; font-size: 11px; font-weight: 400; }
 
 /* Cycle a quiet red focus around the four homepage benefit cards. */
@@ -11607,4 +11609,5 @@ a.home-social-link:focus-visible {
   .instructor-enrollment-requests > ul > li { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .instructor-request-status { justify-self: start; }
   .enrollment-request-admin-table { min-width: 720px; }
+  .contact-message-admin-table { min-width: 680px; }
 }
