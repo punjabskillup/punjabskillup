@@ -3655,6 +3655,14 @@ summary:focus-visible,
   list-style: none;
 }
 
+.how-it-works-preview { margin: 8px 0 30px; }
+.how-it-works-preview .hero-lecture-stage { padding: 12px 18px 18px; }
+.how-it-works-preview .hero-lecture-shell { transform: none; }
+.how-it-works-preview .hero-lecture-player { min-height: 220px; }
+@media (max-width: 767px) {
+  .how-it-works-preview .hero-lecture-player { min-height: 0; }
+}
+
 .public-step {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);

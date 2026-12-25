@@ -5,11 +5,14 @@ import { publicMetadata } from "@/lib/seo";
 const description =
   "Learn HTML, CSS, JavaScript and modern frameworks step by step. Join PunjabSkillUp free to start your web development journey.";
 
-export const metadata: Metadata = publicMetadata(
-  "Web Development Courses | PunjabSkillUp",
-  description,
-  "/topics/web-development",
-);
+export const metadata: Metadata = {
+  ...publicMetadata(
+    "Web Development Courses | PunjabSkillUp",
+    description,
+    "/topics/web-development",
+  ),
+  robots: { index: false, follow: true },
+};
 
 const content: TopicPageContent = {
   title: "Web development courses",

@@ -9,7 +9,10 @@ const title = "Teach on PunjabSkillUp";
 const description =
   "Upload your lectures and reach learners across Punjab. Learn how to become an instructor on PunjabSkillUp.";
 
-export const metadata: Metadata = publicMetadata(title, description, "/teach");
+export const metadata: Metadata = {
+  ...publicMetadata(title, description, "/teach"),
+  robots: { index: true, follow: true },
+};
 
 export default function TeachPage() {
   return (

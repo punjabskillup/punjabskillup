@@ -11,7 +11,6 @@ const publicPaths = [
   "/teach",
   "/contact",
   "/topics/ai-and-ml",
-  "/topics/web-development",
   "/terms",
   "/privacy",
 ];

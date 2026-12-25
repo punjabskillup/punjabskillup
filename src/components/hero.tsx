@@ -32,13 +32,6 @@ const formatDuration = (seconds: number | null) => {
 };
 
 export function Hero({ featuredCourse, socialLinks }: HeroProps) {
-  const lessons = featuredCourse?.outline.filter(
-    (lesson) => lesson.is_published && lesson.lesson_id && lesson.lesson_title,
-  ) ?? [];
-  const lesson = lessons.find((item) => item.is_free_preview && item.lesson_type === "video")
-    ?? lessons.find((item) => item.lesson_type === "video")
-    ?? lessons[0];
-
   return (
     <section className="hero-section" aria-labelledby="home-hero-title">
       <div className="hero-container">
@@ -48,74 +41,7 @@ export function Hero({ featuredCourse, socialLinks }: HeroProps) {
           <p>Practical video courses from experienced instructors, at your own pace.</p>
         </div>
 
-        <div className="hero-lecture-stage">
-          <div className="hero-orbit-bubbles" aria-hidden="true">
-            <span className="hero-orbit-track hero-orbit-track-inner">
-              <i className="hero-orbit-dot hero-orbit-dot-small" />
-            </span>
-            <span className="hero-orbit-track hero-orbit-track-inner hero-orbit-track-inner-offset">
-              <i className="hero-orbit-dot hero-orbit-dot-medium" />
-            </span>
-            <span className="hero-orbit-track hero-orbit-track-inner hero-orbit-track-inner-quarter">
-              <i className="hero-orbit-dot hero-orbit-dot-small hero-orbit-dot-plum" />
-            </span>
-            <span className="hero-orbit-track hero-orbit-track-outer">
-              <i className="hero-orbit-dot hero-orbit-dot-large" />
-            </span>
-            <span className="hero-orbit-track hero-orbit-track-outer hero-orbit-track-outer-offset">
-              <i className="hero-orbit-dot hero-orbit-dot-medium hero-orbit-dot-rose" />
-            </span>
-          </div>
-          <div className="hero-lecture-shell">
-            <div className="hero-lecture-topbar">
-              <span className="hero-lecture-brand">
-                <span className="hero-brand-mark">
-                  <Image src="/punjabskillup_logo.png" alt="PunjabSkillUp" width={128} height={128} />
-                </span>
-                YOUR LEARNING SPACE
-              </span>
-              <span className="hero-lecture-label">PICK UP WHERE YOU LEFT OFF</span>
-            </div>
-            <div className="hero-lecture-player">
-              <svg className="hero-player-diagram" viewBox="0 0 220 72" aria-hidden="true">
-                <path d="M4 12.5h212M4 35.5h212M4 58.5h212" />
-                <path className="hero-player-chart-line" d="m8 53 31-12 27 7 31-25 28 12 30-18 27 7 29-15" />
-                <circle cx="39" cy="41" r="2.5" />
-                <circle cx="97" cy="23" r="2.5" />
-                <circle cx="155" cy="17" r="2.5" />
-              </svg>
-              <div className="hero-player-copy">
-                <span className="hero-player-kicker">LECTURE PREVIEW</span>
-                <span className="hero-player-skeleton hero-skeleton-long" />
-                <span className="hero-player-skeleton hero-skeleton-mid" />
-                <span className="hero-player-skeleton hero-skeleton-short" />
-                <span className="hero-player-progress"><i /></span>
-              </div>
-              <Image
-                className="hero-teacher-image"
-                src="/teaching.webp"
-                alt=""
-                width={1225}
-                height={1284}
-                preload
-              />
-              <LiveLessonComments />
-            </div>
-            <div className="hero-current-lesson">
-              <div>
-                <span className="hero-current-course">{featuredCourse?.course.title ?? "A practical course"}</span>
-                <h2>{lesson?.lesson_title ?? "Your next lesson starts here"}</h2>
-                <p>{featuredCourse?.instructorName ?? "Learn at your own pace"}<span />{formatDuration(lesson?.duration_seconds ?? null)}</p>
-              </div>
-              <span className="hero-lesson-status">LESSON</span>
-            </div>
-            <div className="hero-lecture-tools" aria-label="Study tools preview">
-              <span><CircleHelp aria-hidden="true" /> Ask</span>
-              <span><Sparkles aria-hidden="true" /> Summarise</span>
-              <span><FileText aria-hidden="true" /> Notes</span>
-            </div>
-          </div>
-        </div>
+        <LmsPreview featuredCourse={featuredCourse} />
         <nav className="hero-social-links" aria-label="PunjabSkillUp social media">
           <a aria-label="Instagram" href={socialLinks.instagram} rel="noreferrer" target="_blank"><SocialGlyph platform="instagram" /></a>
           <a aria-label="YouTube" href={socialLinks.youtube} rel="noreferrer" target="_blank"><SocialGlyph platform="youtube" /></a>
@@ -123,6 +49,90 @@ export function Hero({ featuredCourse, socialLinks }: HeroProps) {
         </nav>
       </div>
     </section>
+  );
+}
+
+export function LmsPreview({
+  featuredCourse,
+}: {
+  featuredCourse: HeroProps["featuredCourse"];
+}) {
+  const lessons = featuredCourse?.outline.filter(
+    (lesson) => lesson.is_published && lesson.lesson_id && lesson.lesson_title,
+  ) ?? [];
+  const lesson = lessons.find((item) => item.is_free_preview && item.lesson_type === "video")
+    ?? lessons.find((item) => item.lesson_type === "video")
+    ?? lessons[0];
+
+  return (
+    <div className="hero-lecture-stage">
+      <div className="hero-orbit-bubbles" aria-hidden="true">
+        <span className="hero-orbit-track hero-orbit-track-inner">
+          <i className="hero-orbit-dot hero-orbit-dot-small" />
+        </span>
+        <span className="hero-orbit-track hero-orbit-track-inner hero-orbit-track-inner-offset">
+          <i className="hero-orbit-dot hero-orbit-dot-medium" />
+        </span>
+        <span className="hero-orbit-track hero-orbit-track-inner hero-orbit-track-inner-quarter">
+          <i className="hero-orbit-dot hero-orbit-dot-small hero-orbit-dot-plum" />
+        </span>
+        <span className="hero-orbit-track hero-orbit-track-outer">
+          <i className="hero-orbit-dot hero-orbit-dot-large" />
+        </span>
+        <span className="hero-orbit-track hero-orbit-track-outer hero-orbit-track-outer-offset">
+          <i className="hero-orbit-dot hero-orbit-dot-medium hero-orbit-dot-rose" />
+        </span>
+      </div>
+      <div className="hero-lecture-shell">
+        <div className="hero-lecture-topbar">
+          <span className="hero-lecture-brand">
+            <span className="hero-brand-mark">
+              <Image src="/punjabskillup_logo.png" alt="PunjabSkillUp" width={128} height={128} />
+            </span>
+            YOUR LEARNING SPACE
+          </span>
+          <span className="hero-lecture-label">PICK UP WHERE YOU LEFT OFF</span>
+        </div>
+        <div className="hero-lecture-player">
+          <svg className="hero-player-diagram" viewBox="0 0 220 72" aria-hidden="true">
+            <path d="M4 12.5h212M4 35.5h212M4 58.5h212" />
+            <path className="hero-player-chart-line" d="m8 53 31-12 27 7 31-25 28 12 30-18 27 7 29-15" />
+            <circle cx="39" cy="41" r="2.5" />
+            <circle cx="97" cy="23" r="2.5" />
+            <circle cx="155" cy="17" r="2.5" />
+          </svg>
+          <div className="hero-player-copy">
+            <span className="hero-player-kicker">LECTURE PREVIEW</span>
+            <span className="hero-player-skeleton hero-skeleton-long" />
+            <span className="hero-player-skeleton hero-skeleton-mid" />
+            <span className="hero-player-skeleton hero-skeleton-short" />
+            <span className="hero-player-progress"><i /></span>
+          </div>
+          <Image
+            className="hero-teacher-image"
+            src="/teaching.webp"
+            alt=""
+            width={1225}
+            height={1284}
+            preload
+          />
+          <LiveLessonComments />
+        </div>
+        <div className="hero-current-lesson">
+          <div>
+            <span className="hero-current-course">{featuredCourse?.course.title ?? "A practical course"}</span>
+            <h2>{lesson?.lesson_title ?? "Your next lesson starts here"}</h2>
+            <p>{featuredCourse?.instructorName ?? "Learn at your own pace"}<span />{formatDuration(lesson?.duration_seconds ?? null)}</p>
+          </div>
+          <span className="hero-lesson-status">LESSON</span>
+        </div>
+        <div className="hero-lecture-tools" aria-label="Study tools preview">
+          <span><CircleHelp aria-hidden="true" /> Ask</span>
+          <span><Sparkles aria-hidden="true" /> Summarise</span>
+          <span><FileText aria-hidden="true" /> Notes</span>
+        </div>
+      </div>
+    </div>
   );
 }
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BreadcrumbJsonLd } from "@/components/json-ld";
 import { PublicPageShell } from "@/components/public-page-shell";
 import Reveal from "@/components/Reveal";
+import { LmsPreview } from "@/components/hero";
 import { publicMetadata } from "@/lib/seo";
 
 const title = "How PunjabSkillUp Works";
@@ -40,6 +41,9 @@ export default function HowItWorksPage() {
             <h1>How PunjabSkillUp Works</h1>
             <p>A straightforward way to move from a question to a lesson and practice.</p>
           </header>
+        </Reveal>
+        <Reveal variant="up" className="how-it-works-preview">
+          <LmsPreview featuredCourse={null} />
         </Reveal>
         <ol className="public-steps">
           {steps.map((step, index) => (
