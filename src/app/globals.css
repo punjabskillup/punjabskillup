@@ -6793,6 +6793,7 @@ summary:focus-visible,
   background: #d91a2a;
   color: #fff;
 }
+.home-hero-frame .navbar-join-button:not(.navbar-mobile-join-button) { display: none; }
 
 .home-hero-frame .navbar-join-button:hover {
   background: #b91524;
@@ -7881,10 +7882,11 @@ a.home-social-link:focus-visible {
   }
 
   .home-hero-frame .navbar-teach-link,
-  .home-hero-frame .navbar-sign-in,
   .home-hero-frame .navbar-account {
     display: none;
   }
+
+  .home-hero-frame .navbar-sign-in { display: inline-flex; }
 
   .home-hero-frame .navbar-join-button {
     min-height: 42px;
