@@ -93,6 +93,7 @@ export function LmsPreview() {
                 />
                 <span className="hero-player-center-control" aria-hidden="true">
                   <Pause fill="currentColor" />
+                  <span>Paused</span>
                 </span>
                 <div className="hero-player-controls" aria-hidden="true">
                   <span className="hero-player-timeline"><i /></span>
