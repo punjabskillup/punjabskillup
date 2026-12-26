@@ -12,11 +12,11 @@ import {
   Sparkles,
 } from "lucide-react";
 
-type HeroProps = {
+type SocialLinks = {
   socialLinks: { instagram: string; youtube: string; linkedin: string };
 };
 
-export function Hero({ socialLinks }: HeroProps) {
+export function Hero() {
   return (
     <section className="hero-section" aria-labelledby="home-hero-title">
       <div className="hero-container">
@@ -33,13 +33,20 @@ export function Hero({ socialLinks }: HeroProps) {
         </div>
 
         <LmsPreview />
-        <nav className="hero-social-links" aria-label="PunjabSkillUp social media">
-          <a aria-label="Instagram" href={socialLinks.instagram} rel="noreferrer" target="_blank"><SocialGlyph platform="instagram" /></a>
-          <a aria-label="YouTube" href={socialLinks.youtube} rel="noreferrer" target="_blank"><SocialGlyph platform="youtube" /></a>
-          <a aria-label="LinkedIn" href={socialLinks.linkedin} rel="noreferrer" target="_blank"><SocialGlyph platform="linkedin" /></a>
-        </nav>
       </div>
     </section>
+  );
+}
+
+export function HeroSocialLinks({ socialLinks }: SocialLinks) {
+  return (
+    <div className="home-social-strip">
+      <nav className="hero-social-links" aria-label="PunjabSkillUp social media">
+        <a aria-label="Instagram" href={socialLinks.instagram} rel="noreferrer" target="_blank"><SocialGlyph platform="instagram" /></a>
+        <a aria-label="YouTube" href={socialLinks.youtube} rel="noreferrer" target="_blank"><SocialGlyph platform="youtube" /></a>
+        <a aria-label="LinkedIn" href={socialLinks.linkedin} rel="noreferrer" target="_blank"><SocialGlyph platform="linkedin" /></a>
+      </nav>
+    </div>
   );
 }
 

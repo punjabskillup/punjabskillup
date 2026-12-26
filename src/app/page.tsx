@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AuthFeedback } from "@/components/auth-feedback";
 import { JsonLd } from "@/components/json-ld";
 import { Navbar } from "@/components/navbar";
-import { Hero } from "@/components/hero";
+import { Hero, HeroSocialLinks } from "@/components/hero";
 import {
   BenefitsSection,
   PopularCoursesSection,
@@ -77,14 +77,15 @@ export default async function Home() {
       ))}
       <div className="home-hero-frame">
         <Navbar />
-        <Hero
-          socialLinks={{
-            instagram: "https://instagram.com/punjabskillup",
-            youtube: "https://youtube.com/@punjabskillup",
-            linkedin: "https://linkedin.com/company/punjabskillup",
-          }}
-        />
+        <Hero />
       </div>
+      <HeroSocialLinks
+        socialLinks={{
+          instagram: "https://instagram.com/punjabskillup",
+          youtube: "https://youtube.com/@punjabskillup",
+          linkedin: "https://linkedin.com/company/punjabskillup",
+        }}
+      />
       <PopularCoursesSection
         courses={courses.map((course, index) => ({
           course,
