@@ -1,12 +1,14 @@
 import Image from "next/image";
 import {
+  Award,
   BookOpen,
   CircleHelp,
-  Expand,
+  Compass,
   FileText,
-  LayoutDashboard,
-  ListVideo,
+  Maximize2,
+  Pause,
   Play,
+  PlayCircle,
   Sparkles,
 } from "lucide-react";
 
@@ -64,20 +66,28 @@ export function LmsPreview() {
           <div className="hero-lecture-layout">
             <aside className="hero-course-sidebar" aria-label="Course preview sections">
               <div className="hero-course-sidebar-heading">
-                <span>COURSE MENU</span>
+                <span>LEARNING MENU</span>
                 <strong>Your learning path</strong>
               </div>
-              <div className="hero-course-nav-item">
-                <LayoutDashboard aria-hidden="true" />
-                <span>Overview</span>
-              </div>
               <div className="hero-course-nav-item is-current">
-                <ListVideo aria-hidden="true" />
-                <span>Lessons</span>
+                <BookOpen aria-hidden="true" />
+                <span>My learning</span>
               </div>
               <div className="hero-course-nav-item">
-                <BookOpen aria-hidden="true" />
-                <span>Study tools</span>
+                <Compass aria-hidden="true" />
+                <span>Explore courses</span>
+              </div>
+              <div className="hero-course-nav-item">
+                <FileText aria-hidden="true" />
+                <span>Notes</span>
+              </div>
+              <div className="hero-course-nav-item">
+                <Award aria-hidden="true" />
+                <span>Certificates</span>
+              </div>
+              <div className="hero-course-nav-item">
+                <PlayCircle aria-hidden="true" />
+                <span>Free lectures</span>
               </div>
             </aside>
             <div className="hero-lecture-content">
@@ -92,13 +102,13 @@ export function LmsPreview() {
                   preload
                 />
                 <span className="hero-player-center-control" aria-hidden="true">
-                  <Play fill="currentColor" />
+                  <Pause fill="currentColor" />
                 </span>
                 <div className="hero-player-controls" aria-hidden="true">
                   <span className="hero-player-timeline"><i /></span>
                   <span className="hero-player-control-row">
                     <Play className="hero-player-small-play" fill="currentColor" />
-                    <Expand className="hero-player-fullscreen" />
+                    <Maximize2 className="hero-player-fullscreen" />
                   </span>
                 </div>
               </div>
