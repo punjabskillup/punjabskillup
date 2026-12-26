@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
+  ArrowRight,
   Award,
   BookOpen,
   CircleHelp,
@@ -116,6 +117,10 @@ export function LmsPreview() {
             </div>
           </div>
         </div>
+      </div>
+      <div className="hero-next-lesson" aria-hidden="true">
+        <span>Next lesson</span>
+        <ArrowRight />
       </div>
     </div>
   );
