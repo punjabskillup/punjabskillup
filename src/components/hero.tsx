@@ -82,7 +82,7 @@ export function LmsPreview() {
             </aside>
             <div className="hero-lecture-content">
               <div className="hero-lecture-player">
-                <span className="hero-player-kicker">LESSON PREVIEW</span>
+                <span className="hero-player-kicker">Introduction</span>
                 <Image
                   className="hero-teacher-image"
                   src="/teaching.webp"
