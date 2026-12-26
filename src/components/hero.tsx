@@ -47,23 +47,6 @@ export function Hero({ socialLinks }: HeroProps) {
 export function LmsPreview() {
   return (
     <div className="hero-lecture-stage">
-      <div className="hero-orbit-bubbles" aria-hidden="true">
-        <span className="hero-orbit-track hero-orbit-track-inner">
-          <i className="hero-orbit-dot hero-orbit-dot-small" />
-        </span>
-        <span className="hero-orbit-track hero-orbit-track-inner hero-orbit-track-inner-offset">
-          <i className="hero-orbit-dot hero-orbit-dot-medium" />
-        </span>
-        <span className="hero-orbit-track hero-orbit-track-inner hero-orbit-track-inner-quarter">
-          <i className="hero-orbit-dot hero-orbit-dot-small hero-orbit-dot-plum" />
-        </span>
-        <span className="hero-orbit-track hero-orbit-track-outer">
-          <i className="hero-orbit-dot hero-orbit-dot-large" />
-        </span>
-        <span className="hero-orbit-track hero-orbit-track-outer hero-orbit-track-outer-offset">
-          <i className="hero-orbit-dot hero-orbit-dot-medium hero-orbit-dot-rose" />
-        </span>
-      </div>
       <div className="hero-tablet-device">
         <span className="hero-tablet-camera" aria-hidden="true"><i /></span>
         <div className="hero-lecture-shell">
