@@ -1,6 +1,12 @@
 import Image from "next/image";
-import { CircleHelp, FileText, Sparkles } from "lucide-react";
-import { LiveLessonComments } from "@/components/live-lesson-comments";
+import {
+  BookOpen,
+  CircleHelp,
+  FileText,
+  LayoutDashboard,
+  ListVideo,
+  Sparkles,
+} from "lucide-react";
 import type { PublishedCourseCatalogEntry } from "@/lib/catalog";
 
 export type HeroCourseOutlineRow = {
@@ -83,53 +89,77 @@ export function LmsPreview({
           <i className="hero-orbit-dot hero-orbit-dot-medium hero-orbit-dot-rose" />
         </span>
       </div>
-      <div className="hero-lecture-shell">
-        <div className="hero-lecture-topbar">
-          <span className="hero-lecture-brand">
-            <span className="hero-brand-mark">
-              <Image src="/punjabskillup_logo.png" alt="PunjabSkillUp" width={128} height={128} />
+      <div className="hero-tablet-device">
+        <span className="hero-tablet-camera" aria-hidden="true"><i /></span>
+        <div className="hero-lecture-shell">
+          <div className="hero-lecture-topbar">
+            <span className="hero-lecture-brand">
+              <span className="hero-brand-mark">
+                <Image src="/punjabskillup_logo.png" alt="PunjabSkillUp" width={128} height={128} />
+              </span>
+              YOUR LEARNING SPACE
             </span>
-            YOUR LEARNING SPACE
-          </span>
-          <span className="hero-lecture-label">PICK UP WHERE YOU LEFT OFF</span>
-        </div>
-        <div className="hero-lecture-player">
-          <svg className="hero-player-diagram" viewBox="0 0 220 72" aria-hidden="true">
-            <path d="M4 12.5h212M4 35.5h212M4 58.5h212" />
-            <path className="hero-player-chart-line" d="m8 53 31-12 27 7 31-25 28 12 30-18 27 7 29-15" />
-            <circle cx="39" cy="41" r="2.5" />
-            <circle cx="97" cy="23" r="2.5" />
-            <circle cx="155" cy="17" r="2.5" />
-          </svg>
-          <div className="hero-player-copy">
-            <span className="hero-player-kicker">LECTURE PREVIEW</span>
-            <span className="hero-player-skeleton hero-skeleton-long" />
-            <span className="hero-player-skeleton hero-skeleton-mid" />
-            <span className="hero-player-skeleton hero-skeleton-short" />
-            <span className="hero-player-progress"><i /></span>
+            <span className="hero-lecture-label">LEARNING PREVIEW</span>
           </div>
-          <Image
-            className="hero-teacher-image"
-            src="/teaching.webp"
-            alt=""
-            width={1225}
-            height={1284}
-            preload
-          />
-          <LiveLessonComments />
-        </div>
-        <div className="hero-current-lesson">
-          <div>
-            <span className="hero-current-course">{featuredCourse?.course.title ?? "A practical course"}</span>
-            <h2>{lesson?.lesson_title ?? "Your next lesson starts here"}</h2>
-            <p>{featuredCourse?.instructorName ?? "Learn at your own pace"}<span />{formatDuration(lesson?.duration_seconds ?? null)}</p>
+          <div className="hero-lecture-layout">
+            <aside className="hero-course-sidebar" aria-label="Course preview sections">
+              <div className="hero-course-sidebar-heading">
+                <span>COURSE MENU</span>
+                <strong>Your learning path</strong>
+              </div>
+              <div className="hero-course-nav-item">
+                <LayoutDashboard aria-hidden="true" />
+                <span>Overview</span>
+              </div>
+              <div className="hero-course-nav-item is-current">
+                <ListVideo aria-hidden="true" />
+                <span>Lessons</span>
+              </div>
+              <div className="hero-course-nav-item">
+                <BookOpen aria-hidden="true" />
+                <span>Study tools</span>
+              </div>
+            </aside>
+            <div className="hero-lecture-content">
+              <div className="hero-lecture-player">
+                <svg className="hero-player-diagram" viewBox="0 0 220 72" aria-hidden="true">
+                  <path d="M4 12.5h212M4 35.5h212M4 58.5h212" />
+                  <path className="hero-player-chart-line" d="m8 53 31-12 27 7 31-25 28 12 30-18 27 7 29-15" />
+                  <circle cx="39" cy="41" r="2.5" />
+                  <circle cx="97" cy="23" r="2.5" />
+                  <circle cx="155" cy="17" r="2.5" />
+                </svg>
+                <div className="hero-player-copy">
+                  <span className="hero-player-kicker">LESSON PREVIEW</span>
+                  <span className="hero-player-skeleton hero-skeleton-long" />
+                  <span className="hero-player-skeleton hero-skeleton-mid" />
+                  <span className="hero-player-skeleton hero-skeleton-short" />
+                  <span className="hero-player-progress"><i /></span>
+                </div>
+                <Image
+                  className="hero-teacher-image"
+                  src="/teaching.webp"
+                  alt=""
+                  width={1225}
+                  height={1284}
+                  preload
+                />
+              </div>
+              <div className="hero-current-lesson">
+                <div>
+                  <span className="hero-current-course">{featuredCourse?.course.title ?? "A practical course"}</span>
+                  <h2>{lesson?.lesson_title ?? "Your next lesson starts here"}</h2>
+                  <p>{featuredCourse?.instructorName ?? "Learn at your own pace"}<span />{formatDuration(lesson?.duration_seconds ?? null)}</p>
+                </div>
+                <span className="hero-lesson-status">LESSON</span>
+              </div>
+              <div className="hero-lecture-tools" aria-label="Study tools preview">
+                <span><CircleHelp aria-hidden="true" /> Ask</span>
+                <span><Sparkles aria-hidden="true" /> Summarise</span>
+                <span><FileText aria-hidden="true" /> Notes</span>
+              </div>
+            </div>
           </div>
-          <span className="hero-lesson-status">LESSON</span>
-        </div>
-        <div className="hero-lecture-tools" aria-label="Study tools preview">
-          <span><CircleHelp aria-hidden="true" /> Ask</span>
-          <span><Sparkles aria-hidden="true" /> Summarise</span>
-          <span><FileText aria-hidden="true" /> Notes</span>
         </div>
       </div>
     </div>
