@@ -1,8 +1,10 @@
 import Image from "next/image";
 import {
   BookOpen,
+  Expand,
   LayoutDashboard,
   ListVideo,
+  Pause,
 } from "lucide-react";
 
 type HeroProps = {
@@ -53,6 +55,9 @@ export function LmsPreview() {
       <div className="hero-tablet-device">
         <span className="hero-tablet-camera" aria-hidden="true"><i /></span>
         <div className="hero-lecture-shell">
+          <div className="hero-lecture-topbar" aria-hidden="true">
+            <span>punjabskillup</span>
+          </div>
           <div className="hero-lecture-layout">
             <aside className="hero-course-sidebar" aria-label="Course preview sections">
               <div className="hero-course-sidebar-heading">
@@ -83,6 +88,16 @@ export function LmsPreview() {
                   height={1284}
                   preload
                 />
+                <span className="hero-player-center-control" aria-hidden="true">
+                  <Pause fill="currentColor" />
+                </span>
+                <div className="hero-player-controls" aria-hidden="true">
+                  <span className="hero-player-timeline"><i /></span>
+                  <span className="hero-player-control-row">
+                    <Pause className="hero-player-small-pause" fill="currentColor" />
+                    <Expand className="hero-player-fullscreen" />
+                  </span>
+                </div>
               </div>
             </div>
           </div>
