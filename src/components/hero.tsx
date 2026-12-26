@@ -7,7 +7,6 @@ import {
   Compass,
   FileText,
   Maximize2,
-  Pause,
   Play,
   PlayCircle,
   Sparkles,
@@ -92,8 +91,7 @@ export function LmsPreview() {
                   preload
                 />
                 <span className="hero-player-center-control" aria-hidden="true">
-                  <Pause fill="currentColor" />
-                  <span>Paused</span>
+                  <Play fill="currentColor" />
                 </span>
                 <div className="hero-player-controls" aria-hidden="true">
                   <span className="hero-player-timeline"><i /></span>
