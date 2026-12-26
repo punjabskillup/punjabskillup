@@ -116,11 +116,11 @@ export function LmsPreview() {
               </div>
             </div>
           </div>
+          <div className="hero-next-lesson" aria-hidden="true">
+            <span>Next lesson</span>
+            <ArrowRight />
+          </div>
         </div>
-      </div>
-      <div className="hero-next-lesson" aria-hidden="true">
-        <span>Next lesson</span>
-        <ArrowRight />
       </div>
     </div>
   );
