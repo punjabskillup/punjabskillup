@@ -43,7 +43,7 @@ export default function HowItWorksPage() {
           </header>
         </Reveal>
         <Reveal variant="up" className="how-it-works-preview">
-          <LmsPreview featuredCourse={null} />
+          <LmsPreview />
         </Reveal>
         <ol className="public-steps">
           {steps.map((step, index) => (

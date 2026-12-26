@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AuthFeedback } from "@/components/auth-feedback";
 import { JsonLd } from "@/components/json-ld";
 import { Navbar } from "@/components/navbar";
-import { Hero, type HeroCourseOutlineRow } from "@/components/hero";
+import { Hero } from "@/components/hero";
 import {
   BenefitsSection,
   PopularCoursesSection,
@@ -61,33 +61,11 @@ export default async function Home() {
     }
   }
   const courses = courseData.slice(0, 3);
-  const featuredCourse = courseData[0] ?? null;
-  const [thumbnailResult, outlineResult, instructorResult] = await Promise.all([
-    createSignedThumbnailUrls(
-      supabase,
-      courses.map((course) => course.thumbnail_path),
-    ),
-    featuredCourse
-      ? supabase.rpc("get_published_course_outline", { p_course_id: featuredCourse.id })
-      : Promise.resolve({ data: null, error: null }),
-    featuredCourse
-      ? supabase.rpc("get_published_course_instructors", { p_course_id: featuredCourse.id })
-      : Promise.resolve({ data: null, error: null }),
-  ]);
-  if (outlineResult.error) {
-    console.error("Homepage featured course outline failed to load.", outlineResult.error.message);
-  }
-  if (instructorResult.error) {
-    console.error("Homepage featured course instructor failed to load.", instructorResult.error.message);
-  }
+  const thumbnailResult = await createSignedThumbnailUrls(
+    supabase,
+    courses.map((course) => course.thumbnail_path),
+  );
   const thumbnailUrls = thumbnailResult.urls;
-  const featuredCoursePreview = featuredCourse
-    ? {
-        course: featuredCourse,
-        outline: (outlineResult.data ?? []) as HeroCourseOutlineRow[],
-        instructorName: instructorResult.data?.[0]?.full_name ?? null,
-      }
-    : null;
 
   return (
     <main className="home-page">
@@ -100,7 +78,6 @@ export default async function Home() {
       <div className="home-hero-frame">
         <Navbar />
         <Hero
-          featuredCourse={featuredCoursePreview}
           socialLinks={{
             instagram: "https://instagram.com/punjabskillup",
             youtube: "https://youtube.com/@punjabskillup",
