@@ -70,6 +70,10 @@ export function PopularCoursesSection({
 }) {
   return (
     <section className="home-section courses-section" aria-labelledby="popular-courses-heading">
+      <svg className="home-course-wobble" viewBox="0 0 260 28" aria-hidden="true">
+        <path d="M4 17C20 4 35 27 52 15S82 4 99 16s29 12 46-1 29-11 47 1 32 11 64-5" />
+        <path d="M68 22c12-8 23-8 36-2m72 1c12-7 23-7 35-1" />
+      </svg>
       <div className="home-content">
         <Reveal className="home-courses-reveal" threshold={0.03}>
           <div className="home-courses-heading-row">
