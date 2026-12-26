@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   Award,
   BookOpen,
@@ -21,9 +22,15 @@ export function Hero({ socialLinks }: HeroProps) {
     <section className="hero-section" aria-labelledby="home-hero-title">
       <div className="hero-container">
         <div className="hero-desktop-intro">
-          <span className="hero-eyebrow">PUNJABSKILLUP</span>
-          <h1 id="home-hero-title">Learn skills that matter.</h1>
-          <p>Practical video courses from experienced instructors, at your own pace.</p>
+          <h1 id="home-hero-title">
+            <span>Learn Industry Skills,</span>
+            <span><span>Build</span> <span className="hero-title-accent">Real Projects</span></span>
+          </h1>
+          <p>Practical courses, guided by experts, for students who want to build, not just learn.</p>
+          <div className="hero-cta-stack">
+            <Link className="hero-cta-primary" href="/auth?mode=signup">Join free</Link>
+            <Link className="hero-cta-secondary" href="/explore">Explore courses</Link>
+          </div>
         </div>
 
         <LmsPreview />
