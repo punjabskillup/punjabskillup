@@ -11344,11 +11344,14 @@ a.home-social-link:focus-visible {
 
 /* Homepage lecture preview */
 .home-page .hero-section {
+  position: relative;
   overflow: hidden;
   background: radial-gradient(ellipse at 83% 43%, rgba(247,224,213,.48), transparent 43%), radial-gradient(ellipse at 14% 83%, rgba(242,234,247,.32), transparent 34%), #fbfaf8;
 }
+.home-page .hero-section::after { position: absolute; z-index: 0; inset: 0; background-image: radial-gradient(circle, rgba(91,88,96,.34) 1px, transparent 1.4px); background-position: 2px 2px; background-size: 18px 18px; content: ""; opacity: .055; pointer-events: none; animation: hero-dot-pulse 7s ease-in-out infinite alternate; }
 .home-page .hero-container {
   position: relative;
+  z-index: 1;
   display: flex;
   width: min(1080px, calc(100% - 72px));
   min-height: 0;
@@ -11414,6 +11417,10 @@ a.home-social-link:focus-visible {
 .hero-preview-tools { display: flex; min-height: 18px; align-items: center; gap: 13px; padding: 0 2px; }
 .hero-preview-tools > span { display: inline-flex; min-height: 22px; align-items: center; gap: 4px; border: 1px solid #e7deda; border-radius: 999px; background: rgba(255,253,251,.9); padding: 0 8px; color: #766d74; font-size: 8px; font-weight: 650; white-space: nowrap; }
 .hero-preview-tools svg { width: 11px; height: 11px; color: #a94b56; stroke-width: 1.8; }
+@keyframes hero-dot-pulse {
+  from { opacity: .045; }
+  to { opacity: .13; }
+}
 @media (max-width: 1000px) and (min-width: 768px) {
   .home-page .hero-container { width: min(calc(100% - 56px), 790px); gap: 12px; padding: 96px 0 20px; }
   .hero-desktop-intro { max-width: 700px; }
@@ -11458,6 +11465,10 @@ a.home-social-link:focus-visible {
   .hero-preview-tools > span { min-height: 18px; gap: 2px; border-radius: 999px; padding: 0 5px; font-size: 6px; }
   .hero-preview-tools svg { width: 9px; height: 9px; }
   .hero-teacher-image { right: 0; bottom: -2%; height: 92%; max-width: 46%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .hero-section::after { animation: none; opacity: .08; }
 }
 
 .home-page .courses-section { padding-top: 50px; }
