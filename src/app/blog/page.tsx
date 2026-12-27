@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Navbar } from "@/components/navbar";
+import { BlogLoginHeader } from "@/components/blog-login-header";
 import { PublicFooter } from "@/components/public-footer";
 import { publicMetadata } from "@/lib/seo";
 import { getPublishedBlogPosts } from "@/lib/blog";
@@ -18,7 +18,7 @@ export default async function BlogIndexPage() {
   const posts = await getPublishedBlogPosts();
   return (
     <>
-      <Navbar />
+      <BlogLoginHeader />
       <main className="blog-public-page">
         <header className="blog-index-hero">
           <span className="blog-eyebrow">PunjabSkillUp Guides</span>

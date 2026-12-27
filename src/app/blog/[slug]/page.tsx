@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Navbar } from "@/components/navbar";
+import { BlogLoginHeader } from "@/components/blog-login-header";
 import { PublicFooter } from "@/components/public-footer";
 import { BreadcrumbJsonLd, JsonLd } from "@/components/json-ld";
 import { MarkdownContent } from "@/components/markdown-content";
@@ -42,7 +42,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
 
   return (
     <>
-      <Navbar />
+      <BlogLoginHeader />
       <main className="blog-public-page blog-article-page">
         <BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Blog", path: "/blog", url: blogAbsoluteUrl("/") }, { name: post.title, path: `/blog/${post.slug}`, url: blogAbsoluteUrl(`/${post.slug}`) }]} />
         <JsonLd data={{
