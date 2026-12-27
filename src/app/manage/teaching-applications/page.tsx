@@ -56,7 +56,7 @@ export default async function ManageTeachingApplicationsPage() {
             <tbody>
               {applications.map((application) => {
                 const education = application.is_graduate === true
-                  ? "Graduated"
+                  ? `Graduated${application.college_name ? ` · ${application.college_name}` : ""}`
                   : application.is_graduate === false
                     ? application.is_student
                       ? `Student${application.college_name ? ` · ${application.college_name}` : ""}`

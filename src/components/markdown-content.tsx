@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 function safeHref(value: string) {
-  if (value.startsWith("/") && !value.startsWith("//")) return value;
+  if (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) return value;
   try {
     const url = new URL(value);
     return ["http:", "https:"].includes(url.protocol) ? url.toString() : null;

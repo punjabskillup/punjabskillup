@@ -20,6 +20,7 @@ export function PublicFooter() {
             <h2>Topics</h2>
             <Link href="/topics/ai-and-ml">AI and ML courses</Link>
             <Link href="/topics/web-development">Web development courses</Link>
+            <Link href="/blog">Learning guides</Link>
           </nav>
           <nav className="footer-link-group" aria-label="Company">
             <h2>Company</h2>

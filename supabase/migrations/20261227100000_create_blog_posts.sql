@@ -1,12 +1,25 @@
 create table public.blog_posts (
   id uuid primary key default gen_random_uuid(),
   title text not null check (length(trim(title)) between 8 and 160),
-  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(slug) <= 120),
+  slug text not null unique check (
+    slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
+    and length(slug) <= 120
+    and slug not in (
+      'about', 'account', 'api', 'auth', 'blog', 'certificates', 'contact',
+      'courses', 'dashboard', 'explore', 'free-lectures', 'how-it-works',
+      'instructor', 'manage', 'notes', 'opengraph-image', 'privacy', 'teach',
+      'terms', 'topics', 'user-info', 'verify'
+    )
+  ),
   excerpt text not null default '' check (length(excerpt) <= 320),
   body_markdown text not null default '',
   category text not null default '',
   tags text[] not null default '{}',
   target_keyword text not null default '',
+  audience text not null default '',
+  reader_goal text not null default '',
+  unique_angle text not null default '',
+  source_notes text not null default '',
   author_name text not null default '',
   author_bio text not null default '',
   reviewer_name text not null default '',

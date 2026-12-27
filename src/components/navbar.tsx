@@ -175,6 +175,7 @@ export function Navbar() {
                     <Link href="/how-it-works" onClick={() => setMenuOpen(false)}>How it works</Link>
                     <Link href="/teach" onClick={() => setMenuOpen(false)}>Teach with us</Link>
                     <Link href="/free-lectures" onClick={() => setMenuOpen(false)}>Free lessons</Link>
+                    <Link href="/blog" onClick={() => setMenuOpen(false)}>Blog</Link>
                   </div>
                 )}
               </div>

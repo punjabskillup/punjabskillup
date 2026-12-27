@@ -33,7 +33,7 @@ export default async function ManageBlogPage() {
             <thead><tr><th scope="col">Article</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Updated</th><th scope="col"><span className="visually-hidden">Edit</span></th></tr></thead>
             <tbody>{posts.map((post) => (
               <tr key={post.id}>
-                <th scope="row">{post.title}<small className="manage-table-subtext">/blog/{post.slug}</small></th>
+                <th scope="row">{post.title}<small className="manage-table-subtext">blogs.punjabskillup.in/{post.slug}</small></th>
                 <td>{post.category || "—"}</td>
                 <td><span className={`manage-status${post.status === "published" ? " is-published" : ""}`}>{post.status}</span></td>
                 <td>{new Date(post.updated_at).toLocaleDateString("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" })}</td>

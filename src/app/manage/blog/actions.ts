@@ -7,7 +7,15 @@ import { consumeAdminRateLimit } from "@/lib/admin/rate-limit";
 import { requireAdmin } from "@/lib/auth/require-admin";
 
 const idSchema = z.string().uuid();
-const slugSchema = z.string().trim().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const reservedBlogSlugs = new Set([
+  "about", "account", "api", "auth", "blog", "certificates", "contact",
+  "courses", "dashboard", "explore", "free-lectures", "how-it-works",
+  "instructor", "manage", "notes", "opengraph-image", "privacy", "teach",
+  "terms", "topics", "user-info", "verify",
+]);
+const slugSchema = z.string().trim().min(1).max(120)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .refine((slug) => !reservedBlogSlugs.has(slug));
 const fieldsSchema = z.object({
   title: z.string().trim().min(8).max(160),
   slug: slugSchema,
@@ -16,13 +24,17 @@ const fieldsSchema = z.object({
   category: z.string().trim().max(80),
   tags: z.string().trim().max(500),
   targetKeyword: z.string().trim().max(120),
+  audience: z.string().trim().max(300),
+  readerGoal: z.string().trim().max(500),
+  uniqueAngle: z.string().trim().max(500),
+  sourceNotes: z.string().trim().max(10_000),
   authorName: z.string().trim().max(100),
   authorBio: z.string().trim().max(500),
   reviewerName: z.string().trim().max(100),
   reviewerBio: z.string().trim().max(500),
   heroImageUrl: z.string().trim().max(1000).refine((value) => {
     if (!value) return true;
-    if (value.startsWith("/")) return !value.startsWith("//");
+    if (value.startsWith("/")) return !value.startsWith("//") && !value.includes("\\");
     try {
       return ["http:", "https:"].includes(new URL(value).protocol);
     } catch {
@@ -49,6 +61,10 @@ function parseFields(formData: FormData) {
     category: value(formData, "category"),
     tags: value(formData, "tags"),
     targetKeyword: value(formData, "target_keyword"),
+    audience: value(formData, "audience"),
+    readerGoal: value(formData, "reader_goal"),
+    uniqueAngle: value(formData, "unique_angle"),
+    sourceNotes: value(formData, "source_notes"),
     authorName: value(formData, "author_name"),
     authorBio: value(formData, "author_bio"),
     reviewerName: value(formData, "reviewer_name"),
@@ -114,6 +130,9 @@ export async function updateBlogPostAction(formData: FormData) {
   }
 
   const fields = parsed.data;
+  if (currentResult.data.published_at && fields.slug !== currentResult.data.slug) {
+    redirect(`${route}?error=slug-locked`);
+  }
   const { data, error } = await supabase.from("blog_posts").update({
     title: fields.title,
     slug: fields.slug,
@@ -122,6 +141,10 @@ export async function updateBlogPostAction(formData: FormData) {
     category: fields.category,
     tags: fields.tags.split(",").map((tag) => tag.trim()).filter(Boolean).slice(0, 20),
     target_keyword: fields.targetKeyword,
+    audience: fields.audience,
+    reader_goal: fields.readerGoal,
+    unique_angle: fields.uniqueAngle,
+    source_notes: fields.sourceNotes,
     author_name: fields.authorName,
     author_bio: fields.authorBio,
     reviewer_name: fields.reviewerName,

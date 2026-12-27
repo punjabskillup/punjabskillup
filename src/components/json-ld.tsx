@@ -18,18 +18,18 @@ export function JsonLd({ data }: JsonLdProps) {
 export function BreadcrumbJsonLd({
   items,
 }: {
-  items: { name: string; path: string }[];
+  items: { name: string; path: string; url?: string }[];
 }) {
   return (
     <JsonLd
       data={{
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
-        itemListElement: items.map(({ name, path }, index) => ({
+        itemListElement: items.map(({ name, path, url }, index) => ({
           "@type": "ListItem",
           position: index + 1,
           name,
-          item: absoluteUrl(path),
+          item: url ?? absoluteUrl(path),
         })),
       }}
     />

@@ -4,9 +4,15 @@ import { Navbar } from "@/components/navbar";
 import { PublicFooter } from "@/components/public-footer";
 import { publicMetadata } from "@/lib/seo";
 import { getPublishedBlogPosts } from "@/lib/blog";
+import { blogAbsoluteUrl } from "@/lib/blog-seo";
 
 const description = "Practical, carefully reviewed guides to programming, AI, digital skills, and career growth from PunjabSkillUp.";
-export const metadata: Metadata = publicMetadata("Learning Guides and Articles | PunjabSkillUp", description, "/blog");
+const blogMetadata = publicMetadata("Learning Guides and Articles | PunjabSkillUp", description, "/blog");
+export const metadata: Metadata = {
+  ...blogMetadata,
+  alternates: { canonical: blogAbsoluteUrl("/") },
+  openGraph: { ...blogMetadata.openGraph, url: blogAbsoluteUrl("/") },
+};
 
 export default async function BlogIndexPage() {
   const posts = await getPublishedBlogPosts();

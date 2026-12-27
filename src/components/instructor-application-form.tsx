@@ -36,7 +36,7 @@ export function InstructorApplicationForm({
         city: String(formData.get("city") ?? "").trim(),
         is_graduate: education === "yes",
         is_student: education === "no" ? isStudent === "yes" : null,
-        college_name: education === "no" && isStudent === "yes"
+        college_name: education === "yes" || (education === "no" && isStudent === "yes")
           ? String(formData.get("college_name") ?? "").trim()
           : null,
         subjects: String(formData.get("subjects") ?? "").trim(),
@@ -102,8 +102,13 @@ export function InstructorApplicationForm({
               <label><input type="radio" name="is_student" value="yes" required checked={isStudent === "yes"} onChange={() => setIsStudent("yes")} /> Yes</label>
               <label><input type="radio" name="is_student" value="no" required checked={isStudent === "no"} onChange={() => setIsStudent("no")} /> No</label>
             </fieldset>
-            {isStudent === "yes" && <label><span>College name</span><input maxLength={180} name="college_name" required /></label>}
           </>
+        )}
+        {(education === "yes" || (education === "no" && isStudent === "yes")) && (
+          <label>
+            <span>{education === "yes" ? "College or institution attended" : "Current college or institution"}</span>
+            <input autoComplete="organization" maxLength={180} name="college_name" required />
+          </label>
         )}
       </div>
 

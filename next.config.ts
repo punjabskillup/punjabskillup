@@ -3,6 +3,20 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   allowedDevOrigins: ["192.168.1.49"],
+  async redirects() {
+    return [
+      {
+        source: "/blog",
+        destination: "https://blogs.punjabskillup.in/",
+        permanent: true,
+      },
+      {
+        source: "/blog/:path*",
+        destination: "https://blogs.punjabskillup.in/:path*",
+        permanent: true,
+      },
+    ];
+  },
   cacheComponents: false,
   partialPrefetching: false,
   serverExternalPackages: ["sharp"],
