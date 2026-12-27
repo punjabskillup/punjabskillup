@@ -228,6 +228,46 @@ summary:focus-visible,
   box-shadow: 0 12px 30px rgba(17, 17, 24, 0.13);
 }
 
+.navbar-navigation {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.navbar-menu-trigger {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.navbar-menu-trigger:hover:not(:disabled) {
+  background: var(--neutral-tint);
+  color: var(--red);
+}
+
+.navbar-menu-trigger:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.navbar-menu-trigger svg {
+  width: 20px;
+  height: 20px;
+}
+
+.navbar-navigation-menu {
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 200px;
+}
+
 .navbar-menu > a {
   display: flex;
   min-height: 42px;

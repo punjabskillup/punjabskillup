@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { SignOutButton } from "@/components/sign-out-button";
 import { createClient } from "@/lib/supabase/client";
 
@@ -157,15 +157,27 @@ export function Navbar() {
             </div>
           ) : authReady ? (
             <nav className="navbar-actions" aria-label="Main navigation">
-              <Link className="navbar-teach-link" href="/teach">
-                Teach with us
-              </Link>
-              <Link
-                className="navbar-sign-in"
-                href="/auth?mode=login"
-              >
-                Sign in
-              </Link>
+              <div className="navbar-navigation">
+                <button
+                  className="navbar-menu-trigger"
+                  type="button"
+                  aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+                  aria-expanded={menuOpen}
+                  aria-controls="navbar-navigation-menu"
+                  onClick={() => setMenuOpen((open) => !open)}
+                >
+                  {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+                </button>
+                {menuOpen && (
+                  <div className="navbar-menu navbar-navigation-menu" id="navbar-navigation-menu" aria-label="Main navigation">
+                    <Link href="/auth?mode=login" onClick={() => setMenuOpen(false)}>Sign in</Link>
+                    <Link href="/explore" onClick={() => setMenuOpen(false)}>Explore courses</Link>
+                    <Link href="/how-it-works" onClick={() => setMenuOpen(false)}>How it works</Link>
+                    <Link href="/teach" onClick={() => setMenuOpen(false)}>Teach with us</Link>
+                    <Link href="/free-lectures" onClick={() => setMenuOpen(false)}>Free lessons</Link>
+                  </div>
+                )}
+              </div>
               <Link
                 className="navbar-join-button"
                 href="/auth?mode=signup"
@@ -175,7 +187,11 @@ export function Navbar() {
             </nav>
           ) : (
             <nav className="navbar-actions" aria-label="Main navigation">
-              <span className="navbar-actions-placeholder" aria-hidden="true" />
+              <div className="navbar-navigation">
+                <button className="navbar-menu-trigger" type="button" aria-label="Open navigation menu" disabled>
+                  <Menu aria-hidden="true" />
+                </button>
+              </div>
               <Link
                 className="navbar-join-button"
                 href="/auth?mode=signup"
