@@ -6,6 +6,16 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/blogs",
+        destination: "https://blogs.punjabskillup.in/",
+        permanent: true,
+      },
+      {
+        source: "/blogs/:path*",
+        destination: "https://blogs.punjabskillup.in/:path*",
+        permanent: true,
+      },
+      {
         source: "/blog",
         destination: "https://blogs.punjabskillup.in/",
         permanent: true,
