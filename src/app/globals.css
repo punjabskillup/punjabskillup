@@ -8044,6 +8044,14 @@ a.home-social-link:focus-visible {
   line-height: 1.65;
 }
 
+.blog-section-heading {
+  margin: 0 0 20px;
+  color: #15141b;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: clamp(23px, 3vw, 30px);
+  letter-spacing: -0.8px;
+}
+
 .blog-card-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

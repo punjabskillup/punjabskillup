@@ -21,12 +21,14 @@ export default async function BlogIndexPage() {
       <Navbar />
       <main className="blog-public-page">
         <header className="blog-index-hero">
-          <span className="blog-eyebrow">PUNJABSKILLUP LEARNING LIBRARY</span>
-          <h1>Guides to help you build useful skills</h1>
-          <p>Clear explanations, practical examples, and learning advice from people who know the subject.</p>
+          <span className="blog-eyebrow">PunjabSkillUp Guides</span>
+          <h1>Learn practical skills for your next step</h1>
+          <p>Explore clear, useful guides on programming, AI, digital skills, and career growth.</p>
         </header>
         {posts.length ? (
-          <section className="blog-card-grid" aria-label="Latest articles">
+          <section aria-labelledby="blog-latest-heading">
+            <h2 className="blog-section-heading" id="blog-latest-heading">Latest guides</h2>
+            <div className="blog-card-grid">
             {posts.map((post) => (
               <article className="blog-card" key={post.id}>
                 {post.hero_image_url && <Link className="blog-card-image" href={`/blog/${post.slug}`} tabIndex={-1} aria-hidden="true"><img src={post.hero_image_url} alt="" loading="lazy" /></Link>}
@@ -39,6 +41,7 @@ export default async function BlogIndexPage() {
                 </div>
               </article>
             ))}
+            </div>
           </section>
         ) : (
           <section className="blog-empty-state"><h2>New learning guides are on the way</h2><p>We’re preparing practical articles to help you learn and grow.</p></section>
