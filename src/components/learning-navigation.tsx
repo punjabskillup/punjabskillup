@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -55,6 +56,7 @@ export function LearningNavigation({ name }: { name: string }) {
     <>
       <header className="learning-topbar">
         <Link className="learning-logo" href="/explore" aria-label="PunjabSkillUp">
+          <Image src="/punjabskillup_logo.png" alt="" width={34} height={34} priority />
           Punjab<span>Skill</span>Up
         </Link>
         {!isProfileSetup && (

@@ -100,6 +100,7 @@ export function PublicCourseHeader({
   return (
     <header className={`course-public-header${joinFree ? " course-public-header-join-free" : ""}`}>
       <Link className="course-public-brand" href="/" aria-label="PunjabSkillUp home">
+        <Image src="/punjabskillup_logo.png" alt="" width={34} height={34} priority />
         Punjab<span>SkillUp</span>
       </Link>
       <nav aria-label="Course navigation">

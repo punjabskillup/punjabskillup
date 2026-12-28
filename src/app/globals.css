@@ -113,6 +113,18 @@ summary:focus-visible,
   color: var(--red);
 }
 
+.navbar-brand-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.navbar-brand-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
 .navbar-actions {
   display: flex;
   height: 100%;
@@ -982,7 +994,10 @@ summary:focus-visible,
 }
 
 .course-public-brand {
+  display: inline-flex;
   width: fit-content;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-space-grotesk), sans-serif;
   font-size: 20px;
   font-weight: 700;
@@ -8017,9 +8032,31 @@ a.home-social-link:focus-visible {
 .blog-login-header {
   display: flex;
   width: min(1120px, calc(100% - 48px));
-  justify-content: flex-end;
+  justify-content: space-between;
   margin: 0 auto;
   padding-top: 22px;
+}
+
+.blog-login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+  text-decoration: none;
+}
+
+.blog-login-brand img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.blog-login-brand span span {
+  color: var(--red);
 }
 
 .blog-login-link {
@@ -8666,6 +8703,13 @@ a.home-social-link:focus-visible {
   font-weight: 700;
   letter-spacing: -0.7px;
   text-decoration: none;
+  gap: 8px;
+}
+
+.learning-logo img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
 }
 
 .learning-logo span {
