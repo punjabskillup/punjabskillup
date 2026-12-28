@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { AiStudyPanel } from "@/components/ai-study-panel";
 import { LearningNavigation } from "@/components/learning-navigation";
+import { LectureCommunity } from "@/components/lecture-community";
 import { VideoPlayer } from "@/components/video-player";
 import { isAuthSessionMissingError } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -271,6 +272,7 @@ async function LectureContent({
               <Link href={`/courses/${course.id}`}><ArrowLeft aria-hidden="true" /> View course content</Link>
               {currentLesson.lesson_position && <span>Lesson {currentLesson.lesson_position}</span>}
             </div>
+            <LectureCommunity lectureId={lectureId} canInteract={canPlay} />
           </div>
 
           <aside className="lecture-ai-column" id="ai-tools">

@@ -24,6 +24,7 @@ import {
   type FormEvent,
 } from "react";
 import { CourseThumbnailMediaField } from "@/components/course-thumbnail-media-field";
+import { BunnyVideoUpload } from "@/components/bunny-video-upload";
 import { calculateCourseReadiness } from "@/lib/courses/readiness";
 import { formatCoursePrice } from "@/lib/courses";
 
@@ -212,7 +213,9 @@ export function CourseEditor({
   const [draggedChapterId, setDraggedChapterId] = useState<string | null>(null);
   const [draggedLessonId, setDraggedLessonId] = useState<string | null>(null);
   const [lessonFormType, setLessonFormType] = useState<LessonType>("text");
+  const [lessonVideoProvider, setLessonVideoProvider] = useState<"youtube" | "bunny">("youtube");
   const panelRef = useRef<HTMLElement>(null);
+  const videoRefInput = useRef<HTMLInputElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const selectedLesson =
     lessons.find((lesson) => lesson.id === selectedLessonId) ?? null;
@@ -414,6 +417,7 @@ export function CourseEditor({
       const lesson = parseLesson(response, fallback);
       setLessons((current) => [...current, lesson]);
       setLessonFormType("text");
+      setLessonVideoProvider("youtube");
       setSelectedLessonId(lesson.id);
       setNotice("Lesson added. Add its content and save.");
     } catch (error) {
@@ -958,6 +962,7 @@ export function CourseEditor({
                                       aria-pressed={selectedLessonId === lesson.id}
                                       onClick={() => {
                                         setLessonFormType(lesson.lesson_type);
+                                        setLessonVideoProvider(lesson.video_provider ?? "youtube");
                                         setSelectedLessonId(lesson.id);
                                       }}
                                     >
@@ -1107,7 +1112,15 @@ export function CourseEditor({
                         <>
                           <label>
                             Video source
-                            <select name="video_provider" defaultValue={selectedLesson.video_provider ?? "youtube"}>
+                            <select
+                              name="video_provider"
+                              value={lessonVideoProvider}
+                              onChange={(event) => {
+                                if (event.currentTarget.value === "youtube" || event.currentTarget.value === "bunny") {
+                                  setLessonVideoProvider(event.currentTarget.value);
+                                }
+                              }}
+                            >
                               <option value="youtube">YouTube</option>
                               <option value="bunny">Bunny Stream</option>
                             </select>
@@ -1117,10 +1130,20 @@ export function CourseEditor({
                             <input
                               name="video_ref"
                               type="text"
+                              ref={videoRefInput}
                               defaultValue={selectedLesson.video_ref ?? ""}
                               placeholder="Video ID or URL"
                             />
                           </label>
+                          {lessonVideoProvider === "bunny" && (
+                            <BunnyVideoUpload
+                              courseId={course.id}
+                              lessonTitle={selectedLesson.title}
+                              onUploaded={(videoId) => {
+                                if (videoRefInput.current) videoRefInput.current.value = videoId;
+                              }}
+                            />
+                          )}
                         </>
                       )}
                       {lessonFormType === "text" && (

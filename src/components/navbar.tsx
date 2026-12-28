@@ -107,8 +107,14 @@ export function Navbar() {
       <header className="site-header navbar">
         <div className="navbar-inner">
           <Link className={pathname === "/" ? "navbar-brand" : "navbar-brand navbar-brand-secondary"} href="/" aria-label="PunjabSkillUp home">
-            {pathname !== "/" && <Image className="navbar-brand-logo" src="/punjabskillup_logo.png" alt="" width={34} height={34} priority />}
-            Punjab<span>Skill</span>Up
+            {pathname !== "/" ? (
+              <>
+                <Image className="navbar-brand-logo" src="/punjabskillup_logo.png" alt="" width={34} height={34} priority />
+                <span className="navbar-brand-wordmark">Punjab<span>Skill</span>Up</span>
+              </>
+            ) : (
+              <>Punjab<span>Skill</span>Up</>
+            )}
           </Link>
 
           {user ? (

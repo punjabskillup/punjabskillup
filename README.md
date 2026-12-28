@@ -157,8 +157,11 @@ Set `NEXT_PUBLIC_RAZORPAY_KEY_ID` and `RAZORPAY_KEY_ID` to the same public key
 ID, and set `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` only on the
 server. For Bunny Stream, set `BUNNY_STREAM_LIBRARY_ID` and the library's token
 authentication key in `BUNNY_STREAM_TOKEN_AUTH_KEY`; the latter must remain a
-server secret. The playback API returns an enrollment-gated iframe URL signed
-for one hour and marks the response no-store.
+server secret. To upload video files from the course editor, also set
+`BUNNY_STREAM_API_KEY` to the Stream library API key on the server. The editor
+uploads video chunks directly to Bunny Stream and saves the returned video ID
+when you save the lesson. The playback API returns an enrollment-gated iframe
+URL signed for one hour and marks the response no-store.
 
 When adding lectures, paste a Bunny Stream video UUID or its
 `iframe.mediadelivery.net/embed/...` URL. Paid course lectures are required to

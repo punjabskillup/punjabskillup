@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -13,7 +13,9 @@ import {
   ClipboardList,
   FileText,
   LockKeyhole,
+  LogIn,
   Play,
+  UserRoundPlus,
   UserRound,
   Video,
   Radio,
@@ -101,7 +103,7 @@ export function PublicCourseHeader({
     <header className={`course-public-header${joinFree ? " course-public-header-join-free" : ""}`}>
       <Link className="course-public-brand" href="/" aria-label="PunjabSkillUp home">
         <Image src="/punjabskillup_logo.png" alt="" width={34} height={34} priority />
-        Punjab<span>SkillUp</span>
+        <span className="course-public-wordmark">Punjab<span>SkillUp</span></span>
       </Link>
       <nav aria-label="Course navigation">
         <Link href="/explore" aria-current={activePage === "explore" ? "page" : undefined}>
@@ -563,6 +565,17 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
     learnerEmail,
     learnerPhone,
   } = props;
+  const [lockedLesson, setLockedLesson] = useState<OutlineRow | null>(null);
+  const accessDialogCloseRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!lockedLesson) return;
+    accessDialogCloseRef.current?.focus();
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLockedLesson(null);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [lockedLesson]);
   const chapters = getChapters(outline);
   const isCppCourse = course.slug === "dsa-in-cpp" || course.title.toLowerCase().includes("c++");
   const certificateImage = isCppCourse
@@ -652,7 +665,13 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
                       );
                       return (
                         <li key={lesson.lesson_id}>
-                          {canOpen || lesson.is_free_preview ? <Link href={href}>{content}</Link> : <div>{content}</div>}
+                          {canOpen || lesson.is_free_preview ? (
+                            <Link href={href}>{content}</Link>
+                          ) : (
+                            <button className="course-info-locked-lesson" type="button" onClick={() => setLockedLesson(lesson)}>
+                              {content}
+                            </button>
+                          )}
                         </li>
                       );
                     })}
@@ -679,6 +698,31 @@ export function CourseLandingExperience(props: CoursePublicExperienceProps) {
           {enrollmentAction(true)}
         </section>
       </main>
+      {lockedLesson?.lesson_id && (
+        <div className="course-access-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setLockedLesson(null); }}>
+          <section className="course-access-dialog" role="dialog" aria-modal="true" aria-labelledby="course-access-title">
+            <button ref={accessDialogCloseRef} className="course-access-close" type="button" aria-label="Close" onClick={() => setLockedLesson(null)}>×</button>
+            <span className="course-access-icon"><LockKeyhole aria-hidden="true" /></span>
+            <span className="eyebrow">YOUR NEXT STEP</span>
+            <h2 id="course-access-title">{signedIn ? "Request access to this lecture" : "Create an account or sign in"}</h2>
+            <p>{signedIn ? `Request course enrollment to continue to “${lockedLesson.lesson_title}”.` : `Create a free account or sign in to continue to “${lockedLesson.lesson_title}”.`}</p>
+            {!signedIn ? (
+              <div className="course-access-actions">
+                <Link className="course-access-primary" href={`/auth?mode=signup&next=${encodeURIComponent(`/courses/${course.id}/lectures/${lockedLesson.lesson_id}`)}`}>
+                  <UserRoundPlus aria-hidden="true" /> Create account
+                </Link>
+                <Link className="course-access-secondary" href={`/auth?mode=login&next=${encodeURIComponent(`/courses/${course.id}/lectures/${lockedLesson.lesson_id}`)}`}>
+                  <LogIn aria-hidden="true" /> Sign in
+                </Link>
+              </div>
+            ) : (
+              <div className="course-access-enroll-action">
+                {enrollmentAction()}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 }
