@@ -117,6 +117,8 @@ summary:focus-visible,
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .navbar-brand-logo {
@@ -130,6 +132,10 @@ summary:focus-visible,
   height: 100%;
   align-items: center;
   gap: 30px;
+}
+
+.navbar-brand-secondary ~ .navbar-actions {
+  gap: 14px;
 }
 
 .navbar-signed-in {
@@ -6144,6 +6150,10 @@ summary:focus-visible,
 
   .navbar-actions {
     gap: 0;
+  }
+
+  .navbar-brand-secondary ~ .navbar-actions {
+    gap: 8px;
   }
 
   .navbar-signed-in {
