@@ -320,7 +320,7 @@ async function LectureContent({
                           return (
                             <li key={item.lesson_id}>
                               <Link
-                                className={`lecture-list-link${item.lesson_id === lectureId ? " is-current" : ""}`}
+                                className={`lecture-list-link${item.lesson_id === lectureId ? " is-current" : ""}${itemUnlocked ? "" : " is-locked"}`}
                                 href={itemHref}
                                 aria-current={item.lesson_id === lectureId ? "page" : undefined}
                               >

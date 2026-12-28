@@ -10545,6 +10545,11 @@ a.home-social-link:focus-visible {
   color: var(--red);
 }
 
+.lecture-course-outline .lecture-list-link.is-locked > svg {
+  order: 2;
+  margin-left: auto;
+}
+
 .lecture-course-outline .lecture-title {
   flex: 1;
 }
