@@ -53,72 +53,73 @@ export function HeroSocialLinks({ socialLinks }: SocialLinks) {
 export function LmsPreview() {
   return (
     <div className="hero-lecture-stage">
-      <div className="hero-laptop-screen">
-        <span className="hero-laptop-camera" aria-hidden="true"><i /></span>
-        <div className="hero-lecture-shell">
-          <div className="hero-lecture-topbar" aria-hidden="true">
-            <span className="hero-laptop-brand">Punjab<span>Skill</span>Up</span>
-          </div>
-          <div className="hero-lecture-layout">
-            <aside className="hero-course-sidebar" aria-label="Course preview sections">
-              <div className="hero-course-sidebar-heading">
-                <span>LEARNING MENU</span>
-                <strong>Your learning path</strong>
-              </div>
-              <div className="hero-course-nav-item is-current">
-                <BookOpen aria-hidden="true" />
-                <span>My learning</span>
-              </div>
-              <div className="hero-course-nav-item">
-                <Compass aria-hidden="true" />
-                <span>Explore courses</span>
-              </div>
-              <div className="hero-course-nav-item">
-                <FileText aria-hidden="true" />
-                <span>Notes</span>
-              </div>
-              <div className="hero-course-nav-item">
-                <Award aria-hidden="true" />
-                <span>Certificates</span>
-              </div>
-              <div className="hero-course-nav-item">
-                <PlayCircle aria-hidden="true" />
-                <span>Free lectures</span>
-              </div>
-            </aside>
-            <div className="hero-lecture-content">
-              <div className="hero-lecture-player">
-                <span className="hero-player-kicker">Introduction</span>
-                <Image
-                  className="hero-teacher-image"
-                  src="/teaching.webp"
-                  alt=""
-                  width={1225}
-                  height={1284}
-                  preload
-                />
-                <span className="hero-player-center-control" aria-hidden="true">
-                  <Play fill="currentColor" />
-                </span>
-                <div className="hero-player-controls" aria-hidden="true">
-                  <span className="hero-player-timeline"><i /></span>
-                  <span className="hero-player-control-row">
-                    <Play className="hero-player-small-play" fill="currentColor" />
-                    <Maximize2 className="hero-player-fullscreen" />
-                  </span>
+      <div className="hero-laptop-device">
+        <div className="hero-laptop-screen">
+          <span className="hero-laptop-camera" aria-hidden="true"><i /></span>
+          <div className="hero-lecture-shell">
+            <div className="hero-lecture-topbar" aria-hidden="true">
+              <span className="hero-laptop-brand">Punjab<span>Skill</span>Up</span>
+            </div>
+            <div className="hero-lecture-layout">
+              <aside className="hero-course-sidebar" aria-label="Course preview sections">
+                <div className="hero-course-sidebar-heading">
+                  <span>LEARNING MENU</span>
+                  <strong>Your learning path</strong>
                 </div>
-              </div>
-              <div className="hero-preview-tools" aria-hidden="true">
-                <span><Sparkles />AI help</span>
-                <span><CircleHelp />Ask</span>
-                <span><FileText />Notes</span>
+                <div className="hero-course-nav-item is-current">
+                  <BookOpen aria-hidden="true" />
+                  <span>My learning</span>
+                </div>
+                <div className="hero-course-nav-item">
+                  <Compass aria-hidden="true" />
+                  <span>Explore courses</span>
+                </div>
+                <div className="hero-course-nav-item">
+                  <FileText aria-hidden="true" />
+                  <span>Notes</span>
+                </div>
+                <div className="hero-course-nav-item">
+                  <Award aria-hidden="true" />
+                  <span>Certificates</span>
+                </div>
+                <div className="hero-course-nav-item">
+                  <PlayCircle aria-hidden="true" />
+                  <span>Free lectures</span>
+                </div>
+              </aside>
+              <div className="hero-lecture-content">
+                <div className="hero-lecture-player">
+                  <span className="hero-player-kicker">Introduction</span>
+                  <Image
+                    className="hero-teacher-image"
+                    src="/teaching.webp"
+                    alt=""
+                    width={1225}
+                    height={1284}
+                    preload
+                  />
+                  <span className="hero-player-center-control" aria-hidden="true">
+                    <Play fill="currentColor" />
+                  </span>
+                  <div className="hero-player-controls" aria-hidden="true">
+                    <span className="hero-player-timeline"><i /></span>
+                    <span className="hero-player-control-row">
+                      <Play className="hero-player-small-play" fill="currentColor" />
+                      <Maximize2 className="hero-player-fullscreen" />
+                    </span>
+                  </div>
+                </div>
+                <div className="hero-preview-tools" aria-hidden="true">
+                  <span><Sparkles />AI help</span>
+                  <span><CircleHelp />Ask</span>
+                  <span><FileText />Notes</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
+        <span className="hero-laptop-base" aria-hidden="true" />
       </div>
-      <span className="hero-laptop-hinge" aria-hidden="true" />
-      <span className="hero-laptop-base" aria-hidden="true" />
     </div>
   );
 }
