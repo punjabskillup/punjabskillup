@@ -121,6 +121,7 @@ export function LmsPreview() {
             <ArrowRight />
           </div>
         </div>
+      <span className="hero-laptop-base" aria-hidden="true" />
       </div>
     </div>
   );

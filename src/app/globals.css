@@ -11837,8 +11837,9 @@ a.home-social-link:focus-visible {
 .hero-lecture-stage { position: relative; min-width: 0; isolation: isolate; padding: 22px 16px 12px 0; zoom: .88; }
 .hero-next-lesson { display: flex; width: fit-content; min-height: 22px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 5px; margin: 0 10px 8px auto; border: 1px solid rgba(217,26,42,.48); border-radius: 999px; background: rgba(255,255,255,.76); padding: 0 8px; color: #d91a2a; font-size: 8px; font-weight: 650; line-height: 1; }
 .hero-next-lesson svg { width: 11px; height: 11px; color: #d91a2a; stroke-width: 2; }
-.hero-tablet-device { position: relative; z-index: 1; aspect-ratio: 2; border: 1px solid #49444b; border-radius: 22px 22px 8px 8px; background: linear-gradient(145deg, #423d45, #2e2b32); padding: 18px 9px 9px; box-shadow: 0 26px 68px rgba(65,48,44,.19), 0 3px 12px rgba(65,48,44,.07); transform: rotate(-.7deg); }
-.hero-tablet-device::after { position: absolute; z-index: -1; right: -4%; bottom: -15px; left: -4%; height: 16px; border: 1px solid #aaa7ab; border-radius: 0 0 10px 10px; background: linear-gradient(180deg, #dad8da 0%, #aaa8ad 72%, #85838a 100%); box-shadow: 0 8px 13px rgba(40,35,42,.16); clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%); content: ""; }
+.hero-tablet-device { position: relative; z-index: 1; aspect-ratio: 16 / 9; border: 1px solid #49444b; border-radius: 22px 22px 8px 8px; background: linear-gradient(145deg, #423d45, #2e2b32); padding: 18px 9px 9px; box-shadow: 0 26px 68px rgba(65,48,44,.19), 0 3px 12px rgba(65,48,44,.07); transform: rotate(-.7deg); }
+.hero-laptop-base { position: absolute; z-index: 2; right: 13px; bottom: 9px; left: 13px; height: 17px; border: 1px solid #99979d; border-top-color: #d9d7da; border-radius: 0 0 17px 17px; background: linear-gradient(180deg, #d9d8da 0%, #b5b3b8 65%, #96949a 100%); box-shadow: 0 9px 16px rgba(40,35,42,.17); }
+.hero-laptop-base::before { position: absolute; top: 3px; left: 43%; width: 14%; height: 4px; border: 1px solid rgba(91,89,96,.28); border-top: 0; border-radius: 0 0 4px 4px; content: ""; }
 .hero-tablet-camera { position: absolute; top: 6px; left: 50%; display: flex; align-items: center; gap: 6px; transform: translateX(-50%); }
 .hero-tablet-camera::before { width: 35px; height: 4px; border-radius: 99px; background: #201e23; content: ""; }
 .hero-tablet-camera i { width: 5px; height: 5px; border: 1px solid #55515a; border-radius: 50%; background: #17171b; box-shadow: inset 0 0 0 1px #25232a; }
@@ -11904,8 +11905,9 @@ a.home-social-link:focus-visible {
   .hero-course-sidebar-heading { display: none; }
   .hero-course-nav-item { min-width: 0; min-height: 23px; justify-content: flex-start; gap: 3px; padding: 0 3px; font-size: 7px; line-height: 1; white-space: nowrap; }
   .hero-course-nav-item svg { width: 10px; height: 10px; }
-  .hero-tablet-device { aspect-ratio: 1.9; }
-  .hero-tablet-device::after { right: -3%; bottom: -9px; left: -3%; height: 10px; }
+  .hero-tablet-device { aspect-ratio: 16 / 9; }
+  .hero-laptop-base { right: 1px; bottom: 6px; left: 1px; height: 13px; border-radius: 0 0 13px 13px; }
+  .hero-laptop-base::before { top: 2px; height: 3px; }
   .hero-lecture-content { gap: 5px; padding: 7px 8px 5px; }
   .hero-lecture-player { border-radius: 10px; }
   .hero-player-kicker { top: 9px; left: 9px; font-size: 6px; }
@@ -11941,8 +11943,9 @@ a.home-social-link:focus-visible {
   .hero-course-sidebar-heading { display: none; }
   .hero-course-nav-item { min-height: 23px; justify-content: flex-start; gap: 3px; padding: 0 3px; font-size: 7px; line-height: 1; white-space: nowrap; }
   .hero-course-nav-item svg { width: 10px; height: 10px; }
-  .hero-tablet-device { aspect-ratio: 1.9; }
-  .hero-tablet-device::after { right: -3%; bottom: -9px; left: -3%; height: 10px; }
+  .hero-tablet-device { aspect-ratio: 16 / 9; }
+  .hero-laptop-base { right: 3px; bottom: 6px; left: 3px; height: 13px; border-radius: 0 0 13px 13px; }
+  .hero-laptop-base::before { top: 2px; height: 3px; }
   .hero-lecture-content { padding: 8px; }
   .hero-lecture-player { border-radius: 10px; }
   .hero-player-kicker { top: 9px; left: 9px; font-size: 6px; }
