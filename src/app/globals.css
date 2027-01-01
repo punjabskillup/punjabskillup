@@ -11314,7 +11314,7 @@ a.home-social-link:focus-visible {
 .course-info-chapter ol { display: grid; margin: 0; padding: 0 16px 12px; list-style: none; }
 .course-info-chapter li { border-top: 1px solid #f0e8e8; }
 .course-info-chapter li > a, .course-info-chapter li > div { display: grid; min-height: 58px; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 0; color: inherit; }
-.course-info-chapter li > button.course-info-locked-lesson { width: 100%; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; font: inherit; }
+.course-info-chapter li > button.course-info-locked-lesson { display: grid; min-height: 58px; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 7px 0; text-align: left; font: inherit; }
 .course-info-chapter li > button.course-info-locked-lesson:hover .course-info-lesson-copy strong { color: var(--red); }
 .course-info-chapter li > a:hover .course-info-lesson-copy strong { color: var(--red); }
 .course-info-lesson-number { color: #a3a0a3; font-size: 10px; font-variant-numeric: tabular-nums; }
@@ -11833,11 +11833,12 @@ a.home-social-link:focus-visible {
 .hero-cta-primary:hover { background: #b91524; transform: translateY(-1px); }
 .hero-cta-secondary { border-color: #d5ced0; background: #fff; color: #29262d; }
 .hero-cta-secondary:hover { border-color: #aaa0a4; background: #faf8f7; transform: translateY(-1px); }
-.home-page .hero-lecture-stage { width: min(100%, 740px); margin: 0 auto; padding: 8px 16px 10px; }
-.hero-lecture-stage { position: relative; min-width: 0; isolation: isolate; padding: 22px 16px 12px 0; }
+.home-page .hero-lecture-stage { width: min(100%, 740px); margin: 0 auto; padding: 8px 16px 27px; }
+.hero-lecture-stage { position: relative; min-width: 0; isolation: isolate; padding: 22px 16px 12px 0; zoom: .88; }
 .hero-next-lesson { display: flex; width: fit-content; min-height: 22px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 5px; margin: 0 10px 8px auto; border: 1px solid rgba(217,26,42,.48); border-radius: 999px; background: rgba(255,255,255,.76); padding: 0 8px; color: #d91a2a; font-size: 8px; font-weight: 650; line-height: 1; }
 .hero-next-lesson svg { width: 11px; height: 11px; color: #d91a2a; stroke-width: 2; }
-.hero-tablet-device { position: relative; z-index: 1; aspect-ratio: 1.8; border: 1px solid #49444b; border-radius: 28px; background: linear-gradient(145deg, #423d45, #2e2b32); padding: 18px 9px 9px; box-shadow: 0 26px 68px rgba(65,48,44,.19), 0 3px 12px rgba(65,48,44,.07); transform: rotate(-.7deg); }
+.hero-tablet-device { position: relative; z-index: 1; aspect-ratio: 2; border: 1px solid #49444b; border-radius: 22px 22px 8px 8px; background: linear-gradient(145deg, #423d45, #2e2b32); padding: 18px 9px 9px; box-shadow: 0 26px 68px rgba(65,48,44,.19), 0 3px 12px rgba(65,48,44,.07); transform: rotate(-.7deg); }
+.hero-tablet-device::after { position: absolute; z-index: -1; right: -4%; bottom: -15px; left: -4%; height: 16px; border: 1px solid #aaa7ab; border-radius: 0 0 10px 10px; background: linear-gradient(180deg, #dad8da 0%, #aaa8ad 72%, #85838a 100%); box-shadow: 0 8px 13px rgba(40,35,42,.16); clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%); content: ""; }
 .hero-tablet-camera { position: absolute; top: 6px; left: 50%; display: flex; align-items: center; gap: 6px; transform: translateX(-50%); }
 .hero-tablet-camera::before { width: 35px; height: 4px; border-radius: 99px; background: #201e23; content: ""; }
 .hero-tablet-camera i { width: 5px; height: 5px; border: 1px solid #55515a; border-radius: 50%; background: #17171b; box-shadow: inset 0 0 0 1px #25232a; }
@@ -11890,7 +11891,7 @@ a.home-social-link:focus-visible {
   .hero-cta-stack { gap: 7px; margin-top: 12px; }
   .hero-cta-stack { width: 100%; max-width: 460px; align-items: stretch; }
   .hero-cta-primary, .hero-cta-secondary { width: 100%; min-width: 0; min-height: 40px; padding: 0 16px; font-size: 12px; }
-  .home-page .hero-lecture-stage { width: min(100%, 740px); padding: 4px 3px 6px; }
+  .home-page .hero-lecture-stage { width: min(100%, 740px); padding: 4px 3px 20px; }
   .hero-tablet-device { width: 100%; max-width: 740px; border-radius: 22px; padding: 15px 6px 6px; transform: none; }
   .hero-next-lesson { min-height: 18px; gap: 3px; margin: 0 7px 5px auto; padding: 0 6px; font-size: 6px; }
   .hero-next-lesson svg { width: 9px; height: 9px; }
@@ -11903,7 +11904,8 @@ a.home-social-link:focus-visible {
   .hero-course-sidebar-heading { display: none; }
   .hero-course-nav-item { min-width: 0; min-height: 23px; justify-content: flex-start; gap: 3px; padding: 0 3px; font-size: 7px; line-height: 1; white-space: nowrap; }
   .hero-course-nav-item svg { width: 10px; height: 10px; }
-  .hero-tablet-device { aspect-ratio: 1.3; }
+  .hero-tablet-device { aspect-ratio: 1.9; }
+  .hero-tablet-device::after { right: -3%; bottom: -9px; left: -3%; height: 10px; }
   .hero-lecture-content { gap: 5px; padding: 7px 8px 5px; }
   .hero-lecture-player { border-radius: 10px; }
   .hero-player-kicker { top: 9px; left: 9px; font-size: 6px; }
@@ -11928,7 +11930,7 @@ a.home-social-link:focus-visible {
 @media (orientation: landscape) and (max-height: 560px) and (max-width: 1100px) {
   .home-page .hero-container { width: min(calc(100% - 30px), 760px); gap: 10px; padding: 72px 0 12px; }
   .hero-desktop-intro h1 { font-size: clamp(38px, 5vw, 46px); }
-  .home-page .hero-lecture-stage { width: min(100%, 740px); padding: 2px 6px 6px; }
+  .home-page .hero-lecture-stage { width: min(100%, 740px); padding: 2px 6px 20px; }
   .hero-tablet-device { border-radius: 22px; padding: 15px 6px 6px; transform: rotate(-.2deg); }
   .hero-tablet-camera { top: 5px; gap: 4px; }
   .hero-tablet-camera::before { width: 25px; height: 3px; }
@@ -11939,7 +11941,8 @@ a.home-social-link:focus-visible {
   .hero-course-sidebar-heading { display: none; }
   .hero-course-nav-item { min-height: 23px; justify-content: flex-start; gap: 3px; padding: 0 3px; font-size: 7px; line-height: 1; white-space: nowrap; }
   .hero-course-nav-item svg { width: 10px; height: 10px; }
-  .hero-tablet-device { aspect-ratio: 1.3; }
+  .hero-tablet-device { aspect-ratio: 1.9; }
+  .hero-tablet-device::after { right: -3%; bottom: -9px; left: -3%; height: 10px; }
   .hero-lecture-content { padding: 8px; }
   .hero-lecture-player { border-radius: 10px; }
   .hero-player-kicker { top: 9px; left: 9px; font-size: 6px; }
