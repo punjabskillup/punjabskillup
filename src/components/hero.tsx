@@ -118,7 +118,10 @@ export function LmsPreview() {
             </div>
           </div>
         </div>
-        <span className="hero-laptop-base" aria-hidden="true" />
+        <span className="hero-laptop-hinge" aria-hidden="true" />
+        <div className="hero-laptop-base" aria-hidden="true">
+          <div className="hero-laptop-keyboard" />
+        </div>
       </div>
     </div>
   );
