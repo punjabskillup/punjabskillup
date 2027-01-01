@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight,
   Award,
   BookOpen,
   CircleHelp,
@@ -54,11 +53,11 @@ export function HeroSocialLinks({ socialLinks }: SocialLinks) {
 export function LmsPreview() {
   return (
     <div className="hero-lecture-stage">
-      <div className="hero-tablet-device">
-        <span className="hero-tablet-camera" aria-hidden="true"><i /></span>
+      <div className="hero-laptop-screen">
+        <span className="hero-laptop-camera" aria-hidden="true"><i /></span>
         <div className="hero-lecture-shell">
           <div className="hero-lecture-topbar" aria-hidden="true">
-            <span className="hero-tablet-brand">Punjab<span>Skill</span>Up</span>
+            <span className="hero-laptop-brand">Punjab<span>Skill</span>Up</span>
           </div>
           <div className="hero-lecture-layout">
             <aside className="hero-course-sidebar" aria-label="Course preview sections">
@@ -116,12 +115,9 @@ export function LmsPreview() {
               </div>
             </div>
           </div>
-          <div className="hero-next-lesson" aria-hidden="true">
-            <span>Next lesson</span>
-            <ArrowRight />
-          </div>
         </div>
       </div>
+      <span className="hero-laptop-hinge" aria-hidden="true" />
       <span className="hero-laptop-base" aria-hidden="true" />
     </div>
   );
